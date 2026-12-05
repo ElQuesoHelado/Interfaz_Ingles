@@ -6,6 +6,7 @@
   <meta name="description" content="Lingua IA: un espacio de práctica para comprender, probar y reutilizar expresiones en inglés.">
   <title>Lingua IA · Aprende a tu manera</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mirada.css">
 </head>
 <body>
   <a class="skip-link" href="#chat-input">Ir al mensaje</a>
@@ -16,7 +17,8 @@
     </div>
     <span class="header-caption">Un espacio para aprender inglés</span>
     <div class="header-actions">
-      <button class="text-btn" data-action="new"><span data-icon="plus"></span><span>Nuevo chat</span></button>
+      <button class="text-btn" id="mirada-toggle" type="button" aria-label="Seguimiento de mirada con WebGazer" title="Seguimiento de mirada" aria-controls="mirada-panel" aria-expanded="false"><span data-icon="eye"></span><span id="mirada-toggle-label">Mirada</span></button>
+      <button class="text-btn" data-action="new" aria-label="Nuevo chat" title="Nuevo chat"><span data-icon="plus"></span><span>Nuevo chat</span></button>
       <button class="text-btn" id="notebook-button" data-action="notebook" aria-label="Mi aprendizaje" title="Mi aprendizaje" hidden><span data-icon="book"></span><span>Mi aprendizaje</span></button>
     </div>
   </header>
@@ -84,8 +86,42 @@
   <dialog id="workspace-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon-btn" data-action="close-dialog" aria-label="Cerrar panel"><span data-icon="close"></span></button></div><div id="dialog-content"></div></dialog>
   <div id="storage-status" class="storage-status" role="status" hidden></div>
   <div class="sr-only" id="live-region" role="status"></div>
+<div class="mirada-root">
+<section id="mirada-panel" class="mirada-panel" aria-labelledby="mirada-panel-title" hidden>
+<div class="mirada-heading"><h2 id="mirada-panel-title">Tu eyetracker · WebGazer</h2><button id="mirada-close-panel" type="button" aria-label="Cerrar controles de mirada">Cerrar</button></div>
+<p id="mirada-status-badge" class="badge" role="status">Cámara apagada</p>
+<div id="mirada-notice" class="notice" role="status" aria-live="polite">Comienza y sigue los puntos para calibrar. Después cierra este panel y usa el chat.</div>
+<button id="mirada-fullscreen" type="button">Pantalla completa</button>
+
+        <div class="panel-title"><h2>Tu sesión</h2><span class="small">WEBCAM</span></div>
+        <div id="mirada-camera-slot" class="camera-slot"><div id="mirada-camera-placeholder"><svg viewBox="0 0 48 48" width="45" height="45" fill="none" aria-hidden="true"><rect x="6" y="12" width="25" height="24" rx="6" stroke="currentColor" stroke-width="2"/><path d="m31 20 11-6v20l-11-6" stroke="currentColor" stroke-width="2"/></svg><p>Tu cámara aparecerá aquí</p></div></div>
+        <p id="mirada-face-status" class="camera-caption">El video se procesa en tu navegador.</p>
+        <p id="mirada-posture-status" class="posture-status" role="status">Postura: pendiente de calibración.</p>
+        <button id="mirada-start" class="primary wide">Comenzar y calibrar</button>
+
+        <div class="action-row"><button id="mirada-calibrate" disabled>Calibrar</button><button id="mirada-validate" disabled>Validar precisión</button></div>
+        <button id="mirada-new-person" class="quiet wide" disabled>Cambiar persona</button>
+        <p id="mirada-participant" class="small muted">Sin participante activo</p>
+        <div class="validation-result"><span>Error de validación</span><strong id="mirada-accuracy">Sin medir</strong><small id="mirada-accuracy-detail">Distancia al objetivo en píxeles. Menor es mejor.</small></div>
+        <hr>
+        <label class="toggle"><span>Indicador de mirada</span><input id="mirada-show-gaze" type="checkbox" checked></label>
+        <label class="toggle"><span>Mapa de calor</span><input id="mirada-show-heat" type="checkbox" checked></label>
+        <label class="range-label" for="mirada-smoothing">Suavizado visual <output id="mirada-smoothing-value">55%</output></label><input id="mirada-smoothing" type="range" min="0" max="90" value="55">
+        <p class="small muted">La validación usa la predicción original, sin este suavizado.</p>
+        <button id="mirada-stop" class="quiet wide" disabled>Apagar cámara</button>
+      <div class="metrics"><div><span>POSICIÓN X / Y</span><strong id="mirada-coordinates">— / — <small>px</small></strong></div><div><span>FRECUENCIA</span><strong id="mirada-frequency">— <small>Hz</small></strong></div><div><span>MUESTRAS GUARDADAS</span><strong id="mirada-sample-count">0</strong></div><div><span>TIEMPO DE REGISTRO</span><strong id="mirada-duration">00:00</strong></div></div><div class="record-toolbar"><button id="mirada-record" class="primary" disabled>Iniciar registro</button><button id="mirada-export" disabled>Exportar CSV</button><button id="mirada-clear" class="quiet" disabled>Limpiar datos</button><span id="mirada-record-status" class="small muted">El mapa se construye durante el registro.</span></div>
+<p class="small muted">Cierra este panel para explorar el chat. La cámara sigue activa hasta pulsar Apagar cámara. Cada persona debe calibrar; los datos sin exportar se pierden al recargar.</p>
+<p class="small muted">El mapa representa posiciones en la ventana y se limpia al desplazar la página. El CSV conserva las muestras.</p>
+<p class="small muted">Basado en tu proyecto Mirada Lab · WebGazer. Necesita internet o los recursos locales.</p>
+</section>
+<div id="mirada-stage" class="mirada-stage" aria-hidden="true"><canvas id="mirada-heatmap"></canvas></div>
+<div hidden><input id="mirada-image-upload" type="file"><button id="mirada-reset-stimulus"></button><img id="mirada-custom-stimulus" alt=""><div id="mirada-default-stimulus"></div></div>
+<div id="mirada-gaze-dot" hidden aria-hidden="true"></div>
+<section id="mirada-calibration-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mirada-calibration-title"><div id="mirada-calibration-instructions" class="calibration-instructions"><p class="eyebrow" id="mirada-calibration-kind">CALIBRACIÓN</p><h2 id="mirada-calibration-title">Mira el punto verde</h2><p id="mirada-calibration-message">Mantén la cabeza quieta. No necesitas hacer clic.</p><progress id="mirada-calibration-progress" max="9" value="0"></progress><p id="mirada-calibration-counter">Punto 1 de 9</p><button id="mirada-cancel-calibration">Cancelar (Esc)</button></div><div id="mirada-target" aria-hidden="true"><span></span></div></section>
+</div>
   <script src="js/icons.js"></script>
   <script src="js/tutor-data.js"></script>
   <script src="js/tutor.js"></script>
+  <script type="module" src="eyetracker/integration.js"></script>
 </body>
 </html>

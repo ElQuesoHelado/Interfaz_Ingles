@@ -1,3 +1,23 @@
+# v2 · Tu interfaz con tu eyetracker WebGazer
+
+Esta carpeta parte de tu interfaz `cb62616` (incluye el mapa de ideas) y de `/home/misaelp/5to/IHC/eyetracker`. No carga el seguimiento WebEyeTrack/BlazeGaze de main.
+
+Ejecuta desde esta carpeta:
+
+```bash
+python3 -m http.server 8002 --bind 127.0.0.1
+```
+
+Abre http://localhost:8002. Pulsa **Mirada → Comenzar y calibrar**, permite la cámara y sigue los 9 puntos de calibración y 5 de validación. Después cierra el panel para probar el chat. El punto aparece tras aprobar la validación. Abre Mirada para iniciar/detener el registro, exportar CSV o apagar la cámara. Cerrar el panel mantiene activa la cámara. Calibra por persona y después de cambiar el tamaño de la ventana.
+
+Requiere internet para descargar WebGazer y sus modelos. Para instalar los recursos locales: `python3 eyetracker/setup_vendor.py`. También puedes abrir http://localhost:8002/eyetracker/ para comparar el laboratorio original sin integración.
+
+`eyetracker/app.js` y `core.js` conservan el original; `eyetracker/integration.js` adapta los IDs, las rutas, el panel y el mapa a la interfaz. Los datos del CSV siguen en memoria y se pierden al recargar. El mapa representa coordenadas de la ventana y se limpia al desplazar la página; el CSV conserva las muestras. No se guarda calibración entre aperturas.
+
+El código incorporado de Mirada Lab conserva su licencia GPL-3.0-or-later y atribuciones en `eyetracker/LICENSE` y `eyetracker/THIRD_PARTY_LICENSE.md`.
+
+---
+
 # Lingua IA · práctica conversacional de inglés
 
 Prototipo frontend local para **aprender inglés mediante correos académicos** y **vocabulario en contexto**, ampliado según `HTA_correo_vocabulario_v8` y el feedback docente recibido el 24/11/2026. El correo proporciona la situación para comprender, comparar, producir y reutilizar recursos del inglés.

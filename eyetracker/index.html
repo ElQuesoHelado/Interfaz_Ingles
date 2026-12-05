@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101817">
+  <title>Mirada · Eye tracking lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Mirada, inicio"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M3 17S8 7 17 7s14 10 14 10-5 10-14 10S3 17 3 17Z" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>mirada<span>LAB</span></a>
+    <span class="header-note">INTERACCIÓN HUMANO–COMPUTADOR</span>
+    <span id="status-badge" class="badge">Cámara apagada</span>
+  </header>
+  <main>
+    <div class="heading"><div><p class="eyebrow">LABORATORIO DE ATENCIÓN VISUAL</p><h1>Explora con la mirada.</h1><p>Calibra tu webcam y observa cómo recorres la pantalla.</p></div><button id="fullscreen" class="quiet">Pantalla completa</button></div>
+    <div id="notice" class="notice" role="status" aria-live="polite">Empieza activando la cámara. Necesitas una webcam y buena iluminación frontal.</div>
+    <div class="workspace">
+      <aside class="panel controls">
+        <div class="panel-title"><h2>Tu sesión</h2><span class="small">WEBCAM</span></div>
+        <div id="camera-slot" class="camera-slot"><div id="camera-placeholder"><svg viewBox="0 0 48 48" width="45" height="45" fill="none" aria-hidden="true"><rect x="6" y="12" width="25" height="24" rx="6" stroke="currentColor" stroke-width="2"/><path d="m31 20 11-6v20l-11-6" stroke="currentColor" stroke-width="2"/></svg><p>Tu cámara aparecerá aquí</p></div></div>
+        <p id="face-status" class="camera-caption">El video se procesa en tu navegador.</p>
+        <p id="posture-status" class="posture-status" role="status">Postura: pendiente de calibración.</p>
+        <button id="start" class="primary wide">Comenzar y calibrar</button>
+        <div class="steps"><div><span>1</span><div><strong>Prepara tu espacio</strong><p>Rostro centrado, a unos 50–70 cm.</p></div></div><div><span>2</span><div><strong>Calibra la mirada</strong><p>Sigue 9 puntos sin mover la cabeza.</p></div></div><div><span>3</span><div><strong>Explora y registra</strong><p>Mira el área de prueba y guarda tus datos.</p></div></div></div>
+        <div class="action-row"><button id="calibrate" disabled>Calibrar</button><button id="validate" disabled>Validar precisión</button></div>
+        <button id="new-person" class="quiet wide" disabled>Cambiar persona</button>
+        <p id="participant" class="small muted">Sin participante activo</p>
+        <div class="validation-result"><span>Error de validación</span><strong id="accuracy">Sin medir</strong><small id="accuracy-detail">Distancia al objetivo en píxeles. Menor es mejor.</small></div>
+        <hr>
+        <label class="toggle"><span>Indicador de mirada</span><input id="show-gaze" type="checkbox" checked></label>
+        <label class="toggle"><span>Mapa de calor</span><input id="show-heat" type="checkbox" checked></label>
+        <label class="range-label" for="smoothing">Suavizado visual <output id="smoothing-value">55%</output></label><input id="smoothing" type="range" min="0" max="90" value="55">
+        <p class="small muted">La validación usa la predicción original, sin este suavizado.</p>
+        <button id="stop" class="quiet wide" disabled>Apagar cámara</button>
+      </aside>
+      <section class="experiment">
+        <div class="metrics"><div><span>POSICIÓN X / Y</span><strong id="coordinates">— / — <small>px</small></strong></div><div><span>FRECUENCIA</span><strong id="frequency">— <small>Hz</small></strong></div><div><span>MUESTRAS GUARDADAS</span><strong id="sample-count">0</strong></div><div><span>TIEMPO DE REGISTRO</span><strong id="duration">00:00</strong></div></div>
+        <div class="panel stimulus-panel">
+          <div class="stimulus-toolbar"><div><h2>Área de exploración</h2><span id="record-status" class="small muted">Registro detenido</span></div><label class="file-button">Cargar imagen<input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><button id="reset-stimulus" class="quiet" hidden>Restaurar</button></div>
+          <div id="stage" class="stage">
+            <div id="default-stimulus" class="default-stimulus">
+              <div class="stimulus-header"><span class="mini-brand">ESTUDIO / 01</span><span>Un momento para observar</span></div>
+              <div class="stimulus-main"><p class="eyebrow">SIGUE TU CURIOSIDAD</p><h2>Hay más de una<br>forma de mirar.</h2><p>Recorre los colores, las formas y las palabras.<br>Deja que tus ojos elijan el camino.</p><div class="art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="art-line"></div><div class="orb orb-three"></div></div></div>
+              <div class="stimulus-bottom"><div><span class="color-chip mint"></span><strong>Forma</strong><p>Los bordes atraen.</p></div><div><span class="color-chip orange"></span><strong>Color</strong><p>El contraste destaca.</p></div><div><span class="color-chip purple"></span><strong>Espacio</strong><p>La pausa también cuenta.</p></div></div>
+            </div>
+            <img id="custom-stimulus" alt="Imagen seleccionada para el estudio" hidden>
+            <canvas id="heatmap" aria-label="Mapa de calor de las muestras registradas en el área de exploración"></canvas>
+            <span class="stage-label">ÁREA DE ESTUDIO</span>
+          </div>
+          <div class="record-toolbar"><button id="record" class="primary" disabled>Iniciar registro</button><button id="export" disabled>Exportar CSV</button><button id="clear" class="quiet" disabled>Limpiar datos</button><span id="heat-caption" class="small muted">El mapa se construye durante el registro.</span></div>
+        </div>
+        <p class="footnote">Estimación con webcam · Mantén la misma postura después de calibrar · Cambiar el tamaño de ventana requiere recalibración</p>
+      </section>
+    </div>
+  </main>
+  <footer><span>MIRADA LAB · IHC</span><span>Basado en <a href="https://github.com/brownhci/WebGazer" target="_blank" rel="noopener">WebGazer</a> · Procesamiento local · Sin grabación de video</span></footer>
+  <div id="gaze-dot" hidden aria-hidden="true"></div>
+  <section id="calibration-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="calibration-title"><div id="calibration-instructions" class="calibration-instructions"><p class="eyebrow" id="calibration-kind">CALIBRACIÓN</p><h2 id="calibration-title">Mira el punto verde</h2><p id="calibration-message">Mantén la cabeza quieta. No necesitas hacer clic.</p><progress id="calibration-progress" max="9" value="0"></progress><p id="calibration-counter">Punto 1 de 9</p><button id="cancel-calibration">Cancelar (Esc)</button></div><div id="target" aria-hidden="true"><span></span></div></section>
+</body>
+</html>

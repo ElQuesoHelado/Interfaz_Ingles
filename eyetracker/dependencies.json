@@ -1,0 +1,8 @@
+{
+  "repository": "brownhci/WebGazer",
+  "commit": "b12701dd7b6d7b00d4b8dbebf87fdec840c24999",
+  "version": "3.5.3",
+  "script": "www/webgazer.js",
+  "models": "src/mediapipe/face_mesh",
+  "modelFiles": ["face_mesh.js", "face_mesh.binarypb", "face_mesh_solution_packed_assets.data", "face_mesh_solution_packed_assets_loader.js", "face_mesh_solution_simd_wasm_bin.data", "face_mesh_solution_simd_wasm_bin.js", "face_mesh_solution_simd_wasm_bin.wasm", "face_mesh_solution_wasm_bin.js", "face_mesh_solution_wasm_bin.wasm"]
+}

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+vendor/
+.vendor-download-*/
+*.csv
+core.[0-9]*

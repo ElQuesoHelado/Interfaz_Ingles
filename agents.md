@@ -1,3 +1,7 @@
+# Variante local v2 · 05/12/2026
+
+Petición actual: integrar el eyetracker del usuario en una carpeta independiente. Base de interfaz: cb62616, con mapa de ideas. Motor: proyecto ../eyetracker basado en WebGazer; originales copiados a eyetracker/. Se carga eyetracker/integration.js y css/mirada.css. No se carga WebEyeTrack/BlazeGaze. El adaptador conserva el algoritmo, entrenamiento, validación por persona y supervisión de postura originales; cambia montaje, rutas de recursos e IDs. El mapa de calor ocupa el viewport y se limpia al desplazar. Documentación heredada a continuación.
+
 # Estado vigente · 26/11/2026
 
 Word nuevo solicitado: `INFORME_USUARIOS_HTA_V11_INTERFAZ_V2_ORDEN_HTA.docx`, generado por `tools/build_word_v2_orden_hta.py` desde el informe base. Conserva usuarios, 309 nodos y 75 planes íntegros. Reordena la interfaz por tareas 1.1–1.7, luego 2.1–2.6; integra 17 capturas según su primera tarea y añade enlaces internos a pantallas compartidas. No reagrupar las tareas por archivo de imagen, pues eso colocaba 2.5 y 2.6 entre tareas de correo.
