@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/GanchengZhu/GazeFollower",
+  "commit": "1e722b8e460086ee847bdecc19225bf48daff7da",
+  "file": "gazefollower/res/model_weights/base.mnn",
+  "sha256": "2f96b95275fe6d7b79e98df3237ebb96e15ef5522c96968f08167da7e1954a96",
+  "license": "CC-BY-NC-SA-4.0",
+  "author": "Gancheng Zhu and GazeFollower contributors"
+}

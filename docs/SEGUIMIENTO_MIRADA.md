@@ -1,4 +1,11 @@
-# Seguimiento visual de la mirada · Lingua IA
+# Seguimiento visual en navegador · motor anterior experimental
+
+**Para las entrevistas se utilizará el nuevo [motor local Linux/Wayland](SEGUIMIENTO_MIRADA_LOCAL.html)**,
+con perfiles por persona y verificación independiente. La ejecución local fue
+autorizada y sustituye la restricción anterior de usar exclusivamente el navegador.
+El contenido siguiente describe únicamente la implementación anterior conservada
+para pruebas, cerrada por defecto dentro de **Mirada**. Sus límites y la decisión
+de compartir un ajuste por portátil no corresponden al motor nuevo.
 
 Alumnos: Misael Palomino Rivadeneyra, Jose Alva Cornejo
 

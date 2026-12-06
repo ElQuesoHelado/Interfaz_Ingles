@@ -47,6 +47,9 @@ SCRIPT = r'''
   click('#gaze-toggle');
   check(!$('#gaze-panel').hidden&&$('#gaze-toggle').getAttribute('aria-expanded')==='true','Controles con estado accesible');
   check(!window.LinguaGazeEngine,'Abrir controles no activa cámara ni modelo');
+  check(!$('#gaze-browser-experiment').open,'Motor anterior cerrado por defecto');
+  check($('#gaze-panel a.gaze-native-link').getAttribute('href')==='docs/SEGUIMIENTO_MIRADA_LOCAL.html','Guía del motor local disponible en Pages');
+  $('#gaze-browser-experiment').open=true;
   check($('#gaze-panel').getBoundingClientRect().right<=innerWidth,'Panel dentro de la pantalla');
   if(api.getState().reducedMotion) check($('#gaze-show-trail').disabled,'Movimiento reducido desactiva el rastro');
   window.LinguaGazeEngine=class {

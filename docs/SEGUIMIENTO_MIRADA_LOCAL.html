@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Seguimiento local de mirada · Lingua IA</title>
+  <style>
+    :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f3f7f6;color:#18352f;font:16px/1.65 system-ui,sans-serif}main{max-width:820px;margin:40px auto;padding:28px}h1{font-size:34px;line-height:1.15}h2{font-size:22px;margin-top:32px}a{color:#075c4e;text-underline-offset:3px}section{background:white;border:1px solid #cbded5;border-radius:16px;padding:24px;margin:22px 0}pre{background:#18352f;color:#f1fbf7;padding:18px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}li{margin:12px 0}.lead{font-size:19px}.note{border-left:4px solid #187b68;padding-left:16px}small{color:#46635a}button,a:focus-visible{outline-offset:4px}@media(max-width:600px){main{padding:18px;margin:0}h1{font-size:29px}section{padding:18px}}
+  </style>
+</head>
+<body><main>
+  <a href="../index.html">← Volver a Lingua IA</a>
+  <h1>Seguimiento local de mirada</h1>
+  <p class="lead">Un marcador sobre el navegador, con procesamiento en tu portátil Linux.</p>
+  <p>La página sigue funcionando desde GitHub Pages. El motor y el overlay se ejecutan en una aplicación independiente compatible con <strong>Niri y KDE/Wayland</strong>, sin necesitar NVIDIA.</p>
+  <section><h2>Primera instalación</h2>
+    <p>Desde la carpeta del repositorio, ejecuta:</p>
+    <pre>bash tools/gaze-desktop/setup.sh</pre>
+    <p>Descarga las dependencias en un entorno aislado. No sustituye Python del sistema. En Arch/CachyOS instala también la biblioteca del overlay en la carpeta del proyecto; en otras distribuciones el diagnóstico indica los paquetes que faltan.</p>
+    <h2>Iniciar</h2><pre>bash tools/gaze-desktop/run.sh</pre>
+    <p>Solo necesitas conexión durante la instalación y para acceder a la página publicada. El seguimiento funciona localmente.</p>
+  </section>
+  <section><h2>Preparar la entrevista</h2>
+    <ol>
+      <li>Deja desactivado el seguimiento experimental del navegador. En la aplicación local, elige cámara, resolución y pantalla. Pulsa <strong>Activar cámara</strong>.</li>
+      <li>Revisa los recortes de los ojos y su tamaño original en píxeles. Compara 720p y 1080p con las mediciones: una imagen ampliada no recupera detalle que la webcam no captó.</li>
+      <li>Escribe un alias y pulsa <strong>Calibrar</strong>. Mira cada círculo sin hacer clic: 16 puntos de ajuste y 9 de comprobación, aproximadamente 60–90 segundos.</li>
+      <li>Consulta el resultado original y el filtrado, el desplazamiento y la dispersión. El marcador automático se habilita si supera los criterios. Un fallo conserva el perfil anterior guardado; <strong>Vista previa sin verificar</strong> permite observar el ajuste con un rótulo permanente, sin aprobarlo.</li>
+      <li>Para volver a usar un perfil, selecciona el de esa persona y pulsa <strong>Verificar perfil guardado</strong>. Se comprueba con cinco puntos antes de habilitarlo.</li>
+    </ol>
+    <p><strong>Esc</strong> cancela la rutina. <strong>Pausar</strong> conserva la cámara. <strong>Detener cámara</strong> o cerrar la ventana libera la captura. Puedes ocultar el punto o su estela por separado.</p>
+    <p><strong>Exportar diagnóstico numérico…</strong> guarda un JSON sin imágenes, incluso si la comprobación falla. Expórtalo antes de cerrar.</p>
+    <p>Motor actual: <strong>GazeFollower v1.0.1 en CPU</strong>, con sus componentes originales: recortes, MGazeNet, 258 características, calibración SVR y filtro heurístico. La rutina conserva los mismos 16 + 9 puntos.</p>
+    <p>El criterio espacial de la demostración es <strong>error mediano ≤150 píxeles físicos de pantalla</strong>. P90, peor punto y dispersión aparecen como advertencias. Se exige además completar la rutina, cobertura ≥85 %, cálculo mediano ≤200 ms y espera del filtro ≤150 ms. Cambiar el criterio no aumenta la precisión del estimador.</p>
+    <p>La ventana del filtro se elige con la cadencia observada durante el entrenamiento, buscando menor dispersión sin aumentar su error mediano ni su peor punto. Se comprueban desplazamientos pequeños y grandes, y la ventana se reduce si bajan los FPS para respetar el presupuesto de espera. Los nueve puntos finales no entrenan ni eligen el filtro.</p>
+    <p><strong>Si utilizabas el motor anterior, ejecuta setup.sh y realiza una calibración nueva.</strong> Los JSON anteriores no contienen las características de este modelo. ETH-XGaze y sus perfiles se conservan; puedes iniciarlo con <code>bash tools/gaze-desktop/run.sh --backend ethxgaze</code>.</p>
+    <p>Un diagnóstico completo de formato 6 permite reproducir este motor sin abrir la cámara. Para <strong>Recuperar diagnóstico para vista previa…</strong>, usa un JSON de esta misma versión, persona, cámara y pantalla. Después activa <strong>Vista previa sin verificar</strong>. No aprueba ni guarda un perfil. Consulta la <a href="../tools/gaze-desktop/README.md#perfiles-y-diagnóstico">guía del diagnóstico local</a>.</p>
+    <p>Se verificó que la integración reproduce la referencia en una imagen pública. Esto no demuestra precisión humana: el modelo público 7M es distinto del modelo principal 32M evaluado en el artículo.</p>
+  </section>
+  <section><h2>Registrar y revisar la entrevista</h2>
+    <ol>
+      <li>Con el seguimiento verificado, asigna un nombre y pulsa <strong>Crear escena</strong>. Después pulsa <strong>Iniciar / continuar registro</strong>.</li>
+      <li>Usa <strong>Pausar registro</strong> o <strong>Terminar registro</strong> cuando corresponda. Al hacer scroll o cambiar de tarea, crea otra escena: el mapa no sigue elementos de la página.</li>
+      <li><strong>Cambiar participante</strong> conserva los datos anteriores y requiere calibrar o verificar el perfil de la nueva persona.</li>
+      <li>Selecciona una escena para mostrar su <strong>mapa de calor</strong>. Acumula intervalos de señal válida ponderados por tiempo; no incluye pausas ni pérdida de rostro. Revísalo después de la actividad para evitar dirigir la mirada de la persona.</li>
+      <li><strong>Exportar registro CSV…</strong> guarda todos los participantes y escenas con coordenadas originales y filtradas. <strong>Exportar mapa PNG transparente…</strong> guarda el mapa seleccionado sin capturar el contenido de pantalla.</li>
+    </ol>
+    <p><strong>Los registros están en memoria y se pierden al cerrar.</strong> Al llegar a 60 000 muestras el registro se detiene; exporta antes de limpiar. Limpiar registros no elimina el perfil de calibración.</p>
+    <p>El mapa representa densidad relativa de estimaciones por escena; no detecta fijaciones. Los avisos de postura son orientativos y no modifican las coordenadas.</p>
+  </section>
+  <p class="note">El motor comprueba error, dispersión, cobertura y latencia. La precisión real en ambos portátiles todavía debe medirse con personas. El marcador no certifica atención, comprensión ni precisión sobre una palabra concreta.</p>
+  <p>Las imágenes se procesan en memoria; no se graba vídeo ni se envían a servidores. Se guardan perfiles por persona, cámara y pantalla con parámetros numéricos y el resultado de la comprobación.</p>
+  <p><a href="../tools/gaze-desktop/README.md">Arquitectura, pruebas, criterios y licencias</a> · <a href="SEGUIMIENTO_MIRADA.md">Motor anterior del navegador</a></p>
+  <small>Alumnos: Misael Palomino Rivadeneyra, Jose Alva Cornejo</small>
+</main></body></html>

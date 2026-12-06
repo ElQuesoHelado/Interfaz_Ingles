@@ -1,4 +1,10 @@
 /* C1.2, C2.6, C4.5, C7.5, C8.8: optional controls, explicit state, separate overlay. */
+.gaze-native-intro {padding:14px;border:1px solid #a4c8bd;border-radius:12px;background:#f1f8f5;font-size:14px;line-height:1.5;color:#214a40}
+.gaze-native-intro p {margin:8px 0}
+.gaze-native-link {display:inline-block;color:#075c4e;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#gaze-browser-experiment {margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#gaze-browser-experiment>summary {cursor:pointer;font-size:14px;font-weight:650;padding:8px 0;color:#385d53}
+#gaze-browser-experiment[open]>summary {margin-bottom:12px}
 .gaze-toggle {position:relative;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--teal);white-space:nowrap}
 .gaze-toggle[aria-expanded="true"],.gaze-toggle[data-session="running"] {background:var(--wash);border-color:#8cbab1}
 .gaze-indicator {width:6px;height:6px;border:1px solid #72837f;border-radius:50%;background:white}

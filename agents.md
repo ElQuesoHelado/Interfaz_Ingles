@@ -1,4 +1,137 @@
-# Seguimiento de mirada · 29/11/2026
+# Motor nativo de mirada · 06/12/2026 (vigente)
+
+Se comparó origin/feat/mi-eyetracker-webgazer en 17b79c7264bdc2ef2d6530d6cc47564ccbe4ba90.
+Por autorización del usuario se mantiene GazeFollower local como base y se
+recuperan registro, participantes, CSV, mapas de calor y avisos de postura.
+No fusionar esa rama ni sus cambios ajenos al tracker. No afirmar superioridad
+de precisión humana: la comparación es técnica y falta una prueba equivalente.
+Decisión y evidencia: docs/COMPARACION_EYETRACKERS.md.
+
+La política demo-median-150-v1 sustituye los criterios espaciales de aprobación
+para comprobaciones nuevas: mediana ≤150 píxeles físicos, inclusive. P90 >180,
+máximo >270 y dispersión >50 son advertencias. Bloquean cobertura <85 %, cálculo
+mediano >200 ms, rutina incompleta y, para GazeFollower, espera del filtro >150 ms.
+No convertir ni aprobar retrospectivamente perfiles/diagnósticos históricos.
+
+Interview recoge muestras en engine.py antes de coalescer cuadros de la UI.
+Participante/escena separados, inicio/pausa/final explícitos, máximo 60 000,
+CSV original/filtrado con tiempos y región 3×3, PNG transparente ponderado por
+intervalos válidos. No sumar pausas, pérdidas ni saltos >350 ms. Mapas de pantalla,
+sin DOM: crear escena al cambiar scroll/disposición. Cambiar persona revoca la
+verificación pero conserva registros. Solo registrar seguimiento verificado.
+Guardar únicamente por exportación; memoria se pierde al cerrar. No imágenes,
+vídeo ni capturas de pantalla. Postura 2D orientativa, sin modificar mirada ni
+forzar recalibración. Los exports lingua-entrevista-* están ignorados en Git.
+
+Por petición del usuario de usar una implementación publicada y abandonar ajustes
+especulativos, run.sh inicia GazeFollower v1.0.1 por defecto. Fuentes originales
+sin modificar en vendor/gazefollower/reference-v1.0.1, commit
+facea5c0400649aa8a6f4f89e9bea01e198d95aa; manifiesto por archivo.
+MediaPipeFaceAlignment + MGazeNetGazeEstimator + SVRCalibration + HeuristicFilter
+originales; captura BGR→RGB una vez, 258 características, SVR sin escalado añadido.
+No volver a recortes estabilizados ni a rasgos geométricos propios del MGazeNet
+antiguo. El loader omite solo inicializadores de paquetes con efectos laterales;
+no importa GazeFollower.py ni abre cámara. Logger sin escritura automática.
+
+setup.sh prepara .venv-reference con MediaPipe 0.10.21 y MNN 3.2.0, CPU, lock
+separado. ETH-XGaze permanece intacto en .venv; run.sh --backend ethxgaze y
+setup.sh --backend ethxgaze. Instrucción anterior de no sustituir ETH queda
+superada por esta autorización de cambiar a una implementación sólida.
+Se conserva el clon independiente JEO sin integrarlo.
+
+Procesamiento gazefollower-1.0.1-official-svr-v1; perfiles esquema 1 filtrados por
+identidad y diagnósticos esquema 6. XML OpenCV dentro de JSON, nunca pickle.
+Los formatos anteriores no se convierten: no guardan las 258 características
+ni imágenes para reconstruirlas. Hace falta la calibración habitual 16+9 del
+nuevo motor, sin rondas extras, ejercicios de cabeza ni calibración óptica.
+Filtros originales con espera 2/1/0 cuadros; política gazefollower-observed-cadence-v2
+elige menor dispersión durante entrenamiento con cadencia observada, sin aumentar
+error mediano ni peor objetivo respecto al selector previo. Respuesta 25–250 px,
+ambos ejes/sentidos, presupuesto 150 ms. Banco de filtros originales reduce ventana
+si bajan FPS; mostrar espera y ventana activa. Perfiles previos y replay histórico
+conservan configuración/política (8/15/30 Hz en selector v1). Informe mide espera
+adicional real y bloquea si supera 150 ms. No snapping/clamping.
+La comprobación final no entrena ni elige. Solo aprobar en vivo habilita guardado;
+replay/importación siguen siendo vista previa explícita sin verificar.
+Diagnósticos numéricos solo por exportación, sin imágenes/vídeo y fuera de Git.
+
+Imagen pública: recortes iguales y diferencia máxima 0 en 258 características.
+No es medición de precisión humana. Modelo público 7M, no el principal 32M del
+artículo ACM 10.1145/3729410; no trasladar sus cifras al P90 en píxeles de Lingua.
+Licencia CC-BY-NC-SA-4.0, incluida atribución de imagen y adaptaciones.
+La versión MGazeNet anterior sí incluyó un candidato SVR: el cambio nuevo es
+reproducir las clases originales, no inventar que nunca se probó SVR.
+Guía vigente: tools/gaze-desktop/README.md; archivo técnico anterior en
+README_ETHXGAZE.md. No modificar HTA/tutor.
+Verificación: 18 pruebas del backend nuevo, 68 del motor ETH/funciones compartidas y 49
+comprobaciones gráficas con cámara apagada. Paridad nativa de imagen pública
+superada también fuera del sandbox; MediaPipe/MNN pueden bloquearse al crear
+hilos/contextos dentro del sandbox. No interpretar eso como medición de cámara.
+Captura del panel vigente en docs/screenshots/eye-tracking/local-panel.png.
+
+# Motor nativo ETH-XGaze · estado anterior, disponible como alternativa
+
+Comparación independiente solicitada: `tools/jeo-webcam3d/run.sh` ejecuta el
+Webcam3DTracker original de JEO, con clon y venv ignorados en su carpeta.
+Solo adaptación Linux/Wayland, sin control del ratón ni escritura de coordenadas;
+no integrarlo ni sustituir ETH-XGaze sin una petición posterior. Ver su README.
+
+El usuario autorizó refactor grande, CPU local y overlay sobre GitHub Pages.
+Equipos Niri y KDE/Wayland, Intel/NVIDIA; no exigir CUDA. Mantener calibración
+16 puntos + comprobación independiente 9; reutilización con verificación 5.
+No añadir rondas, ejercicios de cabeza ni calibración óptica.
+
+Motor vigente ETH-XGaze ResNet18 mediante referencia ptgaze vendorizada sin
+modificaciones. Procesamiento ethxgaze-resnet18-ray-v1, perfiles nuevos esquema 4,
+diagnósticos esquema 5. Esquemas 2/3 ETH-XGaze conservan su filtro sin reescritura;
+verificación 5 puntos no retunea. Diagnósticos 3/4 usan sus políticas congeladas.
+Intrínsecos nominales fx=fy=ancho recibido, no medidos.
+Pose solvePnP, perspectiva normalizada, predicción pitch/yaw y rayo cámara,
+intersección con plano de referencia z=0, mapeo personal afín/cuadrático robusto.
+Una mediana por objetivo; elección leave-one-target-out solo entrenamiento;
+cuadrático exige mejora 15 %. CV ahora mide error de todas las muestras y penaliza
+P90 de dispersión, no solo centros. Política ray-centroid-huber-stability-v2.
+Filtro training-oof-fixation-v2: secuencia completa de 16 objetivos, predicciones
+fuera de muestra, 24 configuraciones One Euro y 12 de fijaciones. Estas últimas
+aprenden ruido por eje con MAD dentro de los objetivos de entrenamiento y no
+pueden empeorar el error del mejor One Euro admisible. Suavizan ruido ordinario,
+retienen un salto aislado y confirman con dos muestras próximas en la misma
+dirección; no reciben objetivos ni geometría de UI. Seleccionar menor dispersión
+con respuesta simulada 90 % en ≤150 ms adicionales desde
+la primera muestra nueva (no latencia física). Si no mejora, conservar filtro
+original e indicar razón. No presentar la simulación como precisión humana.
+Guardar configuración en modelo/perfil; recuperar filtro al cancelar, fallar o
+entrar/salir de vista previa. Nueve objetivos finales nunca entrenan ni eligen.
+Conservar filtro continuo, tiempos y umbrales; sin snapping ni clamping.
+
+setup.sh prepara dependencias CPU al instalar o pasar desde MGazeNet; esta mejora
+del filtro no añade dependencias y solo requiere reiniciar. run.sh usa GTK del sistema,
+motor aislado .venv y layer-shell; no abre cámara hasta la acción explícita.
+Activos y fuentes con hashes/revisiones. No descargas durante inferencia, vídeo,
+imágenes guardadas ni servidor. Los perfiles MGazeNet antiguos permanecen en disco pero no se cargan.
+Legacy numérico aislado permite consultar diagnósticos 1/2 y reproducir 3/4.
+Recuperar diagnóstico para vista previa reutiliza el entrenamiento de JSON 4/5
+completo y compatible; requiere cámara activa, persona/configuración iguales y
+sin seguimiento ya verificado. No repite calibración, no activa el overlay ni
+aprueba un perfil aunque el replay pasara. Exportar conserva la evidencia original.
+CLI --current-filter compara explícitamente con la política vigente; replay
+normal conserva la histórica. Datos ya examinados no son validación nueva.
+Exportación explícita sin imágenes, conservar informe tras detener cámara.
+C7.5/C8.8/C4.5: mostrar motor, estado, fallos, cancelar y recuperar sin aprobar
+un ajuste fallido. Vista previa solo explícita y rótulo Sin verificar.
+
+Ver README del tracker. Paridad con imagen pública de referencia: parche idéntico,
+ángulos/rayo diferencia 0. 54 pruebas numéricas y 36 comprobaciones gráficas
+superadas, con cámara apagada e ID separado; carga de modelo con imagen vacía correcta.
+Esto NO demuestra mejora humana; falta comprobación habitual en ambos equipos.
+JSON ETH-XGaze 20261129-211651: anterior error 71,54 px, dispersión 110,87 px;
+fijaciones elegidas solo con entrenamiento: error 63,92 px, dispersión 87,25 px,
+respuesta simulada 139,34 ms. Sigue fallando dispersión; no aprobar ni afirmar
+mejora humana generalizada. Este JSON es otra sesión, no el resumen previo de
+51 px / 78 px ni el de filtro fijo 54 px / 97 px.
+No repetir la cámara ni inventar precisión. No modificar el HTA ni el tutor.
+
+# Seguimiento de mirada en navegador · estado anterior, experimental
 
 Función opcional autorizada para la demostración de IHC, independiente del HTA y
 del almacenamiento del tutor. `js/eye-tracking.js` y `css/eye-tracking.css` añaden

@@ -1,0 +1,23 @@
+{
+  "repository": "https://huggingface.co/hysts/ptgaze-eth-xgaze-resnet18",
+  "revision": "5b6aebd02c7a612b50afb2e48c453f23533b8de3",
+  "architecture": "resnet18",
+  "license": "MIT; preserve model card dataset-use note",
+  "assets": [
+    {
+      "file": "model.safetensors",
+      "url": "https://huggingface.co/hysts/ptgaze-eth-xgaze-resnet18/resolve/5b6aebd02c7a612b50afb2e48c453f23533b8de3/model.safetensors",
+      "sha256": "d1c91b2aa6a0c73856c16890d337afdecdb05563ed52182dfdb77742f1c856bc"
+    },
+    {
+      "file": "LICENSE",
+      "url": "https://huggingface.co/hysts/ptgaze-eth-xgaze-resnet18/resolve/5b6aebd02c7a612b50afb2e48c453f23533b8de3/LICENSE",
+      "sha256": "c6e3b4d167f3321175a5367be24897c74af84f84a3bf43843b1c83a49d09685d"
+    },
+    {
+      "file": "face_landmarker.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+      "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+    }
+  ]
+}

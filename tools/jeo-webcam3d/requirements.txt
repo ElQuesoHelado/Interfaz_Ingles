@@ -1,0 +1,7 @@
+# FaceMesh original: no actualizar MediaPipe a Tasks sin cambiar el prototipo.
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.21
+scipy==1.15.3
+jax==0.7.1
+jaxlib==0.7.1

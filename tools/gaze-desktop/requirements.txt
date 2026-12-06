@@ -1,0 +1,14 @@
+# Motor CPU aislado CPython 3.11. GTK usa Python del sistema.
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.30
+torch==2.7.1+cpu
+torchvision==0.22.1+cpu
+timm==1.0.15
+safetensors==0.5.3
+omegaconf==2.3.0
+huggingface-hub==0.30.2
+pyyaml==6.0.2
+scipy==1.15.3
+# Solo para leer diagnósticos del motor anterior.
+scikit-learn==1.6.1

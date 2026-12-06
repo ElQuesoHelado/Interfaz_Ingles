@@ -15,3 +15,16 @@ Thumbs.db
 
 # Dependencias del generador de seguimiento (los bundles se distribuyen).
 node_modules/
+
+# Motor nativo: intérprete, dependencias y perfiles nunca se versionan.
+tools/gaze-desktop/.runtime/
+tools/gaze-desktop/.venv/
+tools/gaze-desktop/.venv-reference/
+tools/gaze-desktop/lingua-diagnostico-*.json
+lingua-entrevista-*.csv
+lingua-entrevista-*.png
+.pytest_cache/
+
+# Comparación independiente con el prototipo JEO (clon y entorno locales).
+tools/jeo-webcam3d/.runtime/
+tools/jeo-webcam3d/.venv/

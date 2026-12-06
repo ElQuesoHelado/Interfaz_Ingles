@@ -72,6 +72,8 @@
   <div class="sr-only" id="live-region" role="status"></div>
   <section id="gaze-panel" class="gaze-panel" aria-labelledby="gaze-title" hidden>
     <div class="gaze-panel-heading"><div><p class="gaze-eyebrow">Observación visual</p><h2 id="gaze-title">Seguimiento de mirada</h2></div><button id="gaze-close" class="icon-btn" type="button" aria-label="Cerrar controles de mirada"><span data-icon="close"></span></button></div>
+    <div class="gaze-native-intro"><strong>Motor local para las entrevistas</strong><p>Abre el seguimiento de escritorio para Linux. Su marcador aparece sobre esta página, con un perfil por persona y una comprobación de precisión.</p><a class="gaze-native-link" href="docs/SEGUIMIENTO_MIRADA_LOCAL.html" target="_blank" rel="noopener">Instalación y uso del motor local ↗</a><p>La cámara se activa desde la aplicación de escritorio. Mantén desactivado el seguimiento del navegador mientras la utilizas.</p></div>
+    <details id="gaze-browser-experiment"><summary>Seguimiento experimental en el navegador</summary>
     <div class="gaze-preview" aria-hidden="true"><span class="gaze-preview-grid"></span><span class="gaze-preview-trail"></span><span class="gaze-preview-dot"></span><span class="gaze-preview-caption">Vista previa del marcador</span></div>
     <div class="gaze-status-row"><span id="gaze-status" class="gaze-status" role="status">Desactivado</span><span class="gaze-mode-label">Estimación con webcam</span></div>
     <p id="gaze-description" class="gaze-description">Activa la cámara para mostrar tu mirada estimada. Las imágenes se procesan en este equipo; no se graba vídeo.</p>
@@ -82,7 +84,8 @@
     <div class="gaze-calibration-settings"><p id="gaze-calibration-note" class="gaze-description" role="status"></p><button id="gaze-calibrate" class="gaze-adjust" type="button" disabled>Calibrar este portátil</button><button id="gaze-forget" class="text-btn" type="button" hidden>Eliminar calibración</button><button id="gaze-restore" class="text-btn" type="button" hidden>Deshacer eliminación</button></div>
     <p id="gaze-error" class="gaze-error" role="alert" hidden></p>
     <button id="gaze-start" class="primary gaze-start" type="button"><span data-icon="eye"></span><span>Activar seguimiento</span></button>
-    <p class="gaze-footnote">El ajuste se guarda por navegador y cámara. Compartirlo entre personas puede reducir la precisión.</p>
+    <p class="gaze-footnote">Motor anterior experimental. Para las entrevistas utiliza el motor local y un ajuste por persona.</p>
+    </details>
   </section>
   <dialog id="gaze-calibration" class="gaze-calibration" aria-labelledby="gaze-calibration-title" aria-describedby="gaze-calibration-help">
     <div class="gaze-calibration-header"><div><h2 id="gaze-calibration-title">Ajustar la mirada</h2><p id="gaze-calibration-help">Mira el círculo sin mover la cabeza. Cambiará de lugar automáticamente.</p></div><button id="gaze-calibration-cancel" class="gaze-adjust" type="button">Cancelar</button></div>

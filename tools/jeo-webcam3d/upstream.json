@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/JEOresearch/EyeTracker.git",
+  "commit": "b1fbb6627315f8be4d57ca6487d763c095f478c7",
+  "entrypoint": "Webcam3DTracker/MonitorTracking.py",
+  "sha256": "1128d9d7d81cc43dc5c3c2040f34e0941d10fb411181bf02172c2ccab9d412d3"
+}
