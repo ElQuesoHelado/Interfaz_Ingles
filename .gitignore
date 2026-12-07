@@ -28,3 +28,6 @@ lingua-entrevista-*.png
 # Comparación independiente con el prototipo JEO (clon y entorno locales).
 tools/jeo-webcam3d/.runtime/
 tools/jeo-webcam3d/.venv/
+
+# Comparación aislada con el tracker 3D PINTO.
+tools/pinto-screen-eye-tracking/.runtime/

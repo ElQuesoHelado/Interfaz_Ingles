@@ -10,6 +10,7 @@ class Routine:
         self.kind = kind
         self.phase = "train" if kind == "calibrate" else "validate"
         self.points = list(TRAIN_POINTS if self.phase == "train" else QUICK_POINTS)
+        if kind=="check_generic":self.points=list(VALIDATION_POINTS)
         # Avoid a predictable horizontal sweep during fitting.
         if self.phase == "train":
             self.points = [self.points[i] for i in (5, 15, 0, 10, 3, 12, 6, 9, 1, 14, 7, 8, 2, 13, 4, 11)]
@@ -44,7 +45,7 @@ class Routine:
             # Include settling, transitions and rejected frames: the output filter
             # is continuous. Only whitelisted numeric fields may reach the export.
             data = observation if observation is not None else sample or {}
-            observed = {key: data[key] for key in ("appearance", "filter_delay_ms", "filter_window", "posture", "projection", "gaze_origin", "gaze_direction", "head_rotation", "normalized_angles", "raw", "filtered",
+            observed = {key: data[key] for key in ("appearance", "filter_delay_ms", "filter_window", "filter_kind", "posture", "projection", "gaze_origin", "gaze_direction", "head_rotation", "normalized_angles", "raw", "filtered",
                         "latency_ms", "quality", "timings", "fps") if key in data}
             observed.update(timestamp=timestamp, point_index=self.index, collected=False,
                             filter_applied=data.get("filter_applied", data.get("raw") is not None))

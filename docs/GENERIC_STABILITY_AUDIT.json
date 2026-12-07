@@ -1,0 +1,697 @@
+{
+  "synthetic_only": true,
+  "human_accuracy_measured": false,
+  "policy": {
+    "version": "generic-cadence-stability-v2",
+    "min_cutoff_hz": 5.0,
+    "beta_per_cm": 0.1,
+    "derivative_cutoff_hz": 1.0,
+    "enter_one_euro_hz": 25.0,
+    "leave_one_euro_hz": 20.0,
+    "cadence_intervals": 12,
+    "max_response_ms": 150.0,
+    "units": "cm",
+    "personal_fit": false
+  },
+  "screen": {
+    "pixels": [
+      1920,
+      1080
+    ],
+    "geometry": {
+      "width_cm": 34.535309083023144,
+      "height_cm": 19.42611135920052,
+      "camera_x_cm": 17.267654541511572,
+      "camera_y_cm": -0.68
+    }
+  },
+  "noise_cm_std": 0.5,
+  "noise": [
+    {
+      "hz": 8,
+      "raw_p90_px": 60.37575730577021,
+      "previous_p90_px": 36.61852682581187,
+      "current_p90_px": 36.61852682581187,
+      "ratio_to_previous": 1.0,
+      "filter": "heuristic"
+    },
+    {
+      "hz": 15,
+      "raw_p90_px": 60.37575730577021,
+      "previous_p90_px": 36.61852682581187,
+      "current_p90_px": 36.61852682581187,
+      "ratio_to_previous": 1.0,
+      "filter": "heuristic"
+    },
+    {
+      "hz": 25,
+      "raw_p90_px": 60.37575730577021,
+      "previous_p90_px": 36.61852682581187,
+      "current_p90_px": 31.253913605739292,
+      "ratio_to_previous": 0.8535000262137488,
+      "filter": "one-euro"
+    },
+    {
+      "hz": 30,
+      "raw_p90_px": 60.37575730577021,
+      "previous_p90_px": 36.61852682581187,
+      "current_p90_px": 30.993767405589995,
+      "ratio_to_previous": 0.8463958026772103,
+      "filter": "one-euro"
+    },
+    {
+      "hz": 60,
+      "raw_p90_px": 60.37575730577021,
+      "previous_p90_px": 36.61852682581187,
+      "current_p90_px": 26.812185720925616,
+      "ratio_to_previous": 0.7322027412098429,
+      "filter": "one-euro"
+    }
+  ],
+  "response_cases": [
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": -25,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": 25,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": -50,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": 50,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": -75,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": 75,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": -150,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": 150,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": -250,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 0,
+      "pixels": 250,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": -25,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": 25,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": -50,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": 50,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": -75,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": 75,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": -150,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": 150,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": -250,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 8,
+      "axis": 1,
+      "pixels": 250,
+      "response_ms": 125.0
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": -25,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": 25,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": -50,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": 50,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": -75,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": 75,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": -150,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": 150,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": -250,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 0,
+      "pixels": 250,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": -25,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": 25,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": -50,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": 50,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": -75,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": 75,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": -150,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": 150,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": -250,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 15,
+      "axis": 1,
+      "pixels": 250,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": -25,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": 25,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": -50,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": 50,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": -75,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": 75,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": -150,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": 150,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": -250,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 0,
+      "pixels": 250,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": -25,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": 25,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": -50,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": 50,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": -75,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": 75,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": -150,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": 150,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": -250,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 25,
+      "axis": 1,
+      "pixels": 250,
+      "response_ms": 40.000000000000036
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": -25,
+      "response_ms": 133.33333333333286
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": 25,
+      "response_ms": 133.33333333333286
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": -50,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": 50,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": -75,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": 75,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": -150,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": 150,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": -250,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 0,
+      "pixels": 250,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": -25,
+      "response_ms": 133.33333333333286
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": 25,
+      "response_ms": 133.33333333333286
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": -50,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": 50,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": -75,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": 75,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": -150,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": 150,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": -250,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 30,
+      "axis": 1,
+      "pixels": 250,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": -25,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": 25,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": -50,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": 50,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": -75,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": 75,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": -150,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": 150,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": -250,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 60,
+      "axis": 0,
+      "pixels": 250,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": -25,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": 25,
+      "response_ms": 99.99999999999964
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": -50,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": 50,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": -75,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": 75,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": -150,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": 150,
+      "response_ms": 83.33333333333303
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": -250,
+      "response_ms": 66.66666666666643
+    },
+    {
+      "hz": 60,
+      "axis": 1,
+      "pixels": 250,
+      "response_ms": 66.66666666666643
+    }
+  ],
+  "max_response_ms": 133.33333333333286,
+  "isolated_spikes": [
+    {
+      "hz": 8,
+      "max_isolated_spike_px": 0.0
+    },
+    {
+      "hz": 15,
+      "max_isolated_spike_px": 0.0
+    },
+    {
+      "hz": 25,
+      "max_isolated_spike_px": 0.0
+    },
+    {
+      "hz": 30,
+      "max_isolated_spike_px": 0.0
+    },
+    {
+      "hz": 60,
+      "max_isolated_spike_px": 2.1316282072803006e-13
+    }
+  ],
+  "note": "Cola de cuadros y respuesta al movimiento son m\u00e9tricas distintas. No demuestra precisi\u00f3n humana ni correcci\u00f3n del sesgo espacial."
+}

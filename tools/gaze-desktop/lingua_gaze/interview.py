@@ -9,11 +9,12 @@ import cv2
 import numpy as np
 
 from .common import STALE_SECONDS,finite_point
+from .generic import GEOMETRY_KEYS
 
 MAX_SAMPLES=60000
-CSV_COLUMNS=("participant_id","scene_id","scene","timestamp_iso","capture_time_s","elapsed_ms",
+CSV_COLUMNS=("participant_id","scene_id","scene","tracking_mode","mapping","profile_id",*GEOMETRY_KEYS,"timestamp_iso","capture_time_s","elapsed_ms",
     "raw_x","raw_y","filtered_x","filtered_y","normalized_x","normalized_y","region","output_time_s","in_screen","monitor_width","monitor_height",
-    "monitor_id","scale","latency_ms","filter_delay_ms","filter_window","posture","eye_width_px","brightness","sharpness")
+    "monitor_id","scale","latency_ms","filter_delay_ms","filter_window","filter_kind","filter_policy","posture","eye_width_px","brightness","sharpness")
 
 
 class Interview:
@@ -87,8 +88,11 @@ class Interview:
             output_time_s=event.get("timestamp",timestamp),
             in_screen=inside,monitor_width=w,monitor_height=h,monitor_id=context.get("monitor_id",""),scale=context.get("scale",1),
             latency_ms=event.get("latency_ms"),filter_delay_ms=event.get("filter_delay_ms",0),
-            filter_window=event.get("filter_window",0),posture=event.get("posture","unavailable"))
+            filter_window=event.get("filter_window",0),filter_kind=event.get("filter_kind","personal"),
+            filter_policy=(context.get("generic_filter_policy") or {}).get("version","personal"),posture=event.get("posture","unavailable"))
         row.update({key:quality.get(key) for key in ("eye_width_px","brightness","sharpness")})
+        row.update(tracking_mode=context.get("tracking_mode","unspecified"),mapping=context.get("mapping"),profile_id=context.get("profile_id"))
+        row.update({key:(context.get("geometry") or {}).get(key) for key in GEOMETRY_KEYS})
         self.rows.append(row);self.scene["count"]+=1
         if len(self.rows)>=MAX_SAMPLES:self.pause(clock)
         return True
@@ -132,6 +136,12 @@ class Interview:
             w,h=context.get("monitor_width",1920),context.get("monitor_height",1080)
             if not 0<w<=8192 or not 0<h<=8192:raise ValueError("Dimensiones del mapa inválidas.")
             rgba=cv2.resize(rgba,(w,h),interpolation=cv2.INTER_LINEAR)
+            mode={"generic":"SIN CALIBRAR","personal":"PERFIL VERIFICADO","preview":"VISTA PREVIA"}.get(context.get("tracking_mode"),"MODO NO ESPECIFICADO")
+            caption=f"{scene['participant_id']} {scene['id']} | {mode} | {scene['valid_seconds']:.1f} s"
+            scale=max(.3,min(.65,w/1800))
+            text_width,text_height=cv2.getTextSize(caption,cv2.FONT_HERSHEY_SIMPLEX,scale,1)[0]
+            cv2.rectangle(rgba,(12,12),(min(w-1,24+text_width),32+text_height),(30,45,35,235),-1)
+            cv2.putText(rgba,caption,(18,24+text_height),cv2.FONT_HERSHEY_SIMPLEX,scale,(255,255,255,255),1,cv2.LINE_AA)
         ok,encoded=cv2.imencode(".png",rgba)
         if not ok:raise ValueError("No se pudo crear el mapa.")
         return encoded.tobytes()

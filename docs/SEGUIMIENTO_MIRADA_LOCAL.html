@@ -20,34 +20,42 @@
     <p>Solo necesitas conexión durante la instalación y para acceder a la página publicada. El seguimiento funciona localmente.</p>
   </section>
   <section><h2>Preparar la entrevista</h2>
+    <p>El panel agrupa todas las funciones en <strong>Seguimiento</strong>, <strong>Entrevista</strong> y <strong>Diagnóstico</strong>. La cabecera conserva el estado de cámara, modo, participante y registro al cambiar de pestaña.</p>
     <ol>
-      <li>Deja desactivado el seguimiento experimental del navegador. En la aplicación local, elige cámara, resolución y pantalla. Pulsa <strong>Activar cámara</strong>.</li>
-      <li>Revisa los recortes de los ojos y su tamaño original en píxeles. Compara 720p y 1080p con las mediciones: una imagen ampliada no recupera detalle que la webcam no captó.</li>
-      <li>Escribe un alias y pulsa <strong>Calibrar</strong>. Mira cada círculo sin hacer clic: 16 puntos de ajuste y 9 de comprobación, aproximadamente 60–90 segundos.</li>
-      <li>Consulta el resultado original y el filtrado, el desplazamiento y la dispersión. El marcador automático se habilita si supera los criterios. Un fallo conserva el perfil anterior guardado; <strong>Vista previa sin verificar</strong> permite observar el ajuste con un rótulo permanente, sin aprobarlo.</li>
-      <li>Para volver a usar un perfil, selecciona el de esa persona y pulsa <strong>Verificar perfil guardado</strong>. Se comprueba con cinco puntos antes de habilitarlo.</li>
+      <li>Deja desactivado el seguimiento experimental del navegador. En <strong>Seguimiento</strong>, elige cámara, resolución y pantalla.</li>
+      <li>Abre <strong>Geometría del equipo</strong>: comprueba el tamaño detectado o indica 14″, 15,6″, una diagonal personalizada o <strong>ancho y alto medidos en cm</strong>, sin marco. Mide hasta el centro de la lente: desplazamiento positivo hacia la derecha y altura positiva sobre el borde superior. La posición inicial supone cámara centrada y 0,68 cm de altura; corrígela con medidas reales. Son datos del equipo, sin mirar puntos.</li>
+      <li>Pulsa <strong>Activar cámara</strong>. Con geometría válida y rostro utilizable aparece el punto <strong>Sin calibrar</strong>. Abre <strong>Vista previa y calidad</strong> para revisar recortes, detalle ocular y rendimiento.</li>
+      <li>Si quieres un ajuste personal, abre <strong>Calibración y perfiles personales</strong>, escribe un alias y pulsa <strong>Calibrar</strong>: 16 puntos de ajuste + 9 independientes. Un perfil guardado se verifica con cinco puntos. Superar la comprobación activa <strong>Perfil verificado</strong>.</li>
+      <li><strong>Usar sin calibrar</strong> vuelve al modelo genérico. En <strong>Diagnóstico</strong> puedes medirlo mediante nueve puntos opcionales: la comprobación no entrena ni modifica la geometría. La vista previa de un ajuste personal fallido sigue disponible, identificada como sin verificar.</li>
     </ol>
-    <p><strong>Esc</strong> cancela la rutina. <strong>Pausar</strong> conserva la cámara. <strong>Detener cámara</strong> o cerrar la ventana libera la captura. Puedes ocultar el punto o su estela por separado.</p>
+    <p><strong>Esc</strong> cancela la rutina. <strong>Pausar seguimiento</strong> pausa marcador y registro, conservando cámara y cálculo. Ocultar punto, estela u overlay mantiene el registro. <strong>Detener cámara</strong> o cerrar libera la captura.</p>
     <p><strong>Exportar diagnóstico numérico…</strong> guarda un JSON sin imágenes, incluso si la comprobación falla. Expórtalo antes de cerrar.</p>
-    <p>Motor actual: <strong>GazeFollower v1.0.1 en CPU</strong>, con sus componentes originales: recortes, MGazeNet, 258 características, calibración SVR y filtro heurístico. La rutina conserva los mismos 16 + 9 puntos.</p>
+    <p>Motor actual: <strong>GazeFollower v1.0.1 en CPU</strong>. El modo genérico convierte las coordenadas de MGazeNet con las dimensiones físicas de pantalla y la posición de cámara. La geometría se guarda por cámara y monitor. El perfil personal añade el SVR original y conserva la rutina 16 + 9.</p>
+    <p>El modo sin calibrar conserva el filtro heurístico oficial para picos aislados y añade el filtro publicado <strong>1€</strong> cuando la cadencia sostenida alcanza 25 FPS. A baja cadencia vuelve al filtro anterior para evitar más retraso. La selección no usa objetivos ni clics. La cola de cuadros mostrada en el panel no incluye toda la respuesta temporal del suavizado.</p>
     <p>El criterio espacial de la demostración es <strong>error mediano ≤150 píxeles físicos de pantalla</strong>. P90, peor punto y dispersión aparecen como advertencias. Se exige además completar la rutina, cobertura ≥85 %, cálculo mediano ≤200 ms y espera del filtro ≤150 ms. Cambiar el criterio no aumenta la precisión del estimador.</p>
-    <p>La ventana del filtro se elige con la cadencia observada durante el entrenamiento, buscando menor dispersión sin aumentar su error mediano ni su peor punto. Se comprueban desplazamientos pequeños y grandes, y la ventana se reduce si bajan los FPS para respetar el presupuesto de espera. Los nueve puntos finales no entrenan ni eligen el filtro.</p>
-    <p><strong>Si utilizabas el motor anterior, ejecuta setup.sh y realiza una calibración nueva.</strong> Los JSON anteriores no contienen las características de este modelo. ETH-XGaze y sus perfiles se conservan; puedes iniciarlo con <code>bash tools/gaze-desktop/run.sh --backend ethxgaze</code>.</p>
+    <p>En el ajuste personal, la ventana del filtro se elige con la cadencia observada durante el entrenamiento, buscando menor dispersión sin aumentar su error mediano ni su peor punto. El modo genérico utiliza hasta un fotograma de espera, reducido según timestamps cuando sea necesario. Ambos respetan el presupuesto adicional de 150 ms; los objetivos de comprobación no eligen el filtro.</p>
+    <p>Para crear un perfil personal al cambiar de motor, ejecuta setup.sh y calibra de nuevo. Los JSON anteriores no contienen las características de este modelo. ETH-XGaze y sus perfiles se conservan; puedes iniciarlo con <code>bash tools/gaze-desktop/run.sh --backend ethxgaze</code>.</p>
     <p>Un diagnóstico completo de formato 6 permite reproducir este motor sin abrir la cámara. Para <strong>Recuperar diagnóstico para vista previa…</strong>, usa un JSON de esta misma versión, persona, cámara y pantalla. Después activa <strong>Vista previa sin verificar</strong>. No aprueba ni guarda un perfil. Consulta la <a href="../tools/gaze-desktop/README.md#perfiles-y-diagnóstico">guía del diagnóstico local</a>.</p>
     <p>Se verificó que la integración reproduce la referencia en una imagen pública. Esto no demuestra precisión humana: el modelo público 7M es distinto del modelo principal 32M evaluado en el artículo.</p>
   </section>
   <section><h2>Registrar y revisar la entrevista</h2>
     <ol>
-      <li>Con el seguimiento verificado, asigna un nombre y pulsa <strong>Crear escena</strong>. Después pulsa <strong>Iniciar / continuar registro</strong>.</li>
+      <li>En modo <strong>Sin calibrar</strong> con geometría válida o con un <strong>Perfil verificado</strong>, asigna un nombre y pulsa <strong>Crear escena</strong>. Después pulsa <strong>Iniciar / continuar registro</strong>.</li>
       <li>Usa <strong>Pausar registro</strong> o <strong>Terminar registro</strong> cuando corresponda. Al hacer scroll o cambiar de tarea, crea otra escena: el mapa no sigue elementos de la página.</li>
-      <li><strong>Cambiar participante</strong> conserva los datos anteriores y requiere calibrar o verificar el perfil de la nueva persona.</li>
+      <li><strong>Cambiar participante</strong> conserva los datos anteriores y retira el ajuste personal. Puedes seguir sin calibrar o verificar el perfil de la nueva persona.</li>
       <li>Selecciona una escena para mostrar su <strong>mapa de calor</strong>. Acumula intervalos de señal válida ponderados por tiempo; no incluye pausas ni pérdida de rostro. Revísalo después de la actividad para evitar dirigir la mirada de la persona.</li>
       <li><strong>Exportar registro CSV…</strong> guarda todos los participantes y escenas con coordenadas originales y filtradas. <strong>Exportar mapa PNG transparente…</strong> guarda el mapa seleccionado sin capturar el contenido de pantalla.</li>
     </ol>
     <p><strong>Los registros están en memoria y se pierden al cerrar.</strong> Al llegar a 60 000 muestras el registro se detiene; exporta antes de limpiar. Limpiar registros no elimina el perfil de calibración.</p>
     <p>El mapa representa densidad relativa de estimaciones por escena; no detecta fijaciones. Los avisos de postura son orientativos y no modifican las coordenadas.</p>
+    <p>El CSV incluye el modo y la geometría utilizada; el mapa PNG se rotula por modo. Cambiar de modo o aplicar otra geometría pausa el registro y separa la siguiente recogida en otra escena. Seleccionar un mapa anterior no cambia la escena de registro.</p>
   </section>
-  <p class="note">El motor comprueba error, dispersión, cobertura y latencia. La precisión real en ambos portátiles todavía debe medirse con personas. El marcador no certifica atención, comprensión ni precisión sobre una palabra concreta.</p>
+  <section><h2>Panel actual · cámara apagada</h2>
+    <details><summary>Seguimiento</summary><img src="screenshots/eye-tracking/local-panel.png" alt="Pestaña Seguimiento: equipo, ajuste personal y visualización" style="width:100%;height:auto"></details>
+    <details><summary>Entrevista</summary><img src="screenshots/eye-tracking/local-interview.png" alt="Pestaña Entrevista: escenas, registro, mapas y exportaciones" style="width:100%;height:auto"></details>
+    <details><summary>Diagnóstico</summary><img src="screenshots/eye-tracking/local-diagnostic.png" alt="Pestaña Diagnóstico: comprobaciones, informes y diagnósticos numéricos" style="width:100%;height:auto"></details>
+  </section>
+  <p class="note">El modo sin calibrar no tiene una precisión medida en ambos portátiles y no se considera aprobado por arrancar. Su comprobación opcional informa el error sin entrenarlo. El marcador no certifica atención, comprensión ni precisión sobre una palabra concreta.</p>
   <p>Las imágenes se procesan en memoria; no se graba vídeo ni se envían a servidores. Se guardan perfiles por persona, cámara y pantalla con parámetros numéricos y el resultado de la comprobación.</p>
   <p><a href="../tools/gaze-desktop/README.md">Arquitectura, pruebas, criterios y licencias</a> · <a href="SEGUIMIENTO_MIRADA.md">Motor anterior del navegador</a></p>
   <small>Alumnos: Misael Palomino Rivadeneyra, Jose Alva Cornejo</small>

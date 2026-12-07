@@ -42,6 +42,8 @@ from lingua_gaze.replay import compare_diagnostic
 from lingua_gaze.calibration import DEMO_POLICY
 from lingua_gaze.interview import Interview
 from lingua_gaze.posture import Posture
+from lingua_gaze.generic import validate_geometry,predict as predict_generic,PROCESSING as GENERIC_PROCESSING
+from lingua_gaze.generic_filter import GenericFilter,POLICY as GENERIC_FILTER_POLICY
 
 
 def camera_devices():
@@ -128,6 +130,7 @@ class Engine:
         self.context, self.model, self.profile = {}, None, None
         self.verified, self.paused = False, False
         self.routine, self.previous = None, None
+        self.previous_preview=None
         self.reset_filter()
         self.sequence, self.last_frame, self.preview_time = 0, now(), 0.0
         self.fit_cancel = threading.Event()
@@ -142,9 +145,50 @@ class Engine:
         self.posture=Posture()
         self.interview_time=0.
         self.heat_scene=None
+        self.generic_geometry=None
+        self.generic_filter=None
+        self.tracking_epoch=0;self.tracking_signature=None
+        if self.supports_generic:
+            self.generic_filter=GenericFilter()
+
+    @property
+    def supports_generic(self):return self.backend is not None and self.backend.feature=="appearance"
+
+    @property
+    def tracking_mode(self):
+        if self.diagnostic_preview:return "preview"
+        if self.verified:return "personal"
+        return "generic" if self.supports_generic and self.generic_geometry else "pending"
+
+    @property
+    def recordable(self):
+        return bool(self.capture and self.tracking_mode in ("generic","personal") and not self.routine and not self.paused)
+
+    def recording_context(self):
+        return dict(self.context,tracking_mode=self.tracking_mode,
+            geometry=self.generic_geometry.copy() if self.tracking_mode=="generic" else None,
+            device_geometry=self.generic_geometry.copy() if self.generic_geometry else None,
+            generic_filter_policy=GENERIC_FILTER_POLICY.copy() if self.tracking_mode=="generic" else None,
+            mapping=GENERIC_PROCESSING if self.tracking_mode=="generic" else self.context.get("processing"),
+            profile_id=self.profile["id"] if self.tracking_mode=="personal" and self.profile else None)
+
+    def separate_scene(self):
+        context=self.recording_context()
+        if self.interview.scene["context"]!=context:
+            self.interview.new_scene(self.interview.scene["name"],context)
+            self.heat_scene=None
+
+    def tracking_event(self,emit=True):
+        signature=json.dumps([self.tracking_mode,self.generic_geometry,bool(self.capture),self.interview.participant_id,
+            self.profile.get("id") if self.profile else None],sort_keys=True)
+        if signature!=self.tracking_signature:
+            self.tracking_epoch+=1;self.tracking_signature=signature
+        if emit:self.emit(dict(type="tracking",tracking_mode=self.tracking_mode,geometry=self.generic_geometry,
+            supports_generic=self.supports_generic,tracking_epoch=self.tracking_epoch))
 
     def interview_event(self,heat=False):
-        event=dict(type="interview",**self.interview.snapshot(),verified=self.verified)
+        event=dict(type="interview",**self.interview.snapshot(),verified=self.verified,
+            tracking_mode=self.tracking_mode,recordable=self.recordable,tracking_epoch=self.tracking_epoch)
         if heat:
             scene_id=self.heat_scene or self.interview.scene["id"]
             try:
@@ -159,7 +203,15 @@ class Engine:
             self.filter=AdaptiveFilter(model_filter_configuration(model))
 
     def diagnostic_for(self,routine,report,model,partial=False):
-        return make_diagnostic(routine,self.context,report,model,self.candidates,partial=partial,backend=self.backend)
+        generic=routine.kind=="check_generic"
+        if generic:report=dict(report,generic=True,tracking_mode="generic",geometry=self.generic_geometry.copy())
+        item=make_diagnostic(routine,self.context,report,None if generic else model,self.candidates,partial=partial,backend=self.backend)
+        if generic:
+            item.update(selected=None,candidates=[],geometry=self.generic_geometry.copy(),
+                filter_configuration=self.generic_filter.configuration.copy(),
+                fit_configuration=dict(policy=dict(version=GENERIC_PROCESSING,personal_fit=False)),
+                filter_policy=GENERIC_FILTER_POLICY.copy())
+        return item
 
     def profiles(self):
         self.emit(dict(type="profiles", items=[dict(id=p["id"], alias=p["alias"], created=p["created"],
@@ -171,14 +223,17 @@ class Engine:
         self.fit_cancel.set()
         self.routine = None
         self.previous = None
+        self.previous_preview=None
         self.preview_model, self.diagnostic_preview = None, False
         if self.capture:
             self.capture.close()
             self.capture = None
         self.reset_filter()
         self.verified, self.model, self.profile = False, None, None
+        if self.generic_filter:self.generic_filter.reset()
         if notify:
-            self.emit(dict(type="stopped",interview=self.interview.snapshot()))
+            self.tracking_event(emit=False)
+            self.emit(dict(type="stopped",interview=self.interview.snapshot(),tracking_epoch=self.tracking_epoch))
 
     def cancel_routine(self, reason=None):
         self.fit_cancel.set()
@@ -192,47 +247,67 @@ class Engine:
         self.routine = None
         if self.previous:
             self.model, self.profile, self.verified = self.previous
+        if self.previous_preview is not None:self.preview_model,self.diagnostic_preview=self.previous_preview
+        self.previous_preview=None
         self.previous = None
-        self.reset_filter(self.model)
+        self.reset_filter(self.preview_model if self.diagnostic_preview else self.model)
+        if self.generic_filter:self.generic_filter.reset()
         self.posture.reference=(self.model or {}).get("posture_reference")
         self.posture.begin()
-        self.emit(dict(type="routine_end", cancelled=True, message=reason or "Rutina cancelada. Se conserva el perfil anterior."))
+        self.tracking_event()
+        self.interview_event()
+        self.emit(dict(type="routine_end", cancelled=True, message=reason or "Rutina cancelada. Se conserva el perfil anterior.",
+            preview_available=bool(self.preview_model and self.capture),diagnostic_preview=self.diagnostic_preview))
 
     def command(self, cmd):
         action = cmd.get("command")
         if action == "list":
             self.emit(dict(type="devices", items=camera_devices()))
             self.profiles()
+        elif action in ("geometry","generic"):
+            if not self.supports_generic:raise ValueError("El modo sin calibrar está disponible con GazeFollower.")
+            if self.routine:raise ValueError("Termina o cancela la rutina antes de cambiar el modo o la geometría.")
+            geometry=validate_geometry(cmd["geometry"]) if "geometry" in cmd else self.generic_geometry
+            if action=="generic" and not geometry:raise ValueError("Configura el tamaño físico de la pantalla.")
+            self.interview.pause();self.generic_geometry=geometry
+            if action=="generic":self.verified=False;self.diagnostic_preview=False
+            self.generic_filter.set_geometry(geometry);self.separate_scene()
+            self.tracking_event();self.interview_event(heat=True)
         elif action in ("record_start","record_pause","record_end","interview_scene","interview_participant",
                         "interview_clear","interview_csv","interview_heat","interview_view"):
             if action=="record_start":
-                if not self.capture or not self.verified or self.routine or self.paused:
-                    raise ValueError("El registro requiere cámara, validación aprobada y seguimiento sin pausa.")
-                if self.interview.scene["context"]!=self.context:
-                    self.interview.new_scene(self.interview.scene["name"],self.context)
+                if not self.recordable:
+                    raise ValueError("El registro requiere cámara y un modo genérico configurado o perfil verificado, sin pausa.")
+                self.separate_scene()
                 self.interview.start()
             elif action in ("record_pause","record_end"):self.interview.pause()
             elif action=="interview_scene":
-                self.interview.new_scene(cmd.get("name","Escena"),self.context);self.heat_scene=None
+                self.interview.new_scene(cmd.get("name","Escena"),self.recording_context());self.heat_scene=None
             elif action=="interview_participant":
                 if self.routine:raise ValueError("Cancela la calibración antes de cambiar de participante.")
-                self.interview.new_participant(self.context)
                 self.verified=False;self.model=self.profile=self.preview_model=None
                 self.diagnostic_preview=False;self.previous=None;self.reset_filter()
+                if self.generic_filter:self.generic_filter.reset()
+                self.interview.new_participant(self.recording_context())
                 self.posture=Posture();self.heat_scene=None
                 self.emit(dict(type="diagnostic_preview",enabled=False))
+                self.tracking_event()
             elif action=="interview_clear":self.interview.clear();self.heat_scene=None
             elif action=="interview_csv":
                 self.emit(dict(type="interview_export",format="csv",data=self.interview.csv()))
             elif action=="interview_heat":
                 scene=self.interview.scene_for(cmd["scene_id"])
                 self.emit(dict(type="interview_export",format="png",scene_id=scene["id"],
+                    name=f"lingua-entrevista-{scene['participant_id']}-{scene['id']}-{scene['context'].get('tracking_mode','personal')}-{time.strftime('%Y%m%d-%H%M%S')}.png",
                     data=base64.b64encode(self.interview.heat_png(scene["id"],full=True)).decode("ascii")))
             elif action=="interview_view":
                 self.interview.scene_for(cmd["scene_id"]);self.heat_scene=cmd["scene_id"]
             self.interview_event(heat=True)
         elif action == "start":
+            geometry=validate_geometry(cmd["geometry"]) if cmd.get("geometry") is not None else None
             self.stop(notify=False)
+            self.generic_geometry=geometry
+            if self.generic_filter:self.generic_filter.set_geometry(geometry)
             device = cmd["camera_id"]
             if device not in [d["id"] for d in camera_devices()]:
                 raise ValueError("Selecciona una cámara disponible.")
@@ -241,6 +316,7 @@ class Engine:
             self.sequence, self.last_frame, self.preview_time = 0, now(), 0.0
             self.frame_times.clear()
             self.paused = False
+            self.tracking_event()
             self.emit(dict(type="status", message="Cámara activa · preparando modelo CPU…"))
             if self.vision is None:
                 self.vision = self.backend.vision_factory() if self.backend else Vision()
@@ -251,31 +327,38 @@ class Engine:
         elif action == "pause":
             self.paused = bool(cmd["value"])
             self.filter.reset()
+            if self.generic_filter:self.generic_filter.reset()
             self.interview.pause()
             self.interview_event()
             self.emit(dict(type="status", message="En pausa · cámara activa" if self.paused else "Cámara activa"))
-        elif action in ("calibrate", "verify"):
+        elif action in ("calibrate", "verify","check_generic"):
             if not self.capture or not self.context.get("width"):
                 raise ValueError("Activa la cámara y espera su primera imagen.")
             if self.routine:
                 raise ValueError("Ya hay una rutina en curso.")
+            if action=="check_generic" and self.tracking_mode!="generic":
+                raise ValueError("Selecciona Usar sin calibrar con geometría válida antes de comprobarlo.")
             if action == "verify":
                 candidates = [p for p in self.store.all() if p["id"] == cmd.get("profile_id")]
                 if not candidates or not compatible(candidates[0]["context"], self.context):
                     raise ValueError("El perfil no corresponde a esta cámara, resolución y monitor. Crea uno nuevo.")
                 chosen = candidates[0]
             self.previous = (self.model, self.profile, self.verified)
+            self.previous_preview=(self.preview_model,self.diagnostic_preview)
             self.interview.pause()
             self.posture.begin()
             if action == "verify":
                 self.profile, self.model = chosen, chosen["model"]
                 self.posture.reference=self.model.get("posture_reference")
             self.alias = str(cmd.get("alias", "Participante"))[:80]
-            self.candidates = [] if action == "calibrate" else chosen.get("candidates", [])
+            self.candidates = chosen.get("candidates", []) if action=="verify" else []
             self.preview_model, self.diagnostic_preview = None, False
             self.paused, self.verified = False, False
             self.reset_filter(self.model)
             self.routine = Routine(action, now())
+            if action=="check_generic":self.generic_filter.reset()
+            self.tracking_event()
+            self.interview_event()
             self.emit(self.routine.target_event())
         elif action == "target_presented" and self.routine:
             self.routine.acknowledge(cmd["token"], now())
@@ -304,7 +387,10 @@ class Engine:
             if enabled and (not self.capture or self.routine or self.verified or self.preview_model is None):
                 raise ValueError("La vista previa requiere una comprobación terminada, cámara activa y un ajuste sin verificar.")
             self.diagnostic_preview = enabled
+            self.interview.pause()
+            if self.generic_filter:self.generic_filter.reset()
             self.reset_filter(self.preview_model if enabled else self.model)
+            self.separate_scene();self.tracking_event();self.interview_event()
             self.emit(dict(type="diagnostic_preview", enabled=enabled))
         elif action == "quit":
             self.running = False
@@ -359,6 +445,18 @@ class Engine:
 
     def finish_routine(self):
         routine = self.routine
+        if routine.kind=="check_generic":
+            report=self.backend.evaluate(routine.validation,self.context["monitor_width"],self.context["monitor_height"],expected_points=9,policy=DEMO_POLICY)
+            report.update(generic=True,tracking_mode="generic",geometry=self.generic_geometry.copy())
+            self.diagnostic=self.diagnostic_for(routine,report,None)
+            self.emit(dict(type="diagnostic_ready"))
+            self.routine=None
+            if self.previous:self.model,self.profile,self.verified=self.previous
+            self.previous=None
+            self.previous_preview=None
+            self.tracking_event();self.interview_event()
+            self.emit(dict(type="routine_end",report=report,selected=None,quality=self.diagnostic["quality"],context=self.context.copy(),preview_available=False))
+            return
         chosen = routine.fit if routine.kind == "calibrate" else self.model
         evaluator=self.backend.evaluate if self.backend else evaluate_dual
         report = evaluator(routine.validation, self.context["monitor_width"], self.context["monitor_height"],
@@ -386,6 +484,9 @@ class Engine:
             self.posture.reference=(self.model or {}).get("posture_reference")
             self.posture.begin()
         self.routine = None
+        self.previous_preview=None
+        if self.generic_filter:self.generic_filter.reset()
+        self.separate_scene();self.tracking_event()
         self.interview_event()
         self.emit(dict(type="routine_end", cancelled=False, report=report,
                        profile=self.profile["alias"] if self.profile else None,
@@ -420,22 +521,27 @@ class Engine:
         filtered = None
         active_model = self.routine.fit if self.routine and self.routine.fit else (
             self.preview_model if self.diagnostic_preview else self.model)
+        generic=self.supports_generic and self.generic_geometry is not None and (
+            self.routine is not None and self.routine.kind=="check_generic" or not self.routine and self.tracking_mode=="generic")
+        output_filter=self.generic_filter if generic else self.filter
         if usable:
             sample = {key: result[key] for key in ("appearance", "projection", "gaze_origin", "gaze_direction", "head_rotation", "normalized_angles") if key in result}
             sample["timestamp"] = timestamp
-            if active_model:
+            if active_model or generic:
                 predictor=self.backend.predict if self.backend else predict
-                raw = predictor(active_model,np.asarray(result[self.backend.feature if self.backend else "projection"])[None])[0].tolist()
+                raw=(predict_generic(result["appearance"],self.generic_geometry,(self.context["monitor_width"],self.context["monitor_height"])) if generic else
+                    predictor(active_model,np.asarray(result[self.backend.feature if self.backend else "projection"])[None])[0].tolist())
                 sample["raw"] = raw
                 # Runs during settling/transitions as well, with no access to target locations.
-                filtered = self.filter.update(raw, timestamp) if not self.paused else None
+                filtered = output_filter.update(raw, timestamp) if not self.paused else None
                 sample["filtered"] = filtered
+                sample["filter_kind"]=output_filter.active_kind if generic else "personal"
                 if self.backend:
-                    sample["filter_delay_ms"]=self.filter.delay_ms
-                    sample["filter_window"]=self.filter.active_look_ahead
+                    sample["filter_delay_ms"]=output_filter.delay_ms
+                    sample["filter_window"]=output_filter.active_look_ahead
         finished = now()
         latency = (finished - timestamp) * 1000
-        output_timestamp=self.filter.output_timestamp if self.backend and filtered is not None else timestamp
+        output_timestamp=output_filter.output_timestamp if self.backend and filtered is not None else timestamp
         usable = usable and finished-output_timestamp <= STALE_SECONDS
         self.frame_times.append(timestamp)
         deltas = np.diff(self.frame_times)
@@ -456,10 +562,10 @@ class Engine:
                 self.begin_fit()
             elif outcome == "complete":
                 self.finish_routine()
-        visible = usable and (self.verified or self.diagnostic_preview) and not self.paused and not self.routine and raw is not None
+        visible = usable and (self.verified or self.diagnostic_preview or generic) and not self.paused and not self.routine and raw is not None
         point = filtered if visible and filtered and all(0 <= v <= 1 for v in filtered) else None
-        if self.filter.t is not None and timestamp - self.filter.t > STALE_SECONDS:
-            self.filter.reset()
+        if output_filter.t is not None and timestamp - output_filter.t > STALE_SECONDS:
+            output_filter.reset()
         message = result.get("reason", "Cámara activa · pendiente de calibrar o verificar")
         if result["valid"] and self.preview_model is not None and not self.diagnostic_preview:
             message = "Comprobación no superada · diagnóstico disponible"
@@ -468,19 +574,24 @@ class Engine:
         elif self.paused:
             message = "En pausa · cámara activa"
         elif visible:
-            message = ("Sin verificar · vista previa diagnóstica" if self.diagnostic_preview else "Seguimiento activo") if point else "Mirada estimada fuera de pantalla"
-        delay=self.filter.delay_ms if self.backend else 0.
-        window=self.filter.active_look_ahead if self.backend else 0
-        self.interview.observe(dict(valid=usable and self.verified and not self.routine and not self.paused,
+            message = ("Sin calibrar · estimación genérica" if generic else "Sin verificar · vista previa diagnóstica" if self.diagnostic_preview else "Seguimiento activo") if point else "Mirada estimada fuera de pantalla"
+        elif self.supports_generic and not self.generic_geometry and not self.verified and not self.routine:
+            message="Configura el tamaño físico de pantalla en Geometría del equipo"
+        delay=output_filter.delay_ms if self.backend else 0.
+        window=output_filter.active_look_ahead if self.backend else 0
+        self.interview.observe(dict(valid=usable and self.recordable,
             raw=raw,filtered=filtered,capture_timestamp=timestamp,timestamp=output_timestamp,
-            quality=result.get("quality",{}),posture=posture,latency_ms=latency,filter_delay_ms=delay,filter_window=window),self.context,finished)
+            quality=result.get("quality",{}),posture=posture,latency_ms=latency,filter_delay_ms=delay,filter_window=window,
+            filter_kind=output_filter.active_kind if generic else "personal"),self.recording_context(),finished)
         if finished-self.interview_time>=.25:
             self.interview_time=finished
             self.interview_event(heat=self.interview.recording)
         self.emit(dict(type="sample", timestamp=output_timestamp, raw=raw, point=point,
             valid=usable, verified=self.verified, quality=result.get("quality"), latency_ms=round(latency, 1),
             reason=message, routine=bool(self.routine), diagnostic_preview=self.diagnostic_preview,
-            fps=round(fps, 1), timings=result.get("timings"),posture=posture,filter_delay_ms=delay,filter_window=window))
+            fps=round(fps, 1), timings=result.get("timings"),posture=posture,filter_delay_ms=delay,filter_window=window,
+            tracking_mode=self.tracking_mode,tracking_epoch=self.tracking_epoch,
+            filter_kind=output_filter.active_kind if generic else "personal"))
         if need_preview:
             self.preview_time = finished
             self.emit(dict(type="preview", face=self.picture(result.get("preview", cv2.resize(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), (480, 270)))),

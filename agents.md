@@ -1,5 +1,35 @@
 # Motor nativo de mirada · 06/12/2026 (vigente)
 
+Actualización: panel agrupado en Seguimiento, Entrevista y Diagnóstico, con
+cabecera persistente. Se retiraron únicamente las dos líneas decorativas
+solicitadas; conservar todas las funciones. Perfil/calibración y vista previa
+se agrupan en desplegables. C2.1/C3.2/C3.4/C7.5/C8.8.
+
+El usuario autorizó modo inicial SIN CALIBRAR con geometría del equipo y registro
+permitido, identificado explícitamente. generic.py usa appearance[:2] de MGazeNet
+y cm2px originales, sin SVR personal. GDK aporta dimensiones físicas; si faltan,
+pedir preset 14/15,6 pulgadas o diagonal explícita. Cámara centrada y 0,68 cm sobre
+borde como supuesto editable de la referencia. DeviceSettings guarda geometría
+por cámara/monitor en XDG_DATA_HOME/lingua-gaze/devices.json, fuera de perfiles.
+Filtro genérico v2: heurístico original con espera máxima de un cuadro/150 ms,
+más 1€ Python original (vendor/one-euro, hash fijado, BSD-3-Clause) en centímetros
+cuando la mediana de 12 intervalos alcanza 25 FPS. Dejar 1€ a <20 FPS o cualquier
+intervalo >50 ms. Corte 5 Hz, beta 0,1/cm, derivada 1 Hz. No ajustar con objetivos
+ni tocar el filtro de perfiles personales/históricos. La cola no equivale a la
+respuesta del suavizado. audit_generic.py conserva el anterior a 8/15 FPS,
+reduce P90 sintético ≈15 % a 25/30 FPS y responde al 90 % en ≤133,4 ms (100 casos).
+Medidas reales de ancho/alto y lente admitidas, signos e impacto en px visibles;
+mostrar solo campos del método elegido. C3.2/C3.4/C7.5/C8.8. No prometer
+precisión ni aprobar un perfil por arrancar. ETH conserva su procedimiento.
+
+Modos generic/personal/preview/pending: solo generic configurado o personal
+verificado permiten registrar. CSV incluye modo, mapeo, perfil y geometría usada;
+PNG rotulado por modo. Cambios de modo/geometría pausan y separan escenas.
+tracking_epoch descarta en UI muestras coalescidas anteriores a un cambio.
+check_generic presenta nueve objetivos independientes, no entrena, no guarda ni
+aprueba perfiles, y exporta diagnóstico solo de medición/resumen. Cancelar recupera
+modo anterior. Diagnósticos históricos y selección de filtro personal intactos.
+
 Se comparó origin/feat/mi-eyetracker-webgazer en 17b79c7264bdc2ef2d6530d6cc47564ccbe4ba90.
 Por autorización del usuario se mantiene GazeFollower local como base y se
 recuperan registro, participantes, CSV, mapas de calor y avisos de postura.
@@ -18,7 +48,8 @@ Participante/escena separados, inicio/pausa/final explícitos, máximo 60 000,
 CSV original/filtrado con tiempos y región 3×3, PNG transparente ponderado por
 intervalos válidos. No sumar pausas, pérdidas ni saltos >350 ms. Mapas de pantalla,
 sin DOM: crear escena al cambiar scroll/disposición. Cambiar persona revoca la
-verificación pero conserva registros. Solo registrar seguimiento verificado.
+verificación pero conserva registros. Se registra también el modo genérico
+configurado y rotulado por autorización posterior del usuario.
 Guardar únicamente por exportación; memoria se pierde al cerrar. No imágenes,
 vídeo ni capturas de pantalla. Postura 2D orientativa, sin modificar mirada ni
 forzar recalibración. Los exports lingua-entrevista-* están ignorados en Git.
@@ -63,11 +94,23 @@ La versión MGazeNet anterior sí incluyó un candidato SVR: el cambio nuevo es
 reproducir las clases originales, no inventar que nunca se probó SVR.
 Guía vigente: tools/gaze-desktop/README.md; archivo técnico anterior en
 README_ETHXGAZE.md. No modificar HTA/tutor.
-Verificación: 18 pruebas del backend nuevo, 68 del motor ETH/funciones compartidas y 49
+Verificación: 33 pruebas del backend nuevo, 68 del motor ETH/funciones compartidas y 61
 comprobaciones gráficas con cámara apagada. Paridad nativa de imagen pública
 superada también fuera del sandbox; MediaPipe/MNN pueden bloquearse al crear
 hilos/contextos dentro del sandbox. No interpretar eso como medición de cámara.
 Captura del panel vigente en docs/screenshots/eye-tracking/local-panel.png.
+
+Comparación 3D independiente: tools/pinto-screen-eye-tracking, revisión PINTO
+48b7e3794ba1d96224b9acd16fe5bc30f105206c, fuentes intactas en .runtime/upstream.
+setup.sh descargó/verificó dos ONNX y pasó build, typecheck y 35 pruebas originales.
+check_models.cjs pasó carga/inferencia WASM de ambos ONNX con tensores nulos,
+sin cámara: salidas [0,17] y [1,962,3], finitas. No es precisión humana ni FPS.
+run.sh --check no abre cámara; run.sh --diagonal 14|15.6 sí, por acción explícita.
+ONNX Web/Electron, sin CUDA, boca/clic/API desactivados, archivo de calibración
+nuevo por inicio. No afirmar superioridad: aún no hay comparación humana.
+Supuestos: FOV90°, cabeza16cm, cara/cabeza1,545, cámara centrada arriba y peso
+vertical0,25. Original limita coordenadas a [0,1]; no trasladar ese clamp a Lingua.
+La colocación/transparencia del overlay Electron/XWayland requiere prueba manual.
 
 # Motor nativo ETH-XGaze · estado anterior, disponible como alternativa
 

@@ -12,6 +12,7 @@ import ctypes
 import ctypes.util
 import json
 import io
+from lingua_gaze.generic import DeviceSettings,display_geometry,measured_geometry,MODE_LABELS
 import math
 import os
 import queue
@@ -72,11 +73,13 @@ def run(args):
     .title { font-size: 26px; font-weight: 750; }
     .subtitle { color: #405f57; font-size: 14px; }
     .card { background: white; border: 1px solid #ccdcd7; border-radius: 16px; padding: 16px; }
+    .control stackswitcher button:checked { background: #0f766e; color: white; border-color: #0f766e; font-weight: 700; }
     .section { font-size: 16px; font-weight: 700; }
     .control label, .control entry, .control dropdown { color: #18352f; }
     .control dropdown, .control entry { background: #f6f9f8; border: 1px solid #9ab6ab; border-radius: 8px; }
     .control button { color: #18352f; background: #e6f0eb; border: 1px solid #a8c4b8; }
     .control button label { color: #18352f; }
+    .control stackswitcher button:checked label { color: white; }
     .control button.primary label { color: white; }
     .control button:disabled, .control dropdown:disabled, .control entry:disabled { opacity: 0.5; }
     .control .subtitle { color: #405f57; }
@@ -122,6 +125,7 @@ def run(args):
             self.calibrating = False
             self.unverified = False
             self.heat_surface=None;self.show_heat=False;self.heat_caption="";self.record_caption=""
+            self.mode_caption=""
             self.area = Gtk.DrawingArea()
             self.area.set_hexpand(True)
             self.area.set_vexpand(True)
@@ -221,7 +225,7 @@ def run(args):
                 cr.save()
                 cr.scale(width/self.heat_surface.get_width(),height/self.heat_surface.get_height())
                 cr.set_source_surface(self.heat_surface,0,0);cr.paint();cr.restore()
-                cr.set_source_rgba(.08,.15,.13,.92);cr.rectangle(16,16,560,48);cr.fill()
+                cr.set_source_rgba(.08,.15,.13,.92);cr.rectangle(16,16,min(width-32,900),48);cr.fill()
                 cr.set_source_rgb(1,1,1)
                 self.draw_text(cr,self.heat_caption,28,36,13,center=False)
                 self.draw_text(cr,"Densidad estimada · escala relativa · no detecta fijaciones",28,55,12,center=False)
@@ -234,6 +238,9 @@ def run(args):
                 cr.fill()
                 cr.set_source_rgb(1, .88, .54)
                 self.draw_text(cr, "SIN VERIFICAR · diagnóstico", 30, height - 31, 15, center=False)
+            elif self.mode_caption:
+                cr.set_source_rgba(.12,.20,.17,.96);cr.rectangle(16,height-56,420,38);cr.fill()
+                cr.set_source_rgb(1,1,1);self.draw_text(cr,self.mode_caption,30,height-31,14,center=False)
             now = time.monotonic()
             while self.trail and now - self.trail[0][2] > 1.2:
                 self.trail.popleft()
@@ -287,6 +294,10 @@ def run(args):
             self.interview_state=dict(recording=False,verified=False,samples=0,scenes=[],participant_id="P001",scene_id="S001")
             self.heat_ids=[];self.syncing_heat=False
             self.heat_labels=[]
+            self.tracking_mode="pending"
+            self.tracking_epoch=0
+            self.device_settings=DeviceSettings()
+            self.loading_geometry=False;self.loaded_geometry=None
 
         def do_activate(self):
             if hasattr(self, "window"):
@@ -305,18 +316,24 @@ def run(args):
             self.window.add_css_class("control")
             self.window.set_default_size(630, 900)
             self.window.connect("close-request", self.close)
-            scroll = Gtk.ScrolledWindow()
-            scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-            self.window.set_child(scroll)
-            page = column(16)
-            page.add_css_class("page")
-            scroll.set_child(page)
-            page.append(label("Seguimiento de mirada", "title"))
-            page.append(label("Webcam · procesamiento local · Linux / Wayland", "subtitle"))
-            self.status = label("Preparando motor CPU…", "status")
-            self.status.set_selectable(True)
-            page.append(self.status)
-            configuration = self.card(page, "1. Cámara y pantalla")
+            root=column(12);root.add_css_class("page")
+            self.window.set_child(root)
+            root.append(label("Seguimiento de mirada","title"))
+            self.status=label("Preparando motor CPU…","status");self.status.set_selectable(True);root.append(self.status)
+            self.mode_status=label("Cámara apagada","metric");root.append(self.mode_status)
+            self.interview_status=label("P001 · Registro detenido · 0 muestras · 00:00","metric");root.append(self.interview_status)
+            global_controls=Gtk.Box(spacing=10);root.append(global_controls)
+            self.stack=Gtk.Stack();self.stack.set_vexpand(True)
+            switcher=Gtk.StackSwitcher();switcher.set_stack(self.stack);switcher.set_halign(Gtk.Align.CENTER)
+            root.append(switcher);root.append(self.stack)
+            self.pages={}
+            for name,title in (("tracking","Seguimiento"),("interview","Entrevista"),("diagnostic","Diagnóstico")):
+                scroll=Gtk.ScrolledWindow();scroll.set_policy(Gtk.PolicyType.NEVER,Gtk.PolicyType.AUTOMATIC)
+                content=column(16);scroll.set_child(content);self.pages[name]=content
+                self.stack.add_titled(scroll,name,title)
+            self.stack.set_visible_child_name("tracking")
+            page=self.pages["tracking"]
+            configuration = self.card(page, "Cámara y pantalla")
             self.camera_select = Gtk.DropDown.new_from_strings(["Buscando cámaras…"])
             configuration.append(self.camera_select)
             row = Gtk.Box(spacing=10)
@@ -327,17 +344,40 @@ def run(args):
                 geo = m.get_geometry()
                 return f"{m.get_connector() or m.get_model() or 'Pantalla'} · {geo.width} × {geo.height}"
             self.monitor_select = Gtk.DropDown.new_from_strings([monitor_label(self.monitors.get_item(i)) for i in range(self.monitors.get_n_items())])
+            self.monitor_select.set_selected(next((i for i in range(self.monitors.get_n_items())
+                if (self.monitors.get_item(i).get_connector() or "").startswith(("eDP","LVDS","DSI"))),0))
             self.monitor_select.set_hexpand(True)
             row.append(self.monitor_select)
             configuration.append(row)
             controls = Gtk.Box(spacing=10)
             self.start_btn = self.button("Activar cámara", self.start, "primary")
             self.refresh_btn = self.button("Actualizar", lambda _: self.send("list"))
-            controls.append(self.start_btn)
+            global_controls.append(self.start_btn)
             controls.append(self.refresh_btn)
             configuration.append(controls)
+            self.geometry_expander=Gtk.Expander(label="Geometría del equipo · modo sin calibrar")
+            geometry=column();self.geometry_expander.set_child(geometry);configuration.append(self.geometry_expander)
+            self.geometry_source=Gtk.DropDown.new_from_strings(["Detectar tamaño físico","Pantalla de 14 pulgadas","Pantalla de 15,6 pulgadas","Diagonal personalizada","Ancho y alto medidos (cm)"])
+            geometry.append(self.geometry_source)
+            self.diagonal=Gtk.SpinButton.new_with_range(5,100,.1);self.diagonal.set_digits(3);self.diagonal.set_value(15.6)
+            self.measured_width=Gtk.SpinButton.new_with_range(1,250,.1);self.measured_width.set_digits(3);self.measured_width.set_value(34.5)
+            self.measured_height=Gtk.SpinButton.new_with_range(1,150,.1);self.measured_height.set_digits(3);self.measured_height.set_value(19.4)
+            self.camera_offset=Gtk.SpinButton.new_with_range(-100,100,.1);self.camera_offset.set_digits(2)
+            self.camera_above=Gtk.SpinButton.new_with_range(-100,100,.1);self.camera_above.set_digits(2);self.camera_above.set_value(.68)
+            self.geometry_rows={}
+            for title,widget in (("Diagonal personalizada (pulgadas)",self.diagonal),("Ancho visible de la pantalla (cm, sin marco)",self.measured_width),("Alto visible de la pantalla (cm, sin marco)",self.measured_height),("Cámara desde el centro (cm): + derecha, − izquierda",self.camera_offset),("Cámara sobre el borde superior (cm): + arriba, − debajo",self.camera_above)):
+                row=column(4);row.append(label(title,"subtitle"));row.append(widget);geometry.append(row)
+                self.geometry_rows[widget]=row
+                widget.connect("value-changed",self.geometry_inputs_changed)
+            self.geometry_source.connect("notify::selected",self.geometry_inputs_changed)
+            geometry.append(label("Mide desde el área visible de la pantalla hasta el centro de la lente. Estos valores describen el equipo: no los ajustes mirando dónde cae el marcador.","subtitle"))
+            self.geometry_note=label("Se detectará el tamaño físico del monitor.","subtitle");geometry.append(self.geometry_note)
+            self.geometry_apply=self.button("Aplicar geometría",self.apply_geometry);geometry.append(self.geometry_apply)
+            self.generic_btn=self.button("Usar sin calibrar",self.use_generic);page.append(self.generic_btn)
+            self.geometry_expander.set_visible(args.backend=="gazefollower");self.generic_btn.set_visible(args.backend=="gazefollower")
+            preview_details=self.expander(configuration,"Vista previa y calidad")
             self.preview_box = column(8)
-            configuration.append(self.preview_box)
+            preview_details.append(self.preview_box)
             self.face_picture = Gtk.Picture()
             self.face_picture.set_size_request(480, 180)
             self.face_picture.set_can_shrink(True)
@@ -350,8 +390,8 @@ def run(args):
             self.preview_box.set_visible(False)
             self.quality = label("Resolución recibida: — · Detalle de los ojos: —", "metric")
             self.quality.set_selectable(True)
-            configuration.append(self.quality)
-            self.learning = self.card(page, "2. Ajuste por persona")
+            preview_details.append(self.quality)
+            self.learning = self.expander(page, "Calibración y perfiles personales")
             self.alias = Gtk.Entry(placeholder_text="Nombre corto o alias del participante")
             self.alias.set_max_length(80)
             self.learning.append(self.alias)
@@ -361,10 +401,11 @@ def run(args):
             self.learning.append(self.profile_select)
             self.verify_btn = self.button("Verificar perfil guardado · 5 puntos", self.verify)
             self.learning.append(self.verify_btn)
-            self.learning.append(label("El marcador se activa al superar la comprobación. Se conserva el perfil anterior si cancelas o el nuevo ajuste falla.", "subtitle"))
-            visual = self.card(page, "3. Visualización")
+            self.learning.append(label("El ajuste personal se activa al superar la comprobación. El modo sin calibrar utiliza únicamente la geometría del equipo.", "subtitle"))
+            visual = self.expander(page, "Visualización")
             self.pause_btn = self.button("Pausar seguimiento", self.pause)
-            visual.append(self.pause_btn)
+            global_controls.append(self.pause_btn)
+            visual.append(label("Pausar seguimiento detiene marcador y registro; la cámara permanece activa. Ocultar la visualización permite seguir registrando.","subtitle"))
             switches = Gtk.Box(spacing=16)
             self.marker_check = Gtk.CheckButton(label="Punto")
             self.marker_check.set_active(True)
@@ -375,9 +416,8 @@ def run(args):
                 switches.append(widget)
                 widget.connect("toggled", self.visual_options)
             visual.append(switches)
-            interview=self.card(page,"4. Entrevista · participantes y escenas")
-            self.interview_status=label("P001 · Registro detenido · 0 muestras · 00:00","metric")
-            interview.append(self.interview_status)
+            interview=self.card(self.pages["interview"],"Participante y escena de registro")
+            self.active_scene=label("Escena activa: Escena 1","metric");interview.append(self.active_scene)
             interview.append(label("Cada escena corresponde a una pantalla estable. Al hacer scroll o cambiar de tarea, crea otra escena.","subtitle"))
             self.scene_name=Gtk.Entry(placeholder_text="Nombre de la próxima escena")
             interview.append(self.scene_name)
@@ -389,6 +429,8 @@ def run(args):
             self.end_record_btn=self.button("Terminar registro",lambda _:self.send("record_end"))
             interview.append(self.record_btn)
             row=Gtk.Box(spacing=8);row.append(self.pause_record_btn);row.append(self.end_record_btn);interview.append(row)
+            interview=self.card(self.pages["interview"],"Mapa de calor y exportación")
+            interview.append(label("Consultar otro mapa no cambia la escena que recibe muestras.","subtitle"))
             self.heat_select=Gtk.DropDown.new_from_strings(["Sin escenas registradas"])
             self.heat_select.connect("notify::selected",self.select_heat)
             interview.append(self.heat_select)
@@ -402,7 +444,10 @@ def run(args):
             self.clear_record_btn=self.button("Limpiar registros…",self.clear_records);interview.append(self.clear_record_btn)
             self.posture_status=label("Postura: pendiente de calibración.","subtitle");interview.append(self.posture_status)
             interview.append(label("Los datos permanecen en memoria hasta exportarlos. Máximo 60 000 muestras. Avisos de postura orientativos; no corrigen la mirada.","subtitle"))
-            self.report_box = self.card(page, "Resultado de la comprobación")
+            self.report_box = self.card(self.pages["diagnostic"], "Resultado de la comprobación")
+            self.check_generic_btn=self.button("Comprobar modo sin calibrar · 9 puntos",lambda _:self.send("check_generic"))
+            self.check_generic_btn.set_visible(args.backend=="gazefollower");self.report_box.append(self.check_generic_btn)
+            self.report_box.append(label("Esta comprobación mide error sin entrenar el modelo ni modificar la geometría.","subtitle"))
             self.report = label("Todavía no hay una comprobación en esta sesión.", "metric")
             self.report.set_selectable(True)
             self.report_box.append(self.report)
@@ -421,13 +466,13 @@ def run(args):
             self.export_btn = self.button("Exportar diagnóstico numérico…", lambda _: self.send("get_diagnostic"))
             self.report_box.append(self.export_btn)
             self.report_box.append(label("El JSON incluye rasgos numéricos del rostro y ojos para comparar modelos localmente. No incluye imágenes ni vídeo.", "subtitle"))
-            page.append(label("La cámara se abre solo con «Activar cámara». No se graba vídeo ni se envían imágenes. Al cerrar esta ventana se detiene el motor.", "subtitle"))
-            page.append(label("Alumnos: Misael Palomino Rivadeneyra, Jose Alva Cornejo", "subtitle"))
+            self.pages["diagnostic"].append(label("La cámara se abre solo con «Activar cámara». No se graba vídeo ni se envían imágenes. Los registros no exportados se pierden al cerrar.", "subtitle"))
             self.layer = LayerWindow(self)
-            self.layer.select_monitor(self.monitors.get_item(0))
+            self.layer.select_monitor(self.monitors.get_item(self.monitor_select.get_selected()))
             self.layer.show_trail = not args.reduced_motion
             self.monitors.connect("items-changed", self.monitor_changed)
             self.monitor_select.connect("notify::selected", self.monitor_changed)
+            self.camera_select.connect("notify::selected",self.load_geometry)
             self.monitor_handlers = []
             for i in range(self.monitors.get_n_items()):
                 monitor = self.monitors.get_item(i)
@@ -451,12 +496,89 @@ def run(args):
             return box
 
         @staticmethod
+        def expander(parent,title):
+            widget=Gtk.Expander(label=title);widget.add_css_class("card")
+            content=column();widget.set_child(content);parent.append(widget)
+            return content
+
+        @staticmethod
         def button(text, callback, cls=None):
             button = Gtk.Button(label=text)
             if cls:
                 button.add_css_class(cls)
             button.connect("clicked", callback)
             return button
+
+        def current_geometry(self):
+            if self.loaded_geometry:return self.loaded_geometry.copy()
+            monitor=self.monitors.get_item(self.monitor_select.get_selected())
+            if not monitor:raise ValueError("Selecciona una pantalla disponible.")
+            ctx=self.monitor_context();choice=self.geometry_source.get_selected()
+            if choice==4:
+                return measured_geometry(self.measured_width.get_value(),self.measured_height.get_value(),
+                    (ctx["monitor_width"],ctx["monitor_height"]),offset_x=self.camera_offset.get_value(),above_top=self.camera_above.get_value())
+            diagonal={1:14.,2:15.6,3:self.diagonal.get_value()}.get(choice)
+            return display_geometry(monitor.get_width_mm(),monitor.get_height_mm(),
+                (ctx["monitor_width"],ctx["monitor_height"]),diagonal=diagonal,
+                offset_x=self.camera_offset.get_value(),above_top=self.camera_above.get_value())
+
+        def geometry_inputs_changed(self,*unused):
+            if self.loading_geometry:return
+            self.loaded_geometry=None
+            self.geometry_dimensions()
+            try:
+                g=self.current_geometry()
+                ctx=self.monitor_context()
+                self.geometry_note.set_text(f"Pantalla: {g['width_cm']:.2f} × {g['height_cm']:.2f} cm. Lente: {g['camera_x_cm']-g['width_cm']/2:+.2f} cm desde el centro y {-g['camera_y_cm']:+.2f} cm sobre el borde.\n"+
+                    f"Un error de 1 cm en la posición de la lente desplaza la conversión aproximadamente {ctx['monitor_width']/g['width_cm']:.0f} px en horizontal o {ctx['monitor_height']/g['height_cm']:.0f} px en vertical.\n"+
+                    ("Cambios pendientes: pulsa Aplicar geometría." if self.active else "Se utilizará esta geometría al activar la cámara."))
+            except ValueError as exc:self.geometry_note.set_text(str(exc))
+
+        def load_geometry(self,*unused):
+            if not hasattr(self,"geometry_source") or self.loading_geometry:return
+            index=self.camera_select.get_selected()
+            monitor=self.monitors.get_item(self.monitor_select.get_selected())
+            saved=self.device_settings.load(self.devices[index]["id"],self.monitor_context()["monitor_id"]) if index<len(self.devices) and monitor else None
+            self.loading_geometry=True
+            self.loaded_geometry=saved
+            self.geometry_source.set_selected(4 if saved else 0)
+            self.diagonal.set_value(math.hypot(saved["width_cm"],saved["height_cm"])/2.54 if saved else 15.6)
+            self.measured_width.set_value(saved["width_cm"] if saved else 34.5)
+            self.measured_height.set_value(saved["height_cm"] if saved else 19.4)
+            self.camera_offset.set_value(saved["camera_x_cm"]-saved["width_cm"]/2 if saved else 0)
+            self.camera_above.set_value(-saved["camera_y_cm"] if saved else .68)
+            self.loading_geometry=False
+            self.geometry_dimensions()
+            try:
+                g=self.current_geometry()
+                self.geometry_note.set_text(f"{'Guardada para esta cámara y pantalla' if saved else 'Tamaño físico detectado'}: {g['width_cm']:.2f} × {g['height_cm']:.2f} cm. Posición de cámara editable.")
+            except ValueError as exc:self.geometry_note.set_text(str(exc))
+
+        def geometry_dimensions(self):
+            busy=self.routine or self.importing;choice=self.geometry_source.get_selected()
+            for widget,method in ((self.diagonal,3),(self.measured_width,4),(self.measured_height,4)):
+                visible=choice==method
+                self.geometry_rows[widget].set_visible(visible);widget.set_sensitive(visible and not busy)
+
+        def apply_geometry(self,*unused,command="geometry"):
+            try:
+                index=self.camera_select.get_selected()
+                if index>=len(self.devices):raise ValueError("Selecciona una cámara disponible.")
+                geometry=self.current_geometry()
+                self.device_settings.save(self.devices[index]["id"],self.monitor_context()["monitor_id"],geometry)
+                self.send(command,geometry=geometry)
+                self.geometry_note.set_text(f"Geometría guardada: {geometry['width_cm']:.2f} × {geometry['height_cm']:.2f} cm. El registro queda detenido al aplicarla.")
+                self.layer.clear()
+            except (OSError,ValueError) as exc:
+                self.geometry_note.set_text(str(exc));self.geometry_expander.set_expanded(True);self.status_text(str(exc),True)
+
+        def use_generic(self,*unused):self.apply_geometry(command="generic")
+
+        def show_mode(self,mode):
+            self.tracking_mode=mode
+            self.mode_status.set_text(MODE_LABELS.get(mode,"Pendiente de ajuste"))
+            self.layer.mode_caption="SIN CALIBRAR · modelo genérico" if mode=="generic" else ""
+            self.layer.area.queue_draw()
 
         def status_text(self, text, error=False):
             self.status.set_text(text)
@@ -481,9 +603,15 @@ def run(args):
             self.export_btn.set_sensitive(self.has_diagnostic and not busy and self.worker is not None)
             self.import_btn.set_sensitive(self.camera_ready and not busy)
             self.diagnostic_check.set_sensitive(self.camera_ready and self.preview_allowed and not busy)
+            if hasattr(self,"geometry_apply"):
+                self.geometry_apply.set_sensitive(not busy and bool(self.devices) and self.worker is not None)
+                for widget in (self.geometry_source,self.camera_offset,self.camera_above):widget.set_sensitive(not busy)
+                self.geometry_dimensions()
+                self.generic_btn.set_sensitive(self.camera_ready and not busy)
+                self.check_generic_btn.set_sensitive(self.camera_ready and not busy and self.tracking_mode=="generic")
             if hasattr(self,"record_btn"):
                 s=self.interview_state;recording=s.get("recording",False)
-                self.record_btn.set_sensitive(self.camera_ready and s.get("verified",False) and not busy and not recording and not self.visual_paused and s["samples"]<60000)
+                self.record_btn.set_sensitive(self.camera_ready and s.get("recordable",s.get("verified",False)) and not busy and not recording and not self.visual_paused and s["samples"]<60000)
                 self.pause_record_btn.set_sensitive(recording);self.end_record_btn.set_sensitive(recording)
                 for button in (self.scene_btn,self.person_btn):button.set_sensitive(not busy and self.worker is not None)
                 self.csv_btn.set_sensitive(bool(s["samples"]) and self.worker is not None)
@@ -513,19 +641,23 @@ def run(args):
             dialog.choose(self.window,None,done)
 
         def change_participant(self,*unused):
-            self.confirm_action("Cambiar participante","Se detendrá el registro y se requerirá calibrar o verificar el perfil de la nueva persona. Los registros anteriores se conservan.",lambda:self.send("interview_participant"))
+            self.confirm_action("Cambiar participante","Se detendrá el registro y se retirará el ajuste personal. Podrás continuar sin calibrar con la geometría del equipo, o verificar el perfil de la nueva persona. Los registros anteriores se conservan.",lambda:self.send("interview_participant"))
 
         def clear_records(self,*unused):
             self.confirm_action("Limpiar registros","Se eliminarán de memoria las muestras y los mapas. Exporta antes si quieres conservarlos. El perfil de mirada se mantiene.",lambda:self.send("interview_clear"))
 
         def show_interview(self,event):
+            if event.get("tracking_epoch",self.tracking_epoch)<self.tracking_epoch:return
+            self.tracking_epoch=event.get("tracking_epoch",self.tracking_epoch)
             self.interview_state=event
+            if event.get("tracking_mode"):self.show_mode(event["tracking_mode"])
             seconds=event.get("duration_ms",0)//1000
             state="REGISTRANDO" if event.get("recording") else "Registro detenido"
             self.interview_status.set_text(f"{event['participant_id']} · {event['scene_id']} · {state}\n{event['samples']:,} muestras / 60 000 · {seconds//60:02d}:{seconds%60:02d}")
             self.layer.record_caption=f"{event['participant_id']} · {event['scene_id']} · {state}"
+            self.active_scene.set_text(f"Registro: {event['participant_id']} · {event['scene_id']} · {event.get('scene','Escena')}")
             scenes=event.get("scenes",[]);ids=[s["id"] for s in scenes]
-            labels=[f"{s['participant_id']} · {s['id']} · {s['name']}" for s in scenes]
+            labels=[f"{s['participant_id']} · {s['id']} · {s['name']} · {MODE_LABELS.get(s.get('context',{}).get('tracking_mode'),'')}" for s in scenes]
             if ids!=self.heat_ids or labels!=self.heat_labels:
                 self.syncing_heat=True;self.heat_ids=ids
                 self.heat_labels=labels
@@ -538,7 +670,8 @@ def run(args):
                 geometry=self.monitor_context()
                 compatible=all(scene.get("context",{}).get(k)==geometry.get(k) for k in ("monitor_id","monitor_width","monitor_height","scale"))
                 self.layer.heat_surface=cairo.ImageSurface.create_from_png(io.BytesIO(base64.b64decode(event["heat"]))) if compatible else None
-                self.layer.heat_caption=f"{scene.get('participant_id','')} · {scene.get('name','Escena')} · {scene.get('valid_seconds',0):.1f} s válidos" if compatible else "Mapa de otra pantalla: exporta su PNG para revisarlo."
+                mode=MODE_LABELS.get(scene.get('context',{}).get('tracking_mode'),"Modo no especificado")
+                self.layer.heat_caption=f"{scene.get('participant_id','')} · {scene.get('name','Escena')[:36]} · {mode} · {scene.get('valid_seconds',0):.1f} s válidos" if compatible else "Mapa de otra pantalla: exporta su PNG para revisarlo."
                 self.heat_note.set_text(self.layer.heat_caption)
             if event["samples"]>=60000:self.status_text("Registro detenido: límite de 60 000 muestras. Exporta y limpia los datos.",True)
             self.layer.area.queue_draw()
@@ -547,7 +680,7 @@ def run(args):
             kind=event["format"]
             payload=event["data"].encode("utf-8") if kind=="csv" else base64.b64decode(event["data"])
             dialog=Gtk.FileDialog(title="Exportar registro" if kind=="csv" else "Exportar mapa transparente")
-            dialog.set_initial_name("lingua-entrevista-"+time.strftime("%Y%m%d-%H%M%S")+"."+kind)
+            dialog.set_initial_name(event.get("name") or "lingua-entrevista-"+time.strftime("%Y%m%d-%H%M%S")+"."+kind)
             def done(dialog,result):
                 try:
                     file=dialog.save_finish(result)
@@ -624,7 +757,14 @@ def run(args):
             self.starting = True
             self.visual_paused = False
             self.pause_btn.set_label("Pausar seguimiento")
-            self.send("start", camera_id=self.devices[index]["id"], width=width, height=height, context=self.monitor_context())
+            geometry=None
+            if args.backend=="gazefollower":
+                try:
+                    geometry=self.current_geometry()
+                    self.device_settings.save(self.devices[index]["id"],self.monitor_context()["monitor_id"],geometry)
+                except (ValueError,OSError) as exc:
+                    self.geometry_note.set_text(str(exc));self.geometry_expander.set_expanded(True)
+            self.send("start", camera_id=self.devices[index]["id"], width=width, height=height, context=self.monitor_context(),geometry=geometry)
             self.status_text("Abriendo cámara y preparando el motor CPU…")
             self.layer.select_monitor(self.monitors.get_item(self.monitor_select.get_selected()))
             self.set_controls()
@@ -732,6 +872,7 @@ def run(args):
             index = self.monitor_select.get_selected()
             if index < self.monitors.get_n_items():
                 self.layer.select_monitor(self.monitors.get_item(index))
+            self.load_geometry()
 
         def show_picture(self, widget, encoded):
             if not encoded:
@@ -759,6 +900,9 @@ def run(args):
                 lines[0] = "REPRODUCCIÓN DEL JSON · sin verificación en vivo"
                 lines[5] = f"Captura → estimación del intento original: {report['latency_ms']:.0f} ms"
                 lines.append("Comparación con datos ya examinados; disponible solo como vista previa sin verificar.")
+            if report.get("generic"):
+                lines[0]="COMPROBACIÓN DEL MODO SIN CALIBRAR"
+                lines.append("Medición independiente; el modelo y la geometría no se han ajustado. No crea un perfil personal.")
             failure_names = dict(median_px="error mediano", p90_px="error P90", max_px="mayor error",
                                  jitter_px="dispersión", coverage="cobertura", latency_ms="tiempo de cálculo", incomplete="rutina incompleta",filter_delay_ms="espera del filtro")
             if report.get("filter_delay_p90_ms") is not None:
@@ -788,6 +932,17 @@ def run(args):
             elif kind == "devices":
                 self.devices = event["items"]
                 self.camera_select.set_model(Gtk.StringList.new([d["label"] for d in self.devices] or ["No se encontraron cámaras"]))
+                self.camera_select.set_selected(next((i for i,d in enumerate(self.devices)
+                    if not any(word in d["label"].lower() for word in ("ir camera","infrared"))),0))
+                self.load_geometry()
+            elif kind == "tracking":
+                if event.get("tracking_epoch",self.tracking_epoch)<self.tracking_epoch:return
+                self.tracking_epoch=event.get("tracking_epoch",self.tracking_epoch)
+                self.show_mode(event["tracking_mode"])
+                self.layer.unverified=event["tracking_mode"]=="preview"
+                if event["tracking_mode"]!="preview":
+                    self.syncing_preview=True;self.diagnostic_check.set_active(False);self.syncing_preview=False
+                self.layer.clear()
             elif kind == "profiles":
                 self.profiles = event["items"]
                 self.profile_select.set_model(Gtk.StringList.new([f"{p['alias']} · {p['context']['monitor_id']} · {p['context']['width']}×{p['context']['height']}" for p in self.profiles] or ["Sin perfiles guardados"]))
@@ -801,6 +956,7 @@ def run(args):
                 self.preview_box.set_visible(True)
                 self.layer.present()
             elif kind == "stopped":
+                self.tracking_epoch=event.get("tracking_epoch",self.tracking_epoch)
                 self.importing = False
                 self.active, self.camera_ready, self.routine, self.starting = False, False, False, False
                 self.layer.set_calibration(False)
@@ -814,6 +970,7 @@ def run(args):
                 else:
                     self.interview_state.update(recording=False,verified=False)
                     self.layer.record_caption=""
+                self.show_mode("pending");self.mode_status.set_text("Cámara apagada")
             elif kind == "interview":
                 self.show_interview(event)
             elif kind == "interview_export":
@@ -839,7 +996,7 @@ def run(args):
                 self.routine = False
                 self.layer.set_calibration(False)
                 self.pause_btn.set_label("Pausar seguimiento")
-                self.sync_diagnostic(allowed=event.get("preview_available", False))
+                self.sync_diagnostic(event.get("diagnostic_preview",False),allowed=event.get("preview_available", False))
                 if event.get("report"):
                     self.show_report(event["report"])
                     chosen = event.get("selected") or {}
@@ -873,6 +1030,9 @@ def run(args):
                     if event["report"].get("replayed"):
                         self.import_status.set_text("Diagnóstico recuperado · activa «Vista previa sin verificar» para observarlo.")
                         self.status_text("Diagnóstico recuperado. Activa «Vista previa sin verificar» para observar el filtro vigente.")
+                    if event["report"].get("generic"):
+                        self.model_info.set_text("MGazeNet genérico · conversión cm→px con geometría del equipo\nFiltro por cadencia: heurístico oficial / 1€ original.\nComprobación de nueve puntos; sin SVR personal ni entrenamiento.")
+                        self.status_text("Comprobación del modo sin calibrar terminada. Consulta el error medido en Diagnóstico.")
                 else:
                     self.status_text(event["message"])
                 self.window.present()
@@ -899,12 +1059,16 @@ def run(args):
                 self.sync_diagnostic(allowed=False)
                 self.interview_state.update(recording=False,verified=False)
                 self.layer.record_caption="Motor detenido · registro detenido"
+                self.show_mode("pending");self.mode_status.set_text("Motor detenido")
                 self.status_text("El motor se detuvo. Vuelve a abrir la aplicación.", True)
             self.set_controls()
 
         def sample(self, event):
             if not self.camera_ready:
                 return
+            if event.get("tracking_epoch",self.tracking_epoch)<self.tracking_epoch:return
+            self.tracking_epoch=event.get("tracking_epoch",self.tracking_epoch)
+            if event.get("tracking_mode"):self.show_mode(event["tracking_mode"])
             timestamp = event["timestamp"]
             point = event.get("point")
             current = time.monotonic()
@@ -927,7 +1091,8 @@ def run(args):
                 warn = " · poco detalle" if quality["eye_width_px"] < 25 else ""
                 self.quality.set_text(f"Recibida: {ctx.get('width', '—')} × {ctx.get('height', '—')} · {fps:.1f} fps · {event['latency_ms']:.0f} ms\n"
                     f"Ancho de ojo: {quality['eye_width_px']:.0f} px{warn} · Nitidez: {quality['sharpness']:.0f} · Luz: {quality['brightness']:.0f}/255\n"
-                    f"Espera actual del filtro: {event.get('filter_delay_ms',0):.0f} ms · ventana: {event.get('filter_window',0)} fotograma(s)")
+                    f"Cola del filtro: {event.get('filter_delay_ms',0):.0f} ms · ventana: {event.get('filter_window',0)} fotograma(s)"+
+                    (f" · {'1€' if event.get('filter_kind')=='one-euro' else 'Heurístico oficial'}" if event.get('tracking_mode')=='generic' else ""))
             if self.routine:
                 if not event["valid"]:
                     self.layer.message = event["reason"] + " · mantén la vista en el círculo"
@@ -966,6 +1131,36 @@ def run(args):
                 checks.append(text)
             try:
                 check(not self.active and not self.camera_ready, "Abrir no activa la cámara")
+                check(self.stack.get_visible_child_name()=="tracking" and len(self.pages)==3,"Tres pestañas; seguimiento al abrir")
+                state=self.interview_state.copy()
+                self.scene_name.set_text("Preparación conservada")
+                self.stack.set_visible_child_name("interview")
+                self.stack.set_visible_child_name("diagnostic")
+                check(self.scene_name.get_text()=="Preparación conservada" and self.interview_state==state,"Cambiar pestañas conserva preparación y estado")
+                self.scene_name.set_text("");self.stack.set_visible_child_name("tracking")
+                group=self.pages["tracking"].get_first_child()
+                while group and (not isinstance(group,Gtk.Expander) or group.get_child() is not self.learning):group=group.get_next_sibling()
+                check(group is not None,"Grupo de perfiles accesible desde Seguimiento")
+                group.set_expanded(True)
+                check(self.calibrate_btn.get_parent() is self.learning and self.verify_btn.get_parent() is self.learning,"Calibración y verificación conservadas en el grupo de perfiles")
+                group.set_expanded(False)
+                self.geometry_source.set_selected(1)
+                geometry=self.current_geometry()
+                check(abs(math.hypot(geometry["width_cm"],geometry["height_cm"])/2.54-14)<1e-6,"Preset de 14 pulgadas sin datos de mirada")
+                self.geometry_source.set_selected(2)
+                geometry=self.current_geometry()
+                check(abs(math.hypot(geometry["width_cm"],geometry["height_cm"])/2.54-15.6)<1e-6,"Preset de 15,6 pulgadas sin datos de mirada")
+                self.geometry_source.set_selected(4)
+                self.measured_width.set_value(31.);self.measured_height.set_value(17.44)
+                self.camera_offset.set_value(-2.);self.camera_above.set_value(1.2)
+                geometry=self.current_geometry()
+                check(abs(geometry["camera_x_cm"]-13.5)<1e-6 and abs(geometry["camera_y_cm"]+1.2)<1e-6,"Medidas físicas y posición de lente sin objetivos de mirada")
+                check(self.measured_width.get_sensitive() and not self.diagonal.get_sensitive(),"Solo se editan las dimensiones del método elegido")
+                check("1 cm" in self.geometry_note.get_text() and "px" in self.geometry_note.get_text(),"Impacto de un error geométrico visible junto a los campos")
+                self.load_geometry()
+                self.show_mode("generic")
+                check("Sin calibrar" in self.mode_status.get_text() and "SIN CALIBRAR" in self.layer.mode_caption,"Modo genérico visible en cabecera y overlay")
+                self.show_mode("pending");self.mode_status.set_text("Cámara apagada")
                 check(self.start_btn.get_label() == "Activar cámara", "Activación explícita")
                 check(not self.calibrate_btn.get_sensitive(), "Calibrar requiere cámara activa")
                 check(not self.verify_btn.get_sensitive(), "Verificar requiere cámara y perfil")
@@ -1051,6 +1246,8 @@ def run(args):
                 self.camera_ready=True;self.event(interview)
                 check(self.record_btn.get_sensitive() and self.csv_btn.get_sensitive(),"Registro verificado y exportación disponibles")
                 check(self.layer.heat_surface is not None and "0.1 s válidos" in self.heat_note.get_text(),"Mapa decodificado y tiempo válido visibles")
+                self.event(dict(interview,verified=False,tracking_mode="generic",recordable=True))
+                check(self.record_btn.get_sensitive() and "Sin calibrar" in self.mode_status.get_text(),"Registro genérico permitido con identificación visible")
                 self.event(dict(interview,recording=True))
                 check(self.pause_record_btn.get_sensitive() and not self.clear_record_btn.get_sensitive(),"Registro activo permite pausa y protege las muestras")
                 other=dict(scene,context=dict(scene["context"],scale=-1))
@@ -1059,6 +1256,7 @@ def run(args):
                 check(not self.record_btn.get_sensitive(),"Cambiar a estado sin verificar impide registrar")
                 self.camera_ready=False
                 self.event(dict(interview,scenes=[],samples=0,duration_ms=0,recording=False,verified=False,heat=None))
+                self.show_mode("pending");self.mode_status.set_text("Cámara apagada")
                 self.layer.record_caption="";self.heat_note.set_text("Selecciona una escena para revisar su mapa.")
                 self.layer.present()
                 check(Layer.get_keyboard_mode(self.layer) == Layer.KeyboardMode.NONE, "Overlay sin captura de teclado")
@@ -1085,6 +1283,10 @@ def run(args):
                 self.sample(fixture)
                 check(self.layer.point == [.5, .5], "Continuar acepta una muestra reciente")
                 self.layer.clear()
+                self.tracking_epoch=2
+                self.sample(dict(fixture,tracking_epoch=1,tracking_mode="generic"))
+                check(self.layer.point is None,"Una muestra pendiente de otra geometría o modo no reaparece")
+                self.tracking_epoch=0
                 self.camera_ready = False
                 self.sample(fixture)
                 check(self.layer.point is None, "Detener rechaza muestras pendientes")
@@ -1098,6 +1300,10 @@ def run(args):
                 self.trail_check.set_active(True)
                 ctx = self.monitor_context()
                 check(ctx["monitor_width"] > 0 and ctx["scale"] > 0, "Geometría real del monitor disponible")
+                self.stack.set_visible_child_name(args.check_page)
+                if args.check_geometry:
+                    self.stack.set_visible_child_name("tracking")
+                    self.geometry_source.set_selected(4);self.geometry_expander.set_expanded(True)
                 print(json.dumps(dict(ok=True, checks=checks, camera_opened=False)), flush=True)
             except Exception as exc:
                 print(json.dumps(dict(ok=False, error=str(exc), checks=checks)), flush=True)
@@ -1141,6 +1347,8 @@ if __name__ == "__main__":
     parser.add_argument("--diagnose", action="store_true")
     parser.add_argument("--smoke-seconds", type=float, default=0, help="UI check without camera; closes automatically")
     parser.add_argument("--self-check-ui", action="store_true", help="Exercise overlay states without opening a camera")
+    parser.add_argument("--check-geometry",action="store_true",help=argparse.SUPPRESS)
+    parser.add_argument("--check-page",choices=("tracking","interview","diagnostic"),default="tracking",help=argparse.SUPPRESS)
     parser.add_argument("--reduced-motion", action="store_true", help="Disable the trail initially")
     parser.add_argument("--backend",choices=("gazefollower","ethxgaze"),default="gazefollower")
     options = parser.parse_args()

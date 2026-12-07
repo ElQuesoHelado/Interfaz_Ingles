@@ -1,5 +1,13 @@
 # Comparación de seguimiento de mirada · 6 de diciembre de 2026
 
+Actualización posterior a la comparación: el local permite ahora estimación
+genérica sin calibración personal con la geometría del equipo, conservando
+GazeFollower y su conversión original cm→px. El modo genérico permite registrar
+datos identificados como «Sin calibrar»; el perfil verificado y los formatos
+históricos se conservan. No se ha medido la precisión humana del modo genérico.
+El panel se agrupa en Seguimiento, Entrevista y Diagnóstico. Ver la
+[guía vigente](../tools/gaze-desktop/README.md#geometría-y-modo-sin-calibrar).
+
 **Decisión: mantener el tracker local de GazeFollower como base y recuperar las
 funciones útiles de la rama del equipo.** Esta es una decisión de arquitectura,
 trazabilidad y uso sobre la página actual; no demuestra mayor precisión humana.
@@ -61,9 +69,24 @@ de 2, 1 y 0 cuadros con los tiempos del entrenamiento. Elige menor dispersión
 sin empeorar error mediano ni peor objetivo respecto al selector anterior, y
 comprueba respuesta de 25–250 px en ambos ejes y sentidos dentro de 150 ms.
 Si bajan los FPS, el filtro adaptativo reduce su ventana según timestamps. Las
-clases originales permanecen intactas; no se añade otro algoritmo de suavizado.
+clases originales permanecen intactas en los perfiles personales.
 Los perfiles anteriores conservan su filtro y los nueve puntos finales no
 entrenan ni eligen parámetros.
+
+En el modo genérico posterior se añade 1€ original sobre el heurístico a cadencia
+sostenida ≥25 FPS; a <20 FPS o intervalos >50 ms se conserva el heurístico solo.
+La selección depende de timestamps, sin objetivos ni ajuste personal. El banco
+[sintético reproducible](GENERIC_STABILITY_AUDIT.json) reduce P90 ≈15 % a 25–30 FPS,
+conserva el anterior a 8–15 FPS y responde al 90 % en ≤133,4 ms en 100 casos de
+25–250 px. No es una medición de precisión humana. El modo genérico permite
+medir ancho/alto físicos y posición de la lente para corregir la conversión.
+
+Se preparó además [PINTO Screen Eye Tracking](../tools/pinto-screen-eye-tracking/README.md)
+como aplicación aislada. Build, typecheck y 35 pruebas originales pasaron sin
+abrir cámara. Sus mallas oculares y proyección binocular son una alternativa
+concreta, pero dependen de supuestos de FOV y dimensiones de cabeza; además
+recortan coordenadas a [0,1]. No se mezclan con Lingua ni se asume que mejoren
+precisión sin una comparación humana equivalente.
 
 La política `demo-median-150-v1` exige mediana ≤150 px físicos. P90, máximo y
 dispersión son advertencias. Siguen bloqueando cobertura insuficiente, rutina
@@ -74,8 +97,8 @@ mantienen sus criterios en el replay y nunca se aprueban retrospectivamente.
 
 En el código revisado de la rama pasaron **55 pruebas JavaScript, 59 de
 integración y 4 de Python**, aisladas fuera de la rama de trabajo. En el local
-pasaron **18 pruebas de referencia y 68 del motor alternativo y funciones
-compartidas**, además de **49 comprobaciones gráficas con cámara apagada**.
+pasaron **33 pruebas de referencia y 68 del motor alternativo y funciones
+compartidas**, además de **61 comprobaciones gráficas con cámara apagada**.
 La imagen pública de referencia conserva recortes idénticos y diferencia máxima
 cero en las 258 características. Estas pruebas comprueban implementación,
 protocolo y conservación de datos; no comparan precisión con personas.

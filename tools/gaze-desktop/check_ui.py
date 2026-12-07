@@ -9,6 +9,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("--screenshot", default="/tmp/lingua-gaze-desktop.png")
+parser.add_argument("--page",choices=("tracking","interview","diagnostic"),default="tracking")
+parser.add_argument("--geometry",action="store_true",help="Show measured screen fields, camera still OFF")
 args = parser.parse_args()
 
 
@@ -19,7 +21,7 @@ def windows():
 
 if windows():
     raise SystemExit("Ya hay una instancia de prueba de Lingua Mirada abierta.")
-with subprocess.Popen(["bash", str(HERE / "run.sh"), "--smoke-seconds", "9", "--self-check-ui"],
+with subprocess.Popen(["bash", str(HERE / "run.sh"), "--smoke-seconds", "9", "--self-check-ui","--check-page",args.page]+(["--check-geometry"] if args.geometry else []),
                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
     captured = False
     until = time.monotonic() + 7

@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/casiez/OneEuroFilter",
+  "commit": "3e2b68b692be3465444057698819ac258ddcdc71",
+  "file": "python/OneEuroFilter/OneEuroFilter.py",
+  "sha256": "cdd79ec70e001a671bd8cc72351c074815e529d33a378d97725c7986404d7d14",
+  "license": "BSD-3-Clause"
+}

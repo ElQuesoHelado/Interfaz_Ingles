@@ -17,7 +17,7 @@ def model_summary(model):
 
 
 def numeric_sample(sample, origin):
-    result = {key: sample[key] for key in ("appearance", "filter_delay_ms", "filter_window", "posture", "projection", "gaze_origin", "gaze_direction", "head_rotation", "normalized_angles", "raw", "filtered",
+    result = {key: sample[key] for key in ("appearance", "filter_delay_ms", "filter_window", "filter_kind", "posture", "projection", "gaze_origin", "gaze_direction", "head_rotation", "normalized_angles", "raw", "filtered",
               "latency_ms", "quality", "timings", "fps", "filter_applied", "point_index", "collected")
               if key in sample}
     result["timestamp_s"] = sample["timestamp"] - origin

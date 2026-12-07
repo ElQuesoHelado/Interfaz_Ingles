@@ -42,30 +42,101 @@ queda en [README_ETHXGAZE.md](README_ETHXGAZE.md).
 ## Uso
 
 1. Abre la página y deja apagado su seguimiento experimental del navegador.
-2. Ejecuta `run.sh`, elige cámara, resolución y pantalla y pulsa **Activar cámara**.
-   Abrir el programa no activa la webcam. Comprueba recortes, tamaño real de ojos,
-   iluminación, fps y cálculo.
-3. Escribe un alias y pulsa **Calibrar**: los mismos **16 puntos de ajuste y 9 de
-   comprobación independiente**, sin rondas adicionales ni ejercicios de cabeza.
-   Mira cada círculo con tu postura habitual, sin perseguir el marcador.
-4. El overlay automático aparece solo si supera la comprobación. El informe
-   distingue error, dispersión, cobertura, cálculo y espera del filtro. Un fallo
-   conserva los perfiles guardados. **Vista previa sin verificar** es explícita,
-   tiene rótulo permanente y no aprueba ni guarda el ajuste.
-5. Para reutilizar un perfil de este motor, pulsa **Verificar perfil guardado**:
-   cinco puntos antes de habilitar el marcador.
-6. **Esc** o **Cancelar** recupera el estado anterior. **Pausar** conserva la
-   cámara. **Detener cámara** o cerrar libera la captura.
-7. **Exportar diagnóstico numérico…** guarda el último intento, también fallido o
-   cancelado. Se conserva en memoria al detener; expórtalo antes de cerrar.
+2. En **Seguimiento**, selecciona cámara, resolución y pantalla. Se prefiere la
+   pantalla interna si está disponible, y una cámara que no esté identificada
+   como infrarroja. Puedes cambiar ambas selecciones.
+3. Revisa **Geometría del equipo**: tamaño físico detectado, preset 14″/15,6″ o
+   diagonal personalizada. También puedes indicar **Ancho y alto medidos (cm)**,
+   excluyendo el marco. Mide la posición del centro de la lente respecto al centro
+   horizontal y borde superior del área visible. Los signos se explican junto a
+   cada campo. La posición inicial supone cámara centrada y 0,68 cm
+   sobre el borde superior; corrígela si tu equipo difiere. Son datos del equipo,
+   no una calibración de la mirada. Pulsa **Activar cámara**.
+4. Con geometría válida y señal utilizable aparece el punto **Sin calibrar**,
+   usando la estimación genérica de MGazeNet. **Vista previa y calidad** permite
+   inspeccionar recortes, detalle ocular, iluminación, FPS y cálculo. Abrir el
+   programa no activa la webcam.
+5. Para un ajuste personal, abre **Calibración y perfiles personales**, escribe
+   un alias y pulsa **Calibrar**: 16 puntos de entrenamiento + 9 independientes.
+   Un perfil guardado se reutiliza mediante **Verificar perfil guardado**, con
+   cinco puntos. Solo superar esa comprobación activa **Perfil verificado**.
+6. **Usar sin calibrar** vuelve a la estimación genérica. **Visualización** agrupa
+   Punto, Estela y Ocultar overlay. Ocultar no pausa el registro. **Pausar
+   seguimiento** pausa marcador y registro, pero mantiene la cámara y el cálculo;
+   continuar el seguimiento no reinicia el registro automáticamente.
+7. En **Diagnóstico** están el informe completo, exportación/recuperación y
+   **Vista previa sin verificar** del ajuste personal. **Comprobar modo sin
+   calibrar · 9 puntos** mide error sin modificar el modelo ni la geometría:
+   es opcional y no crea un perfil. **Esc** o **Cancelar** recupera el modo anterior.
+
+La cabecera conserva modo, cámara, participante, escena, duración y registro al
+cambiar pestañas. Las pestañas no reinician datos. Capturas con cámara apagada:
+[Seguimiento](../../docs/screenshots/eye-tracking/local-panel.png),
+[Entrevista](../../docs/screenshots/eye-tracking/local-interview.png),
+[Diagnóstico](../../docs/screenshots/eye-tracking/local-diagnostic.png).
+Los [campos de medidas físicas](../../docs/screenshots/eye-tracking/local-geometry.png)
+se muestran según el método elegido, sin añadir formularios a las otras pestañas.
+
+## Geometría y modo sin calibrar
+
+El modo `generic` usa `appearance[:2]` del MGazeNet original y su función
+`cm2px`: convierte centímetros relativos a la cámara a píxeles físicos con las
+dimensiones y posición indicadas. No entrena un SVR, copia perfiles ajenos ni
+adapta el modelo a clics. La identidad es `gazefollower-generic-cm-v1`.
+
+La dimensión física se consulta mediante GDK. Si falta o no es coherente, el
+marcador espera una diagonal explícita; la vista previa de cámara sigue siendo
+utilizable. La altura inicial de 0,68 cm procede de `DefaultConfig.py` de la
+referencia, pero no es una medida de tu webcam. **Aplicar geometría** guarda la
+configuración por cámara/monitor en `$XDG_DATA_HOME/lingua-gaze/devices.json`
+(por defecto `~/.local/share/lingua-gaze/devices.json`). Este archivo no contiene
+ajustes personales. Cambiar la resolución de webcam no cambia el tamaño físico
+del monitor.
+
+El filtro genérico conserva el HeuristicFilter original para suprimir picos
+aislados y una espera de hasta un fotograma, reducida según timestamps para no
+superar 150 ms. Con una cadencia sostenida ≥25 FPS añade el **1€ original**,
+trabajando en centímetros. Deja de añadirlo por debajo de 20 FPS o inmediatamente
+si un intervalo excede 50 ms. Ambos filtros se mantienen actualizados para
+evitar reinicios al cambiar. No utilizan objetivos, clics ni datos personales.
+La política es `generic-cadence-stability-v2`; los perfiles personales conservan
+su filtro anterior. La cola de cuadros no equivale al retraso de respuesta del
+suavizado: la interfaz llama a esa métrica **Cola del filtro**.
+
+La [auditoría sintética](../../docs/GENERIC_STABILITY_AUDIT.json) conserva el ruido
+del filtro anterior a 8–15 FPS y reduce su dispersión P90 alrededor de un 15 %
+a 25–30 FPS. Los 100 casos de desplazamientos de 25–250 px, ambos ejes y sentidos,
+responden al 90 % en un máximo de 133,4 ms. Es un banco determinista de señales,
+no una medición humana ni evidencia de que mejore el sesgo espacial. Reproducir:
+
+```bash
+tools/gaze-desktop/.venv-reference/bin/python tools/gaze-desktop/audit_generic.py
+```
+
+Fuente: [filtro 1€ de Casiez, Roussel y Vogel, CHI 2012](https://gery.casiez.net/1euro/).
+Su implementación se conserva intacta, con revisión, hash y licencia en
+`vendor/one-euro`. Parámetros fijos en cm: corte mínimo 5 Hz, beta 0,1/cm y
+corte de derivada 1 Hz; elegidos con el banco sintético, no con la comprobación.
+El CSV conserva la salida original, el filtro activo y la versión de la política.
+
+Este modo no tiene una precisión demostrada en tus portátiles. El umbral de
+150 px del ajuste personal no se da por cumplido al arrancar sin calibrar.
+La comprobación opcional informa el error y guarda un diagnóstico numérico
+sin entrenar ni promover este modo a perfil verificado. ETH-XGaze conserva su
+procedimiento anterior con calibración o verificación personal.
+
+Para la comparación experimental con la proyección binocular de PINTO, consulta
+[la preparación independiente](../pinto-screen-eye-tracking/README.md). No se
+mezclan sus estimaciones con las de Lingua ni se considera superior sin medir.
 
 ## Registro de entrevistas
 
 El motor local sigue siendo la base. La comparación con la rama del equipo y
 las funcionalidades recuperadas están en [COMPARACION_EYETRACKERS.md](../../docs/COMPARACION_EYETRACKERS.md).
 
-1. Calibra o verifica el perfil de la persona. Solo un seguimiento verificado
-   permite **Iniciar / continuar registro**; la vista previa no registra.
+1. Usa el modo **Sin calibrar** con geometría válida o un **Perfil verificado**.
+   Ambos permiten **Iniciar / continuar registro**. La vista previa diagnóstica
+   de un ajuste personal fallido no registra.
 2. Escribe un nombre y pulsa **Crear escena** antes de cada tarea o cambio de
    pantalla. Crear una escena pausa el registro; inícialo cuando la persona esté
    preparada. Al hacer scroll, crea otra escena: el mapa usa coordenadas de
@@ -75,7 +146,8 @@ las funcionalidades recuperadas están en [COMPARACION_EYETRACKERS.md](../../doc
    Pausar el seguimiento, detener la cámara o iniciar otra calibración también
    detiene el registro. Ninguna de esas acciones lo reinicia automáticamente.
 4. **Cambiar participante** conserva los registros anteriores y revoca la
-   verificación. Calibra o verifica un perfil de la nueva persona antes de seguir.
+   verificación. Puedes seguir en modo genérico o calibrar/verificar a la nueva
+   persona. La geometría del equipo se conserva.
 5. Elige una escena y activa **Mostrar mapa de calor**. Se puede consultar una
    escena anterior durante el registro de otra. Cada mapa acumula intervalos de
    señal válida antes del filtro visual, ponderados por tiempo. Pausas, pérdida
@@ -88,6 +160,9 @@ las funcionalidades recuperadas están en [COMPARACION_EYETRACKERS.md](../../doc
    transparente…** guarda solo el mapa seleccionado, a la resolución del monitor
    de esa escena. No incluye capturas de la pantalla. La escala de colores se
    normaliza por escena; no compara tiempos absolutos entre mapas.
+   El CSV incluye `tracking_mode`, `mapping`, `profile_id` y la geometría usada
+   en modo genérico. El PNG añade participante, escena y modo en un rótulo;
+   su nombre también identifica el modo.
 7. El límite es **60 000 muestras** en memoria. Al alcanzarlo se detiene la
    recogida; exporta y después usa **Limpiar registros…**. Limpiar requiere
    confirmación y no elimina el perfil de calibración. **Cerrar la aplicación
@@ -97,6 +172,10 @@ El mapa muestra densidad de señal estimada, no fijaciones detectadas ni pruebas
 de atención. El overlay es transparente a clics. Conviene mantener el mapa
 oculto mientras se estudia el comportamiento natural de la persona y revisarlo
 después, para evitar que esa visualización dirija su mirada.
+
+Cambiar de modo o aplicar otra geometría pausa el registro y separa la siguiente
+recogida en otra escena. El selector de mapas solo cambia lo que se consulta;
+la escena que recibe muestras sigue indicada en la cabecera y en Entrevista.
 
 Los avisos de postura comparan geometría facial 2D con la calibración de
 GazeFollower. Son orientativos: no corrigen coordenadas, no bloquean el registro
@@ -120,7 +199,7 @@ originales y filtrados siguen visibles. Los perfiles y diagnósticos anteriores
 no se reescriben ni se aprueban retrospectivamente; el replay normal conserva
 su política histórica. Reutilizar un perfil siempre requiere verificarlo en vivo.
 
-**Hace falta una calibración nueva al cambiar de motor.** Los JSON anteriores
+**Para un perfil personal hace falta calibrar al cambiar de motor.** Los JSON anteriores
 contienen proyecciones ETH-XGaze, no las 258 características MGazeNet, ni imágenes
 para reconstruirlas. No se convierten como si fueran equivalentes. Esto no añade
 una segunda ronda al procedimiento habitual.
