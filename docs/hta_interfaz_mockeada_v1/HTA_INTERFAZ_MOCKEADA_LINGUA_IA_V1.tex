@@ -1,0 +1,287 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[left=1.8cm,right=1.8cm,top=2.06cm,bottom=1.8cm,headsep=24.3pt]{geometry}
+\usepackage{xcolor,titlesec,hyperref,fancyhdr}
+\definecolor{heading}{HTML}{0D4268}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Lingua IA \textperiodcentered{} Análisis de tareas}
+\fancyhead[R]{\small HTA \textperiodcentered{} Interfaz mockeada}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{12pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\Large\bfseries\color{heading}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\color{heading}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10.66pt}{5.13pt}
+\newcommand{\HTAline}[2]{\par\noindent\hspace*{#1cm}\begin{minipage}{\dimexpr\linewidth-#1cm\relax}#2\end{minipage}\par}
+\begin{document}
+\hypersetup{pdftitle={Análisis de tareas de la interfaz mockeada de Lingua IA},pdfauthor={Misael Palomino Rivadeneyra, Jose Alva Cornejo}}
+\textbf{Alumnos:} Misael Palomino Rivadeneyra, Jose Alva Cornejo\par
+\section*{1. Análisis de potenciales grupos de usuarios (Usuarios objetivo)}
+Estudiante universitario de 18 a 25 años con nivel B1--B2 de inglés.\par
+\subsection*{Características generales del usuario objetivo}
+a) Edad, cultura e idioma: Tiene entre 18 y 25 años y estudia en un contexto universitario hispanohablante. Su idioma principal es el español y aprende inglés como idioma adicional. Puede comprender textos generales en inglés, aunque algunas palabras, expresiones o estructuras todavía le generan dudas.\par
+b) Educación: Cursa estudios superiores y tiene experiencia leyendo y escribiendo en español para fines académicos. Está familiarizado con redactar correos y textos para sus cursos. Su escritura en inglés está en desarrollo y puede variar según el tema y el tipo de texto.\par
+c) Conocimientos específicos: Cuenta con conocimientos básicos e intermedios de gramática inglesa, próximos al nivel B1--B2. Puede comprender una idea general y elaborar borradores, pero necesita comprobar vocabulario contextual, combinaciones de palabras, formalidad y claridad. Debe distinguir una elección de registro de un error gramatical y de un cambio de significado.\par
+d) Limitaciones físicas y mentales: La información disponible no permite afirmar que todos los estudiantes carecen de limitaciones o necesidades de accesibilidad. No se presupone que todos perciban, lean o interactúen de la misma manera.\par
+e) Experiencia con la tecnología: Tiene experiencia con herramientas digitales de estudio y puede formular consultas escritas o revisar respuestas. En esta interfaz recibe material preparado, con sugerencias editables y respuestas inmediatas. No necesita instalar ni ejecutar Qwen para utilizar el modo mockeado.\par
+f) Motivación y actitud: Busca mejorar su inglés para resolver actividades académicas y desenvolverse con mayor seguridad. El alcance se centra en quien quiere comprender, comprobar y reutilizar lo obtenido. Puede trabajar con rapidez, pero recibir o entregar un texto sin revisarlo no demuestra aprendizaje. Puede frustrarse ante explicaciones ambiguas o cambios que perjudican partes que ya funcionaban.\par
+g) Experiencia en el aprendizaje del inglés: Combina sus conocimientos con modelos, apuntes, fuentes de consulta y ayuda de otras personas. Puede conocer una regla sin aplicarla con seguridad. Necesita explicar sus elecciones, producir expresiones propias, recuperarlas sin el modelo y transferirlas a otra situación.\par
+h) Ambiente y contexto de estudio: Puede estudiar en casa, en la universidad u otros espacios y alternar lectura, redacción y consulta de recursos. Los horarios, dispositivos y condiciones de estudio no están confirmados para todos los estudiantes. Se consideran sesiones interrumpidas y la recuperación del contexto, las notas y las dudas al retomar.\par
+i) Relaciones y patrones de comunicación: Puede escribir a docentes, compañeros o equipos académicos. La práctica de correo considera intención, relación y datos conocidos del destinatario. La interfaz activa incluye correo y vocabulario; no ofrece una tarea independiente de conversación oral ni un chat de entrevista. Este perfil procede del análisis previo y no acredita una nueva investigación de usuarios.\par
+\clearpage
+\section*{2. Enfoque del análisis de la interfaz mockeada}
+Este documento analiza el uso de la solución implementada en su modo mockeado. No sustituye el análisis de la tarea sin la solución ni presenta los recorridos como hábitos observados. La opción Qwen3 permanece disponible, pero sus respuestas generadas quedan fuera de este análisis. La conversación escrita de entrevista del documento anterior no se incluye porque no forma parte de la interfaz activa.\par
+Se conserva el formato del v7: perfil de usuarios, ficha de tarea, lista jerárquica, planes al final y evidencias; sin portada, tablas ni capturas. La numeración es global, con una sola raíz 0 y ramas 1--5. Se simplifican las operaciones directas de interfaz como tareas terminales; sus condiciones se incorporan al plan superior. Solo los nodos descompuestos mantienen un plan propio, con dependencias, alternativas o retornos relevantes.\par
+\textbf{Rol principal:} Estudiante que busca comprender y reutilizar recursos del inglés.\par
+\textbf{Rol complementario:} Evaluador que observa una sesión con el eyetracker; esta actividad no es un requisito de la práctica de inglés.\par
+\subsection*{Objetivo raíz de la sesión}
+\HTAline{0.0}{\textbf{0. Realizar una sesión en la interfaz mockeada de Lingua IA}}
+\HTAline{0.0}{\textbf{1. Preparar una consulta de aprendizaje.}}
+\HTAline{0.0}{\textbf{2. Aprender expresiones para correos en inglés.}}
+\HTAline{0.0}{\textbf{3. Aprender vocabulario en contexto.}}
+\HTAline{0.0}{\textbf{4. Conservar la continuidad de una práctica.}}
+\HTAline{0.0}{\textbf{5. Observar la mirada durante una sesión.}}
+\subsection*{Plan general de la sesión}
+\textbf{Plan 0:} Comenzar con 1 para una consulta nueva o 4 para retomar una práctica existente. Elegir 2 ante una necesidad de correo o 3 ante una dificultad léxica; se permite abrir una conversación independiente para cambiar de actividad. Intercalar 4 para versiones, ramas, notas o cierre. Aplicar 5 únicamente en una sesión de observación acordada; no es requisito del aprendizaje. Repetir los apoyos según la duda y finalizar con una producción o una necesidad pendiente identificada, sin certificar dominio.\par
+\clearpage
+\section*{Tarea 1. Preparar una consulta de aprendizaje}
+\textbf{Objetivo de aprendizaje:} Preparar una consulta contextualizada mediante el chat y sus sugerencias opcionales.\par
+\subsection*{Precondiciones}
+{\setlength{\parskip}{2pt}\textbullet\ Interfaz abierta con el selector del modo de respuestas disponible.\par}
+{\setlength{\parskip}{2pt}\textbullet\ Necesidad de aprendizaje propia o interés por explorar un ejemplo.\par}
+\textbf{Frecuencia:} Al comenzar una práctica o reformular una consulta.\par
+\textbf{Restricciones:} Las sugerencias siguen reglas locales y no interpretan cualquier mensaje. Su uso y el envío son voluntarios.\par
+\textbf{Excepciones:} Consulta ambigua; ayuda irrelevante; clasificación incorrecta; texto añadido por error.\par
+\subsection*{Análisis jerárquico de tareas}
+\HTAline{0.0}{\textbf{1. Preparar una consulta de aprendizaje}}
+\HTAline{0.0}{\textbf{1.1. Seleccionar el modo mockeado.}}
+\HTAline{0.0}{\textbf{1.2. Expresar una necesidad de aprendizaje.}}
+\HTAline{0.4}{\textbf{1.2.1. }Escribir una consulta propia.}
+\HTAline{0.4}{\textbf{1.2.2. }Elegir una idea de inicio.}
+\HTAline{0.4}{\textbf{1.2.3. }Precisar el contexto de la consulta.}
+\HTAline{0.0}{\textbf{1.3. Valorar una sugerencia contextual.}}
+\HTAline{0.4}{\textbf{1.3.1. }Leer la sugerencia del mensaje.}
+\HTAline{0.4}{\textbf{1.3.2. }Añadir la sugerencia al mensaje.}
+\HTAline{0.4}{\textbf{1.3.3. }Editar el mensaje preparado.}
+\HTAline{0.4}{\textbf{1.3.4. }Descartar la sugerencia.}
+\HTAline{0.4}{\textbf{1.3.5. }Deshacer la incorporación de la sugerencia.}
+\HTAline{0.0}{\textbf{1.4. Confirmar la actividad de la consulta.}}
+\HTAline{0.4}{\textbf{1.4.1. }Enviar la consulta.}
+\HTAline{0.4}{\textbf{1.4.2. }Reconocer la actividad del chat.}
+\HTAline{0.4}{\textbf{1.4.3. }Corregir la actividad asignada.}
+\subsection*{Planes de ejecución}
+\textbf{Plan 1:} Realizar 1.1 y 1.2; usar 1.3 si resulta útil y continuar con 1.4. El modo mockeado ofrece material preparado. Ante información insuficiente, volver a 1.2. Finalizar con una consulta enviada y una actividad identificada.\par
+\textbf{Plan 1.2:} Elegir 1.2.1 para una consulta propia o 1.2.2 para explorar material preparado. Aplicar 1.2.3 sobre el mensaje resultante. Si faltan intención, destinatario u oración, incorporarlos antes de continuar; no inventar datos del caso.\par
+\textbf{Plan 1.3:} Realizar 1.3.1. Si la sugerencia ayuda, aplicar 1.3.2 y, de necesitar cambios, 1.3.3; si no aporta, elegir 1.3.4. Usar 1.3.5 solo si no se editó después de incorporarla; de otro modo editar manualmente. Enviar sigue siendo una decisión de 1.4.\par
+\textbf{Plan 1.4:} Realizar 1.4.1 cuando el mensaje represente la intención propia; después 1.4.2. Aplicar 1.4.3 si la actividad es ambigua o incorrecta. Continuar en 2 para correo o 3 para vocabulario; conservar el mensaje aunque deba corregirse su categoría.\par
+\subsection*{Evidencias de actividad}
+Consulta con contexto explícito; aceptación, edición o descarte de ayuda; categoría de trabajo elegida. Estas acciones muestran preparación de la actividad, no aprendizaje por sí solas.\par
+\clearpage
+\section*{Tarea 2. Aprender expresiones para correos en inglés}
+\textbf{Objetivo de aprendizaje:} Comprender el significado, la estructura y el tono de expresiones del correo para producir, justificar y reutilizar formulaciones propias.\par
+\subsection*{Precondiciones}
+{\setlength{\parskip}{2pt}\textbullet\ Consulta de correo organizada mediante la tarea 1 o una conversación previa recuperada.\par}
+{\setlength{\parskip}{2pt}\textbullet\ Conocimientos básicos de inglés y una intención de comunicación.\par}
+{\setlength{\parskip}{2pt}\textbullet\ Destinatario o relación identificados cuando se desea contrastar el tono.\par}
+\textbf{Frecuencia:} Según la necesidad de escribir o practicar una expresión de correo.\par
+\textbf{Restricciones:} Los cinco apoyos preparados tratan asunto, saludo, petición, razón/finalidad y cierre. La revisión mockeada reconoce estructuras acotadas como I am agree y ciertas peticiones directas; no revisa cualquier texto. No hay envío real de correos ni calificación del estudiante.\par
+\textbf{Excepciones:} Borrador sin estructuras reconocidas; interpretación de cortesía como error gramatical; cambio del texto antes de aplicar una propuesta; copia del modelo; información insuficiente del destinatario.\par
+\subsection*{Análisis jerárquico de tareas}
+\HTAline{0.0}{\textbf{2. Aprender expresiones para correos en inglés}}
+\HTAline{0.0}{\textbf{2.1. Precisar el contexto comunicativo del correo.}}
+\HTAline{0.0}{\textbf{2.2. Comprender una alternativa de expresión.}}
+\HTAline{0.4}{\textbf{2.2.1. }Contrastar expresiones de asunto.}
+\HTAline{0.4}{\textbf{2.2.2. }Relacionar un saludo con su destinatario.}
+\HTAline{0.4}{\textbf{2.2.3. }Comparar formas de petición.}
+\HTAline{0.4}{\textbf{2.2.4. }Distinguir una razón de una finalidad.}
+\HTAline{0.4}{\textbf{2.2.5. }Interpretar la función de un cierre.}
+\HTAline{0.4}{\textbf{2.2.6. }Explicar la elección de una expresión.}
+\HTAline{0.0}{\textbf{2.3. Producir un texto propio.}}
+\HTAline{0.4}{\textbf{2.3.1. }Redactar una petición propia.}
+\HTAline{0.4}{\textbf{2.3.2. }Compartir un borrador existente.}
+\HTAline{0.4}{\textbf{2.3.3. }Reconocer la versión guardada del borrador.}
+\HTAline{0.4}{\textbf{2.3.4. }Reformular la producción propia.}
+\HTAline{0.0}{\textbf{2.4. Resolver una propuesta de revisión.}}
+\HTAline{0.4}{\textbf{2.4.1. }Solicitar la revisión del borrador.}
+\HTAline{0.4}{\textbf{2.4.2. }Comprender la diferencia propuesta.}
+\HTAline{0.8}{2.4.2.1. Comparar el fragmento original con la propuesta.}
+\HTAline{0.8}{2.4.2.2. Consultar la explicación del cambio.}
+\HTAline{0.8}{2.4.2.3. Distinguir gramática de cortesía.}
+\HTAline{0.4}{\textbf{2.4.3. }Justificar una elección de redacción.}
+\HTAline{0.4}{\textbf{2.4.4. }Decidir sobre el fragmento revisado.}
+\HTAline{0.8}{2.4.4.1. Aplicar una sugerencia.}
+\HTAline{0.8}{2.4.4.2. Conservar la frase original.}
+\HTAline{0.4}{\textbf{2.4.5. }Deshacer una decisión de revisión.}
+\HTAline{0.0}{\textbf{2.5. Recuperar una expresión sin el modelo.}}
+\HTAline{0.4}{\textbf{2.5.1. }Activar la recuperación sin ejemplos.}
+\HTAline{0.4}{\textbf{2.5.2. }Escribir una expresión recordada.}
+\HTAline{0.4}{\textbf{2.5.3. }Explicar el tono elegido.}
+\HTAline{0.4}{\textbf{2.5.4. }Consultar el apoyo anterior.}
+\HTAline{0.4}{\textbf{2.5.5. }Contrastar el intento con el ejemplo.}
+\HTAline{0.0}{\textbf{2.6. Transferir una expresión a otra situación.}}
+\HTAline{0.4}{\textbf{2.6.1. }Abrir una situación de transferencia.}
+\HTAline{0.4}{\textbf{2.6.2. }Identificar el cambio de destinatario.}
+\HTAline{0.4}{\textbf{2.6.3. }Redactar una petición adaptada.}
+\HTAline{0.4}{\textbf{2.6.4. }Explicar la adaptación del recurso.}
+\subsection*{Planes de aprendizaje}
+\textbf{Plan 2:} Realizar 2.1 para precisar intención, destinatario y dificultad. Consultar 2.2 cuando falta comprender un recurso; pasar directamente a 2.3 si ya existe un borrador. Aplicar 2.4 solo sobre los fragmentos reconocidos. Usar 2.5 para recuperación y 2.6 para transferencia cuando resulte pertinente. Se permite volver a cualquier apoyo; cambiar de etapa no acredita aprendizaje.\par
+\textbf{Plan 2.2:} Elegir entre 2.2.1, 2.2.2, 2.2.3, 2.2.4 y 2.2.5 según la dificultad, sin obligación de recorrerlos todos. Consultar el patrón de estructura cuando sea necesario. Aplicar 2.2.6 sobre el recurso elegido; si la explicación se apoya solo en palabras difíciles, volver al contraste de intención y relación.\par
+\textbf{Plan 2.3:} Usar 2.3.1 para una producción nueva o 2.3.2 para un borrador existente; continuar con 2.3.3. Aplicar 2.3.4 si se necesita otra formulación. La práctica de una expresión aislada se conserva como intento separado y no reemplaza automáticamente el borrador del correo.\par
+\textbf{Plan 2.4:} Realizar 2.4.1; si existen propuestas disponibles, continuar con 2.4.2 y 2.4.3. Aplicar 2.4.4 solo sobre el fragmento elegido. Usar 2.4.5 si se desea reconsiderar una decisión. Si no hay una regla para el texto, conservarlo como producción pendiente de revisión; no interpretar la ausencia de propuestas como corrección demostrada.\par
+\textbf{Plan 2.4.2:} Realizar 2.4.2.1 sobre el mismo fragmento antes de 2.4.2.2; continuar con 2.4.2.3. Si no se entiende el efecto, regresar a la explicación o al apoyo de 2.2 antes de decidir. La comparación se limita a propuestas preparadas reconocidas por la demo.\par
+\textbf{Plan 2.4.4:} Elegir 2.4.4.1 cuando la propuesta conserva la intención y resulta pertinente, o 2.4.4.2 cuando se prefiere la formulación propia. Comprobar el resultado antes de resolver otra propuesta. Si el texto ya cambió y no coincide con el fragmento, volver a 2.4.1 sobre la versión vigente.\par
+\textbf{Plan 2.5:} Realizar 2.5.1 antes de 2.5.2; aplicar 2.5.3 para hacer explícito el criterio. Usar 2.5.4 únicamente si hace falta ayuda y 2.5.5 después del intento. Si se consultó apoyo, conservar esa condición en la evidencia; si persiste la duda, volver a 2.2. El intento no recibe una calificación automática.\par
+\textbf{Plan 2.6:} Realizar 2.6.1 antes de 2.6.2 y 2.6.3. Aplicar 2.6.4 para identificar qué cambia respecto de la primera práctica. Si la relación no justifica el tono, regresar a 2.2; para conservar una duda o terminar, continuar en 4.4. No afirmar autonomía solo por completar el texto.\par
+\subsection*{Evidencias de aprendizaje}
+Expresión propia; explicación de significado o tono; decisión razonada sobre un fragmento; versiones del borrador; intento de recuperación y producción adaptada. Requieren interpretación del docente o del estudiante; la interfaz solo registra actividad.\par
+\clearpage
+\section*{Tarea 3. Aprender vocabulario en contexto}
+\textbf{Objetivo de aprendizaje:} Relacionar una palabra con su contexto mediante hipótesis, contraste de acepciones, producción propia y recuperación.\par
+\subsection*{Precondiciones}
+{\setlength{\parskip}{2pt}\textbullet\ Consulta de vocabulario organizada mediante la tarea 1 o una práctica anterior recuperada.\par}
+{\setlength{\parskip}{2pt}\textbullet\ Una palabra de interés y una oración que permita interpretar su uso.\par}
+\textbf{Frecuencia:} Durante una lectura o un repaso iniciado por el estudiante.\par
+\textbf{Restricciones:} La lectura y las fichas preparadas incluyen dedicated, productive y deadline. Una oración distinta puede conservarse como contexto e hipótesis, pero no recibe una definición verificada. No hay diccionario conectado, clasificación fiable de todo registro ni evaluación de cualquier oración.\par
+\textbf{Excepciones:} Palabra sin ficha; contexto diferente del ejemplo; hipótesis no contrastada; confusión de acepciones; atribución de formalidad sin evidencia.\par
+\subsection*{Análisis jerárquico de tareas}
+\HTAline{0.0}{\textbf{3. Aprender vocabulario en contexto}}
+\HTAline{0.0}{\textbf{3.1. Delimitar la dificultad léxica.}}
+\HTAline{0.4}{\textbf{3.1.1. }Leer el fragmento de práctica.}
+\HTAline{0.4}{\textbf{3.1.2. }Compartir una oración propia.}
+\HTAline{0.4}{\textbf{3.1.3. }Identificar la palabra de interés.}
+\HTAline{0.0}{\textbf{3.2. Inferir un significado provisional.}}
+\HTAline{0.4}{\textbf{3.2.1. }Examinar la pista contextual.}
+\HTAline{0.4}{\textbf{3.2.2. }Proponer una hipótesis de significado.}
+\HTAline{0.4}{\textbf{3.2.3. }Justificar la hipótesis con la oración.}
+\HTAline{0.0}{\textbf{3.3. Contrastar la interpretación contextual.}}
+\HTAline{0.4}{\textbf{3.3.1. }Solicitar el significado contextual.}
+\HTAline{0.4}{\textbf{3.3.2. }Comparar la hipótesis con la acepción preparada.}
+\HTAline{0.4}{\textbf{3.3.3. }Distinguir un sentido alternativo.}
+\HTAline{0.4}{\textbf{3.3.4. }Examinar el patrón de uso.}
+\HTAline{0.4}{\textbf{3.3.5. }Registrar una interpretación pendiente de contraste.}
+\HTAline{0.0}{\textbf{3.4. Registrar una comprensión propia.}}
+\HTAline{0.4}{\textbf{3.4.1. }Explicar el significado con palabras propias.}
+\HTAline{0.4}{\textbf{3.4.2. }Escribir una oración de ejemplo.}
+\HTAline{0.4}{\textbf{3.4.3. }Guardar una palabra para repasar.}
+\HTAline{0.4}{\textbf{3.4.4. }Retirar una palabra del repaso.}
+\HTAline{0.0}{\textbf{3.5. Recordar una palabra sin la definición.}}
+\HTAline{0.4}{\textbf{3.5.1. }Activar el intento sin definición.}
+\HTAline{0.4}{\textbf{3.5.2. }Producir una oración recordada.}
+\HTAline{0.4}{\textbf{3.5.3. }Revelar el apoyo léxico.}
+\HTAline{0.4}{\textbf{3.5.4. }Contrastar el intento con la ficha.}
+\HTAline{0.0}{\textbf{3.6. Usar una palabra en otro contexto.}}
+\HTAline{0.4}{\textbf{3.6.1. }Abrir una situación léxica nueva.}
+\HTAline{0.4}{\textbf{3.6.2. }Producir una oración contextualizada.}
+\HTAline{0.4}{\textbf{3.6.3. }Explicar la pertinencia de la palabra.}
+\HTAline{0.4}{\textbf{3.6.4. }Anotar una duda de vocabulario.}
+\subsection*{Planes de aprendizaje}
+\textbf{Plan 3:} Realizar 3.1 para delimitar palabra y oración. Elegir 3.2 si se desea inferir o ir directamente a 3.3 si se prefiere consultar. Aplicar 3.4 para registrar un uso propio; continuar con 3.5 para recuperar y 3.6 para transferir. Ante una palabra o acepción no preparada, conservar la hipótesis pendiente de contraste externo.\par
+\textbf{Plan 3.1:} Elegir 3.1.1 para la lectura de práctica o 3.1.2 para una oración propia; después 3.1.3. Si la consulta no incluye contexto suficiente, ampliar la oración antes de atribuir un significado. Una coincidencia de palabra no confirma que corresponda la misma acepción.\par
+\textbf{Plan 3.2:} Realizar 3.2.1 y 3.2.2 antes de 3.2.3. Si no se logra inferir o se prefiere consultar, continuar en 3.3 sin penalización. Las pistas disponibles pertenecen a las fichas preparadas; no sustituyen el examen de una oración diferente.\par
+\textbf{Plan 3.3:} Realizar 3.3.1. Para el contexto preparado, continuar con 3.3.2, 3.3.3 y 3.3.4. Para otra acepción o palabra, aplicar 3.3.5 en vez de trasladar automáticamente la ficha. Volver a 3.2 si se necesita reformular la hipótesis. La demo no dispone de un diccionario en vivo ni verifica hipótesis arbitrarias.\par
+\textbf{Plan 3.4:} Realizar 3.4.1 con los recursos propios y 3.4.2 cuando exista una oración de uso. Elegir 3.4.3 para mantener la palabra en el repaso o 3.4.4 si se decide retirarla. Guardar o retirar una palabra no demuestra dominio; la corrección de una producción libre permanece sin evaluar.\par
+\textbf{Plan 3.5:} Realizar 3.5.1 antes de 3.5.2. Aplicar 3.5.3 si se necesita consultar; después 3.5.4. Si la recuperación es insuficiente, revisar una pista y repetir el intento en otra oportunidad. La página oculta sus mensajes anteriores, pero no impide consultar fuentes externas.\par
+\textbf{Plan 3.6:} Realizar 3.6.1 y 3.6.2; continuar con 3.6.3. Aplicar 3.6.4 para dejar una necesidad de práctica posterior. Si cambia la acepción, volver al contraste de 3.3 y no asumir que el patrón anterior basta. El repaso posterior depende de la iniciativa del estudiante.\par
+\subsection*{Evidencias de aprendizaje}
+Hipótesis con pista; explicación de la acepción; oración propia; intento sin definición; uso en otro contexto; duda pendiente. La palabra guardada es un recurso de repaso y no una prueba de dominio.\par
+\clearpage
+\section*{Tarea 4. Conservar la continuidad de una práctica}
+\textbf{Objetivo de aprendizaje:} Retomar el contexto y los recursos de una práctica para continuar una necesidad de aprendizaje entre momentos de uso.\par
+\subsection*{Precondiciones}
+{\setlength{\parskip}{2pt}\textbullet\ Conversación existente en el mismo navegador, dirección y puerto.\par}
+{\setlength{\parskip}{2pt}\textbullet\ Almacenamiento local disponible o notas previamente descargadas para consulta externa.\par}
+\textbf{Frecuencia:} Al interrumpir, recuperar, explorar o cerrar una práctica.\par
+\textbf{Restricciones:} Conversaciones, borradores, notas y ramas se conservan localmente. No hay cuenta, sincronización entre equipos, fusión de ramas ni calendario de repaso. Las notas TXT contienen los aportes, palabras y versiones disponibles; no equivalen a exportar toda la conversación.\par
+\textbf{Excepciones:} Almacenamiento borrado o no disponible; acceso desde otra dirección; propuesta correspondiente a una versión antigua; cambios posteriores a una decisión que se desea deshacer.\par
+\subsection*{Análisis jerárquico de tareas}
+\HTAline{0.0}{\textbf{4. Conservar la continuidad de una práctica}}
+\HTAline{0.0}{\textbf{4.1. Retomar una conversación guardada.}}
+\HTAline{0.0}{\textbf{4.2. Explorar otra rama de la práctica.}}
+\HTAline{0.4}{\textbf{4.2.1. }Consultar el mapa de ideas.}
+\HTAline{0.4}{\textbf{4.2.2. }Volver a un nodo anterior.}
+\HTAline{0.4}{\textbf{4.2.3. }Abrir una nueva rama.}
+\HTAline{0.0}{\textbf{4.3. Recuperar una versión del correo.}}
+\HTAline{0.4}{\textbf{4.3.1. }Abrir las versiones del correo.}
+\HTAline{0.4}{\textbf{4.3.2. }Comparar los textos guardados.}
+\HTAline{0.4}{\textbf{4.3.3. }Restaurar una versión seleccionada.}
+\HTAline{0.0}{\textbf{4.4. Examinar los aportes guardados.}}
+\HTAline{0.0}{\textbf{4.5. Cerrar una práctica con continuidad.}}
+\HTAline{0.4}{\textbf{4.5.1. }Iniciar un repaso sin definición.}
+\HTAline{0.4}{\textbf{4.5.2. }Cerrar la práctica actual.}
+\HTAline{0.4}{\textbf{4.5.3. }Anotar una duda pendiente.}
+\HTAline{0.4}{\textbf{4.5.4. }Descargar las notas de aprendizaje.}
+\subsection*{Planes de ejecución}
+\textbf{Plan 4:} Elegir 4.1 para retomar una conversación; usar 4.2 para explorar desde un paso anterior y 4.3 para recuperar un texto. Aplicar 4.4 para revisar producciones, fechas y ayudas consultadas; continuar con 4.5 para cerrar o repasar. Si falta una conversación, comprobar el mismo navegador, dirección y puerto y la disponibilidad del almacenamiento. Estas rutas pueden intercalarse con 2 y 3 sin borrar las conversaciones anteriores; consultar aportes no acredita dominio.\par
+\textbf{Plan 4.2:} Realizar 4.2.1 y 4.2.2 para situarse en un paso previo; elegir 4.2.3 para continuar por otra vía. Si se desea regresar, seleccionar un nodo del camino conservado. Las ramas representan estados de exploración y no un nivel de conocimiento.\par
+\textbf{Plan 4.3:} Realizar 4.3.1 antes de 4.3.2; aplicar 4.3.3 cuando esa versión sea la deseada. La recuperación añade una versión y conserva las anteriores. Si existen cambios posteriores a una sugerencia, preferir esta ruta a un deshacer que pudiera descartarlos; solicitar nueva revisión sobre el texto recuperado si hace falta.\par
+\textbf{Plan 4.5:} Elegir 4.5.1 si se desea recuperar una palabra guardada o 4.5.2 para cerrar la práctica. Después del cierre se permite 4.5.3, 4.5.4 o volver a practicar. El cierre no aprueba la actividad ni elimina el historial. El momento del próximo repaso lo decide el estudiante; no hay recordatorios automáticos.\par
+\subsection*{Evidencias de actividad}
+Conversación retomada; contexto de rama reconocido; versión recuperada; aportes consultados; duda anotada y archivo de notas. La continuidad no acredita retención ni aprendizaje longitudinal.\par
+\clearpage
+\section*{Tarea 5. Observar la mirada durante una sesión}
+\textbf{Objetivo operativo:} Obtener un registro exploratorio de la mirada por participante, vista e intervalo durante el uso del prototipo.\par
+\textbf{Rol:} Evaluador u observador; participante para permiso, calibración y práctica. Esta actividad es complementaria y no constituye un objetivo de aprendizaje de inglés.\par
+\subsection*{Precondiciones}
+{\setlength{\parskip}{2pt}\textbullet\ Observación acordada con la persona participante.\par}
+{\setlength{\parskip}{2pt}\textbullet\ Webcam disponible, permiso del navegador y contexto local seguro.\par}
+{\setlength{\parskip}{2pt}\textbullet\ WebGazer y sus recursos disponibles mediante internet o instalación local.\par}
+{\setlength{\parskip}{2pt}\textbullet\ Calibración y validación individuales aceptadas antes del registro.\par}
+\textbf{Frecuencia:} Solo en sesiones de observación de la interfaz; no en toda práctica.\par
+\textbf{Restricciones:} La webcam estima posiciones de ventana. El color indica concentración relativa de muestras en la selección; las áreas sin datos son transparentes. Las miradas numeradas agrupan muestras cercanas durante al menos 120 ms, a menos de 55 px y sin huecos de más de 250 ms: no son fijaciones validadas. Cambios de página, rama, contenido o desplazamiento originan nuevas vistas. No se infiere conocimiento, intención ni comprensión del mapa. Ocultar el punto o el mapa no oculta el estado de cámara ni detiene el registro. Cerrar el panel mantiene la cámara activa; para detenerla debe apagarse explícitamente.\par
+\textbf{Excepciones:} Permiso denegado; ojos no detectados; validación insuficiente; movimiento sostenido de cabeza; cambio de tamaño; selección sin muestras; intervalo inválido; recarga antes de exportar.\par
+\subsection*{Análisis jerárquico de tareas}
+\HTAline{0.0}{\textbf{5. Observar la mirada durante una sesión}}
+\HTAline{0.0}{\textbf{5.1. Preparar la cámara para la observación.}}
+\HTAline{0.0}{\textbf{5.2. Calibrar la mirada de la persona.}}
+\HTAline{0.4}{\textbf{5.2.1. }Mantener una postura estable.}
+\HTAline{0.4}{\textbf{5.2.2. }Seguir los puntos de calibración.}
+\HTAline{0.4}{\textbf{5.2.3. }Comprobar el resultado de validación.}
+\HTAline{0.4}{\textbf{5.2.4. }Repetir la calibración individual.}
+\HTAline{0.0}{\textbf{5.3. Registrar una práctica observada.}}
+\HTAline{0.4}{\textbf{5.3.1. }Iniciar el registro ocular.}
+\HTAline{0.4}{\textbf{5.3.2. }Realizar la práctica de inglés.}
+\HTAline{0.4}{\textbf{5.3.3. }Consultar el minuto de registro.}
+\HTAline{0.4}{\textbf{5.3.4. }Detener el registro ocular.}
+\HTAline{0.0}{\textbf{5.4. Alternar las ayudas visuales del seguimiento.}}
+\HTAline{0.0}{\textbf{5.5. Examinar un reporte temporal de mirada.}}
+\HTAline{0.4}{\textbf{5.5.1. }Seleccionar el participante del reporte.}
+\HTAline{0.4}{\textbf{5.5.2. }Seleccionar una vista de la página.}
+\HTAline{0.4}{\textbf{5.5.3. }Seleccionar un minuto de registro.}
+\HTAline{0.4}{\textbf{5.5.4. }Aplicar un intervalo temporal válido.}
+\HTAline{0.4}{\textbf{5.5.5. }Interpretar el mapa de calor localizado.}
+\HTAline{0.4}{\textbf{5.5.6. }Consultar el recorrido de miradas numeradas.}
+\HTAline{0.4}{\textbf{5.5.7. }Restablecer el periodo completo.}
+\HTAline{0.0}{\textbf{5.6. Conservar los datos de observación.}}
+\HTAline{0.4}{\textbf{5.6.1. }Exportar el intervalo seleccionado.}
+\HTAline{0.4}{\textbf{5.6.2. }Exportar el registro completo.}
+\HTAline{0.4}{\textbf{5.6.3. }Apagar la cámara.}
+\HTAline{0.4}{\textbf{5.6.4. }Limpiar los datos del registro.}
+\subsection*{Planes de ejecución}
+\textbf{Plan 5:} Esta rama es opcional y corresponde al evaluador, con la colaboración de la persona participante. Realizar 5.1 con su acuerdo y el permiso de cámara; completar 5.2 antes de 5.3. Intercalar 5.4 para mostrar u ocultar el punto o la superposición sin detener el registro. Aplicar 5.5 sobre datos registrados y 5.6 antes de abandonar o limpiar la sesión. Ante fallo de calibración o cambio de postura, volver a 5.2. Si no hay cámara o permiso, continuar la práctica sin seguimiento.\par
+\textbf{Plan 5.2:} Realizar 5.2.1 y 5.2.2; después 5.2.3 sobre la validación independiente. Elegir 5.2.4 si se cambia de persona o se requiere otra calibración. Si faltan ojos visibles o postura estable, corregir las condiciones antes de continuar. La interfaz impide registrar sin una calibración aceptada.\par
+\textbf{Plan 5.3:} Realizar 5.3.1 después de una calibración válida; durante 5.3.2, comprobar 5.3.3 cuando sea necesario y aplicar 5.3.4 al terminar o pausar. Si la postura cambia de forma sostenida, el sistema detiene el registro y exige recalibración. El tiempo acumula registro activo y excluye pausas.\par
+\textbf{Plan 5.5:} Realizar 5.5.1 antes de 5.5.2. Elegir 5.5.3 para un minuto disponible o 5.5.4 para un rango propio. En 5.5.4 indicar los límites en segundos, con el fin mayor que el inicio; dejar el fin vacío para incluir hasta el final. Corregir un rango inválido antes de aplicarlo. El intervalo incluye el inicio y excluye el fin. Aplicar 5.5.5 para examinar concentración o 5.5.6 para el recorrido; usar 5.5.7 para retirar el filtro temporal. No mezclar vistas ni interpretar los colores como comprensión.\par
+\textbf{Plan 5.6:} Elegir 5.6.1 para la selección vigente o 5.6.2 para todos los registros; después 5.6.3. Aplicar 5.6.4 solo con el registro detenido y tras conservar lo necesario. Los datos oculares se pierden al recargar; limpiar datos no conserva una copia. Apagar la cámara no borra las muestras existentes.\par
+\subsection*{Evidencias de actividad}
+CSV completo o filtrado con participante, tiempo, coordenadas, vista, minuto y número de mirada aproximada; mapa de concentración y recorrido numerado consultables. Los puntos sobre el panel se etiquetan como controles y se excluyen del mapa y recorrido; los puntos fuera de pantalla se conservan en CSV. Ninguno de estos resultados certifica atención cognitiva o aprendizaje.\par
+\clearpage
+\section*{3. Alcance y límites del documento}
+Las tareas y los planes describen recorridos posibles del prototipo inspeccionado. No constituyen observación de hábitos, aprobación docente, una evaluación de usabilidad ni una demostración de aprendizaje. La frecuencia es una condición de uso propuesta, no una medición.\par
+Las cuatro etapas visibles de cada actividad agrupan apoyos. No sustituyen los planes del HTA ni obligan a completar una secuencia. El mapa de ideas representa la exploración del chat; el mapa de calor representa muestras oculares. Ambos tienen propósitos diferentes.\par
+Los ejemplos concretos son material de demostración, no una lista exhaustiva de expresiones que el usuario conoce. Si una consulta excede las respuestas preparadas, se conserva el aporte o la hipótesis pendiente de contraste; no se atribuye al modo mockeado una revisión general con IA.\par
+\subsection*{Fuentes revisadas}
+Referencia de formato: HTA\_unificado\_sin\_IA\_v7.pdf. El archivo original se conserva sin modificación.\par
+{\setlength{\parskip}{2pt}\textbullet\ index.html\par}
+{\setlength{\parskip}{2pt}\textbullet\ js/tutor.js\par}
+{\setlength{\parskip}{2pt}\textbullet\ js/tutor-data.js\par}
+{\setlength{\parskip}{2pt}\textbullet\ eyetracker/integration.js\par}
+{\setlength{\parskip}{2pt}\textbullet\ eyetracker/report.js\par}
+{\setlength{\parskip}{2pt}\textbullet\ README.md\par}
+{\setlength{\parskip}{2pt}\textbullet\ guia.md\par}
+{\setlength{\parskip}{2pt}\textbullet\ docs/REVISION\_HTA\_Y\_TRAZABILIDAD.md\par}
+{\setlength{\parskip}{2pt}\textbullet\ docs/feedback\_docente/2026-11-24/README.md\par}
+Los nombres de controles citados corresponden a la interfaz activa. Las rutas de las fuentes permiten verificar el alcance; los documentos previos pueden describir estados históricos. Ante una diferencia, este análisis toma como base el código activo del modo mockeado.\par
+\end{document}
