@@ -4,6 +4,7 @@ __pycache__/
 *$py.class
 harness_temp.html
 raw_temp.png
+llm/ollama.log
 
 # OS / Editor
 .DS_Store

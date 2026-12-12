@@ -10,6 +10,95 @@
   let state = {version:1, sessions:[], active:null};
   let chosenTask = null, dismissed = '', promptUndo = null, panel = '', returnFocus = null;
   const input = $('#chat-input');
+  const requests = new Set();
+  let liveMode = false;
+  $('#tutor-mode').value = liveMode ? 'local' : 'examples';
+  $('#tutor-mode').addEventListener('change', () => {
+    liveMode = $('#tutor-mode').value === 'local';
+    $('#tutor-status').textContent = liveMode ? 'Qwen3 local · comprobando conexión…' : 'Modo mockeado · respuestas inmediatas';
+    if (liveMode) checkModel(true);
+  });
+  async function checkModel(prepare = false) {
+    if (!liveMode) return;
+    try {
+      const response = await fetch('/api/health', {signal:AbortSignal.timeout(5000)});
+      if (!response.ok) throw Error();
+      const health = await response.json();
+      if (!liveMode) return;
+      if (!health.ready && prepare && ['idle','error','ready'].includes(health.state)) {
+        const setup = await fetch('/api/model/prepare', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(5000)});
+        if(!setup.ok) throw Error();
+        const progress=await setup.json();
+        if(liveMode) $('#tutor-status').textContent=progress.detail;
+        if(liveMode) setTimeout(checkModel,5000);
+        return;
+      }
+      if (liveMode) $('#tutor-status').textContent = health.ready ? 'Qwen3 1.7B local · listo' : health.detail;
+      if (!health.ready && health.state !== 'error') setTimeout(checkModel, 5000);
+    } catch {
+      if (liveMode) $('#tutor-status').textContent = 'Qwen3 sin conexión · inicia python3 start.py';
+    }
+  }
+  async function askTutor(s, history, context, existing = null) {
+    if (requests.has(s.id)) return;
+    requests.add(s.id);
+    const reply = existing || message(s, 'llm', '', {status:'pending'});
+    reply.status = 'pending'; reply.text = '';
+    reply.request = {history, context};
+    rememberNode(s);
+    render();
+    try {
+      const response = await fetch('/api/chat', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({messages:history, context}), signal:AbortSignal.timeout(250000)
+      });
+      const answer = await response.json().catch(() => ({}));
+      if (!response.ok || !answer.text) throw Error(answer.error || 'Inicia python3 start.py para conectar el tutor local.');
+      reply.text = answer.text; reply.status = 'done'; delete reply.request;
+    } catch (error) {
+      reply.status = 'error';
+      reply.text = error.name === 'TimeoutError' ? 'El modelo tardó demasiado. Puedes volver a intentar.' : error.message;
+    } finally {
+      requests.delete(s.id);
+      // Keep an answer attached to the node where it was requested, even if
+      // the user browsed to another branch while waiting.
+      for(const node of ensureJourney(s).nodes) {
+        const index=node.snapshot?.messages?.findIndex(m=>m.id===reply.id) ?? -1;
+        if(index>=0)node.snapshot.messages[index]=clone(reply);
+      }
+      const index=s.messages.findIndex(m=>m.id===reply.id);
+      if(index>=0){s.messages[index]=clone(reply);rememberNode(s);}
+      save(); if (current()?.id === s.id) render();
+    }
+  }
+  function llmHistory(s) {
+    return s.messages.filter(m => m.kind !== 'llm' || m.status === 'done').map(m => {
+      const box = document.createElement('div'); box.innerHTML = content(s,m);
+      return {role:m.kind === 'user' ? 'user' : 'assistant', content:(m.text || box.textContent).slice(0,12000)};
+    }).filter(m => m.content).slice(-12);
+  }
+  function liveSend(text) {
+    let s = current();
+    if (s && requests.has(s.id)) {notice('El tutor sigue respondiendo. Conservé tu mensaje sin enviar.');return;}
+    const inferred = detect(text), task = chosenTask || (inferred === 'ambiguous' ? 'general' : inferred);
+    if (!s) s = session(task, text);
+    else rememberNode(s);
+    if (s.task === 'general' && task !== 'general') s.task = task;
+    const topic=lessonQuery(text);
+    if(topic) s.emailTopic=topic;
+    const pending = s.pending;
+    const context = {task:s.task, stage:s.stage, topic:s.emailTopic, word:s.word, sentence:s.context, draft:s.draft, recall:s.recall, pending:pending?.type};
+    if (pending) {
+      evidence(s, pending.type === 'recall' ? 'Intento de recuperación' : pending.type === 'transfer' ? 'Producción en otra situación' : 'Producción propia', text);
+      s.pending = null;
+      if (pending.type === 'draft') saveDraft(s,text);
+    } else evidence(s,'Consulta al tutor local',text);
+    message(s,'user',text);
+    chosenTask=null;dismissed='';promptUndo=null;s.inputDraft='';input.value='';sizeInput();notice('');s.closed=false;
+    const history = llmHistory(s);
+    addNode(s,text); render();
+    void askTutor(s, history, context);
+  }
   function current() { return state.sessions.find(s => s.id === state.active); }
   // Each node keeps the UI context of its path; returning never deletes descendants.
   function snapshot(s) { const {journey, ...context} = s; return clone(context); }
@@ -159,6 +248,11 @@
   }
   function content(s,m) {
     switch (m.kind) {
+      case 'llm': return m.status === 'pending'
+        ? '<p class="tutor-pending" role="status">Qwen3 está preparando la respuesta…</p>'
+        : m.status === 'error'
+          ? `<div role="alert">${textBlock(m.text)}${actions([btn('retry-llm','Volver a intentar',`data-id="${m.id}"`)])}</div>`
+          : textBlock(m.text) + '<p class="small muted">Respuesta generada por Qwen3 local</p>';
       case 'email-lesson': return languageLesson(m);
       case 'language-attempt': return `<section class="card language-attempt"><p class="eyebrow">Tu práctica · ${esc(D.emailLessons[m.topic]?.label || 'Inglés')}</p><blockquote class="doc-text">${esc(m.text)}</blockquote><p>Quedó guardado tu intento y la explicación que incluiste. Contrasta el significado, la estructura y la adecuación con el ejemplo; puedes señalar una duda o reformular. La demo no califica esta producción.</p>${actions([btn('email-lesson','Contrastar con los ejemplos',`data-topic="${m.topic}"`,true),btn('email-practice','Reformular mi intento',`data-topic="${m.topic}"`),btn('recall','Intentar sin ejemplos',`data-topic="${m.topic}"`),btn('transfer','Usar en otra situación',`data-topic="${m.topic}"`),btn('write','Aplicar en mi correo')])}</section>`;
       case 'text': return textBlock(m.text) + (m.start ? introActions(s.task) : '');
@@ -245,6 +339,13 @@
     evidence(s,'Producción propia',text);message(s,'draft',text);s.stage=1;
   }
   function review(s) {
+    if(liveMode && s.draft) {
+      if(requests.has(s.id)){notice('Espera a que termine la respuesta actual.');return;}
+      const history=llmHistory(s);
+      history.push({role:'user',content:'Revisa mi producción en inglés. Distingue gramática de cortesía, explica los cambios pertinentes y conserva el resto:\n'+s.draft});
+      void askTutor(s,history.slice(-12),{task:s.task,stage:s.stage,draft:s.draft,recall:false});
+      return;
+    }
     if (s.recall) s.helpUsed = true;
     s.recall=false;s.pending=null;s.stage=1;
     if(!s.draft){message(s,'text','Comparte tu frase o correo en inglés. Revisaremos solo el fragmento pertinente y conservaremos el resto.');s.pending={type:'draft',label:'Escribe tu frase o correo en inglés'};return;}
@@ -288,6 +389,7 @@
   }
   function send() {
     const text=input.value.trim();if(!text)return;
+    if(liveMode){liveSend(text);return;}
     let s=current();const inferred=detect(text), task=chosenTask || (inferred==='ambiguous'?'general':inferred);
     if(s){s.inputDraft='';rememberNode(s);}
     if(!s) {s=session(task,text);message(s,'user',text);startIntro(s,text);}
@@ -409,13 +511,24 @@
     afterAction(true,el.textContent.trim());
   }
   document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(el&&!el.disabled)handle(el.dataset.action,el);});
+  document.addEventListener('click', e => {
+    const retry = e.target.closest('[data-action="retry-llm"]');
+    if (!retry) return;
+    const s = current(), m = s?.messages.find(m => m.id === retry.dataset.id);
+    if (m?.request) void askTutor(s,m.request.history,m.request.context,m);
+  });
   input.addEventListener('input',()=>{dismissed='';notice('');sizeInput();renderAssist();persistInput();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
   $('#workspace-dialog').addEventListener('close',()=>{panel='';$('[data-action="history"]').setAttribute('aria-expanded','false');});
   $('#workspace-dialog').addEventListener('click',e=>{if(e.target===$('#workspace-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
   document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=Icons[el.dataset.icon]();});
   $('#map-panel').open=window.matchMedia('(min-width:1100px)').matches;
-  load();state.active=null;render();
+  load();
+  for(const s of state.sessions) {
+    const histories=[s.messages,...(s.journey?.nodes||[]).map(n=>n.snapshot?.messages||[])];
+    for(const messages of histories) for(const m of messages) if(m.kind==='llm' && m.status==='pending') {m.status='error';m.text='La consulta se interrumpió al cerrar la página. Puedes volver a intentar.';}
+  }
+  state.active=null;render();checkModel();
   // API de inspección del prototipo usada por las pruebas del navegador.
-  window.Lingua={getState:()=>clone(state),detect,suggest,reset(){state={version:1,sessions:[],active:null};try{localStorage.removeItem(KEY);}catch(_){}newChat();},send,openDemo:demo};
+  window.Lingua={getState:()=>clone(state),getViewKey:()=>{const s=current();return s?`${s.id}:${s.journey?.active}:${s.messages.length}:${s.messages.at(-1)?.text?.length||0}`:'inicio';},detect,suggest,reset(){state={version:1,sessions:[],active:null};try{localStorage.removeItem(KEY);}catch(_){}newChat();},send,openDemo:demo};
 })();

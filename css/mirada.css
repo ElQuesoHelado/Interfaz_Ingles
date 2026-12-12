@@ -51,3 +51,18 @@ body.mirada-measuring { overflow:hidden; }
 @media(max-width:650px) {
   #mirada-toggle-label,.header-actions [data-action=new]>span:last-child { display:none; }
 }
+.mirada-report { margin-top:20px; padding-top:20px; border-top:1px solid var(--lab-border); }
+.mirada-report>label { display:block; font-size:.8rem; margin:14px 0 6px; }
+.mirada-report select,.mirada-report input { box-sizing:border-box; width:100%; min-width:0; padding:9px; color:var(--lab-text); background:var(--lab-panel); border:1px solid var(--lab-border); border-radius:6px; font:inherit; font-size:.8rem; }
+.mirada-report select:focus-visible { outline:3px solid #caafff; outline-offset:3px; }
+.report-time-range { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.report-time-range label { min-width:0; font-size:.75rem; }
+.report-time-range input { display:block; margin-top:6px; }
+#mirada-report-canvas { display:block; width:100%; height:auto; margin:12px 0; background-color:#101b25; background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px); background-size:24px 24px; border:1px solid var(--lab-border); border-radius:8px; }
+.heat-legend { display:flex; align-items:center; gap:8px; font-size:.65rem; }
+.heat-legend i { flex:1; height:8px; border-radius:5px; background:linear-gradient(90deg,#2e6df6,#00c9e0,#39d185,#fad73c,#f97627,#e02a38); }
+.visit-list { max-height:190px; overflow:auto; padding-left:24px; font-size:.72rem; line-height:1.8; font-variant-numeric:tabular-nums; }
+#mirada-report-error { color:#ffd4be; }
+#mirada-visibility { white-space:nowrap; }
+@media(max-width:650px) { #mirada-visibility { font-size:.7rem; padding:6px; } .header-actions { gap:3px; } }
+@media(max-width:380px) { .brand>span:last-child { display:none; } }

@@ -1037,3 +1037,9 @@ dialog.conversation-drawer[open] {
     scroll-behavior:auto!important
   }
 }
+.tutor-connection { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
+.tutor-connection select { font:inherit; color:var(--teal); padding:6px; max-width:100%; border:1px solid var(--line); border-radius:7px; background:var(--wash); }
+#tutor-status { font-size:.7rem; max-width:340px; }
+.tutor-pending { color:var(--muted); animation:tutor-pulse 1.5s ease-in-out infinite; }
+@keyframes tutor-pulse { 50% { opacity:.5; } }
+@media(prefers-reduced-motion:reduce) { .tutor-pending { animation:none; } }

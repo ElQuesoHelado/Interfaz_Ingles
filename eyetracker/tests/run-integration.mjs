@@ -2,15 +2,17 @@
 // A simulated detector checks behavior, not webcam accuracy.
 import {readFile} from 'node:fs/promises';
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [mocks, core, app, scenarios] = await Promise.all([
-  read('./browser-mocks.js'), read('../core.js'), read('../integration.js'), read('./scenarios.js'),
+const [mocks, core, report, app, scenarios] = await Promise.all([
+  read('./browser-mocks.js'), read('../core.js'), read('../report.js'), read('../integration.js'), read('./scenarios.js'),
 ]);
 const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
 const execute = new AsyncFunction([
   mocks.replace('getElementById:element', "getElementById:id=>element(id.replace(/^mirada-/,''))")
-    .replace('style:{}', 'style:{},dataset:{},setAttribute(){}'),
+    .replace('style:{}', 'style:{},dataset:{},setAttribute(){},replaceChildren(...items){this.children=items;if(items.length)this.value=items[0].value;}'),
+  "element('panel').hidden=true;",
   core.replaceAll('export ', ''),
-  app.replace(/^import .+;\n/m, '').replaceAll('import.meta.url', "'http://localhost:8002/eyetracker/integration.js'"),
+  report.replaceAll('export ', ''),
+  app.replace(/^import .+;\n/gm, '').replaceAll('import.meta.url', "'http://localhost:8002/eyetracker/integration.js'"),
   scenarios,
   `await runScenarios();
    assert(resource('dependencies.json') === 'http://localhost:8002/eyetracker/dependencies.json', 'Dependencies resolve relative to eyetracker module');

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {CALIBRATION_POINTS, VALIDATION_POINTS, MAX_SAMPLES, extractHeadPose, medianHeadPose, compareHeadPose, smoothPoint, summarizeValidation, regionAt, samplesToCSV, formatDuration} from './core.js';
+import {selectSamples, groupVisits, densityPixels} from './report.js';
 
 const $ = id => document.getElementById(id.startsWith('webgazer') ? id : 'mirada-' + id);
 const resource = path => new URL(path, import.meta.url).href;
@@ -10,6 +11,12 @@ const state = {
   imageURL: null, trackerWork: null, modelError: null, lastHeat: 0, engine: null,
   headPose: null, headReference: null, headBadSince: null, headBadFrames: 0, headInvalidated: false,
 };
+let viewId = 1;
+let reportRange = {from:0, to:Infinity};
+let reportDirty = true;
+let viewChanged = false;
+let activeContext = '';
+let segmentId = 0;
 const SAMPLE_INTERVAL = 150;
 const SETTLE_MS = 900;
 const VALIDATION_MS = 1600;
@@ -188,6 +195,12 @@ async function newPerson() {
   state.elapsed = 0;
   $('duration').textContent = '00:00';
   state.heat = [];
+  viewId=1; activeContext=''; viewChanged=false;
+  reportRange = {from:0,to:Infinity};
+  $('report-from').value='0'; $('report-to').value='';
+  $('report-minute').value='all';
+  syncReportOptions(true);
+  reportDirty=true;
   paintHeatmap();
   await beginCalibration(0);
 }
@@ -398,13 +411,20 @@ function onGaze(data) {
   $('coordinates').textContent = `${Math.round(data.x)} / ${Math.round(data.y)} px`;
   if (state.recording) {
     const rect = $('stage').getBoundingClientRect();
-    state.samples.push({participant_id:`P${String(state.participant).padStart(3,'0')}`,elapsed_ms:Math.round(state.elapsed+now-state.recordAt),timestamp_iso:new Date().toISOString(),raw_x:round(data.x),raw_y:round(data.y),smooth_x:round(p.x),smooth_y:round(p.y),normalized_x:round(data.x/innerWidth,5),normalized_y:round(data.y/innerHeight,5),viewport_width:innerWidth,viewport_height:innerHeight,in_viewport:inViewport,region:regionAt(data.x,data.y,rect)});
-    if (regionAt(data.x,data.y,rect) !== 'fuera') {
-      const point = {x:(data.x-rect.left)/rect.width,y:(data.y-rect.top)/rect.height};
-      state.heat.push(point);
-      if (state.heat.length > 20000) state.heat.shift();
-      drawHeatPoint(point);
-    }
+    const context = window.Lingua?.getViewKey() || 'inicio';
+    const changed=viewChanged || (activeContext && context !== activeContext);
+    const followView=changed && String($('report-view').value)===String(viewId);
+    if(changed) viewId++;
+    viewChanged=false;activeContext=context;
+    const panelRect=$('panel').getBoundingClientRect();
+    const controls=!$('panel').hidden && data.x>=panelRect.left && data.x<panelRect.right && data.y>=panelRect.top && data.y<panelRect.bottom;
+    const sample={sample_id:state.samples.length+1, participant_id:`P${String(state.participant).padStart(3,'0')}`,view_id:viewId,elapsed_ms:Math.round(state.elapsed+now-state.recordAt),timestamp_iso:new Date().toISOString(),raw_x:round(data.x),raw_y:round(data.y),smooth_x:round(p.x),smooth_y:round(p.y),normalized_x:round(data.x/innerWidth,5),normalized_y:round(data.y/innerHeight,5),viewport_width:innerWidth,viewport_height:innerHeight,scroll_x:window.scrollX||0,scroll_y:window.scrollY||0,in_viewport:inViewport,region:controls?'controles':regionAt(data.x,data.y,rect)};
+    sample.minute=Math.floor(sample.elapsed_ms/60000)+1;
+    sample.segment_id=segmentId;
+    state.samples.push(sample);
+    if(followView){syncReportOptions();$('report-view').value=String(viewId);}
+    if (inViewport && !controls) state.heat.push({x:sample.normalized_x,y:sample.normalized_y});
+    reportDirty=true;
     if (state.samples.length >= MAX_SAMPLES) {
       stopRecording();
       notice(`Se alcanzaron ${MAX_SAMPLES.toLocaleString('es-PE')} muestras. Exporta el CSV y limpia los datos para continuar.`);
@@ -417,6 +437,7 @@ function round(n,digits=2) {return Number(n.toFixed(digits));}
 function stopRecording() {
   if (state.recording) state.elapsed += performance.now()-state.recordAt;
   state.recording = false;
+  reportDirty=true;
   updateControls();
 }
 
@@ -426,7 +447,7 @@ function toggleRecording() {
   if (state.samples.length >= MAX_SAMPLES) {notice('Exporta y limpia los datos antes de registrar más muestras.',true); return;}
   if (!state.eyes || performance.now()-state.frameAt>1000) {notice('No se detectan tus ojos. Centra el rostro antes de registrar.',true); return;}
   if (!checkPosture(performance.now()) || !state.calibrated || !state.headReference) {notice('Mantén la postura de calibración antes de registrar.',true); return;}
-  state.recordAt = performance.now(); state.recording = true;
+  state.recordAt = performance.now(); state.recording = true; segmentId++;
   notice(`Registrando participante ${state.participant}. El mapa muestra las miradas dentro del área de exploración.`);
   updateControls();
 }
@@ -439,35 +460,133 @@ function resizeHeatmap() {
   paintHeatmap();
 }
 
-function drawHeatPoint(p) {
-  const canvas = $('heatmap'), ctx = canvas.getContext('2d');
-  const x = p.x*canvas.width, y=p.y*canvas.height;
-  const radius = 32*Math.min(devicePixelRatio || 1,2);
-  const gradient = ctx.createRadialGradient(x,y,0,x,y,radius);
-  gradient.addColorStop(0,'rgba(255,65,35,0.055)');
-  gradient.addColorStop(.35,'rgba(255,166,35,0.025)');
-  gradient.addColorStop(1,'rgba(255,210,65,0)');
-  ctx.fillStyle = gradient; ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+function reportSelection() {
+  return selectSamples(state.samples, {participant:$('report-person').value,view:$('report-view').value,...reportRange});
+}
+
+function renderDensity(canvas,samples) {
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!samples.length)return;
+  const layer=document.createElement('canvas');
+  layer.width=240;
+  layer.height=Math.max(1,Math.round(240*canvas.height/canvas.width));
+  const lctx=layer.getContext('2d');
+  const image=lctx.createImageData(layer.width,layer.height);
+  image.data.set(densityPixels(samples,layer.width,layer.height,Math.max(5,240*38/innerWidth)));
+  lctx.putImageData(image,0,0);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(layer,0,0,canvas.width,canvas.height);
 }
 
 function paintHeatmap() {
-  const canvas = $('heatmap');
-  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
-  state.heat.forEach(drawHeatPoint);
+  // Only the currently visible scene can overlay the app. Historical views
+  // remain available in the report without being painted over another screen.
+  const samples=viewChanged?[]:reportSelection().filter(s=>s.view_id===viewId && s.participant_id===`P${String(state.participant).padStart(3,'0')}`);
+  renderDensity($('heatmap'),samples);
+}
+
+function replaceOptions(el, items, preferred) {
+  const previous=preferred ?? el.value;
+  const signature=items.map(i=>i[0]+':'+i[1]).join('|');
+  if(el.dataset.options!==signature) {
+    el.replaceChildren(...items.map(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o;}));
+    el.dataset.options=signature;
+  }
+  el.value=items.some(([v])=>String(v)===String(previous)) ? previous : items.at(-1)?.[0] || '';
+}
+
+function syncReportOptions(currentPerson=false) {
+  const persons=[...new Set([...state.samples.map(s=>s.participant_id),`P${String(state.participant||1).padStart(3,'0')}`])];
+  replaceOptions($('report-person'),persons.map(p=>[p,`Participante ${p.slice(1)}`]),currentPerson?`P${String(state.participant).padStart(3,'0')}`:undefined);
+  const personSamples=state.samples.filter(s=>s.participant_id===$('report-person').value);
+  const views=[...new Set(personSamples.map(s=>s.view_id))];
+  if(!views.length)views.push(viewId);
+  replaceOptions($('report-view'),views.map(v=>[String(v),`Vista ${v}`]));
+  const end=Math.max(0,...personSamples.map(s=>s.elapsed_ms),$('report-person').value===`P${String(state.participant).padStart(3,'0')}`?state.elapsed+(state.recording?performance.now()-state.recordAt:0):0);
+  const count=Math.floor(end/60000)+1;
+  const minutes=[['all','Todo el registro']];
+  for(let m=0;m<count;m++)minutes.push([String(m),`${m===0?'Primer':m===1?'Segundo':m+1+'.º'} minuto · ${formatDuration(m*60000)}–${formatDuration((m+1)*60000)}`]);
+  replaceOptions($('report-minute'),minutes);
+}
+
+function selectedVisits() {
+  return groupVisits(state.samples.filter(s=>s.participant_id===$('report-person').value)).filter(v=>String(v.view)===String($('report-view').value) && v.end>=reportRange.from && v.start<reportRange.to);
+}
+
+function refreshReport() {
+  syncReportOptions();
+  const samples=reportSelection();
+  const visits=selectedVisits();
+  const canvas=$('report-canvas');
+  const first=samples[0];
+  canvas.width=480;
+  canvas.height=Math.round(480*(first?.viewport_height||innerHeight)/(first?.viewport_width||innerWidth));
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if($('report-mode').value==='path') {
+    ctx.strokeStyle='#9bb7d1';ctx.lineWidth=2;
+    ctx.beginPath();
+    visits.forEach((v,i)=>{const x=v.nx*canvas.width,y=v.ny*canvas.height;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});
+    ctx.stroke();
+    visits.forEach(v=>{
+      const x=v.nx*canvas.width,y=v.ny*canvas.height;
+      ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fillStyle='#bded80';ctx.fill();ctx.strokeStyle='#101817';ctx.stroke();
+      ctx.fillStyle='#101817';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(v.number),x,y);
+    });
+  } else renderDensity(canvas,samples);
+  $('report-summary').textContent=`${samples.length} muestras · ${visits.length} miradas agrupadas · ${formatDuration(reportRange.from)} a ${Number.isFinite(reportRange.to)?formatDuration(reportRange.to):'fin del registro'}`;
+  $('export-selection').disabled=!samples.length;
+  $('visit-list').replaceChildren(...visits.slice(0,200).map(v=>{
+    const li=document.createElement('li');li.value=v.number;
+    li.textContent=`Mirada ${v.number} · ${formatDuration(v.start)} · ${Math.round(v.end-v.start)} ms · (${Math.round(v.x)}, ${Math.round(v.y)}) px`;
+    return li;
+  }));
+  if(visits.length>200){const li=document.createElement('li');li.textContent='Se muestran las primeras 200 miradas. Acota el intervalo para consultar las siguientes.';$('visit-list').append(li);}
+  paintHeatmap();
+  reportDirty=false;
+}
+
+function setGazeVisible(visible) {
+  $('show-gaze').checked=visible;
+  if(!visible)$('gaze-dot').hidden=true;
+  $('visibility').textContent=visible?'Ocultar punto':'Mostrar punto';
+  $('visibility').setAttribute('aria-pressed',String(visible));
+  $('visibility').title=visible?'Ocultar el punto sin detener el registro':'Mostrar el punto de mirada';
+}
+
+function applyReportRange() {
+  const from=Number($('report-from').value),to=$('report-to').value===''?Infinity:Number($('report-to').value);
+  if(!Number.isFinite(from)||from<0||to<=from||Number.isNaN(to)){$('report-error').textContent='El fin debe ser mayor que el inicio; usa segundos desde el inicio del registro.';return;}
+  reportRange={from:from*1000,to:to*1000};
+  $('report-error').textContent='';refreshReport();
+}
+
+function exportSelection() {
+  const visits=selectedVisits();
+  const ids=new Map(visits.flatMap(v=>v.sampleIds.map(id=>[id,v.number])));
+  const samples=reportSelection().map(s=>({...s,visit_id:ids.get(s.sample_id)||''}));
+  if(samples.length)downloadCSV(samples,'mirada-intervalo');
+}
+
+function downloadCSV(samples,prefix) {
+  const url=URL.createObjectURL(new Blob([samplesToCSV(samples)],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;
+  link.download=`${prefix}-${new Date().toISOString().replaceAll(':','-')}.csv`;
+  link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function exportCSV() {
-  if (!state.samples.length) return;
-  const url = URL.createObjectURL(new Blob([samplesToCSV(state.samples)],{type:'text/csv;charset=utf-8'}));
-  const link = document.createElement('a'); link.href=url;
-  link.download = `mirada-${new Date().toISOString().replaceAll(':','-')}.csv`;
-  link.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
+  const visits=groupVisits(state.samples);
+  const ids=new Map(visits.flatMap(v=>v.sampleIds.map(id=>[id,v.number])));
+  if(state.samples.length)downloadCSV(state.samples.map(s=>({...s,visit_id:ids.get(s.sample_id)||''})),'mirada');
 }
 
 function clearData() {
   if (state.recording || state.measure) return;
-  state.samples=[]; state.heat=[]; state.elapsed=0;
-  $('duration').textContent='00:00'; paintHeatmap(); updateControls();
+  state.samples=[]; state.heat=[]; state.elapsed=0; viewId=1;activeContext='';viewChanged=false;
+  reportRange={from:0,to:Infinity}; $('report-from').value='0';$('report-to').value='';$('report-minute').value='all';
+  $('duration').textContent='00:00'; reportDirty=true;refreshReport(); updateControls();
   notice('Datos de registro limpiados. La calibración actual se conserva.');
 }
 
@@ -490,7 +609,20 @@ $('record').addEventListener('click',toggleRecording);
 $('export').addEventListener('click',exportCSV);
 $('clear').addEventListener('click',clearData);
 $('show-heat').addEventListener('change',() => {$('heatmap').hidden=!$('show-heat').checked;});
-$('show-gaze').addEventListener('change',() => {if (!$('show-gaze').checked) $('gaze-dot').hidden=true;});
+$('show-gaze').addEventListener('change',()=>setGazeVisible($('show-gaze').checked));
+$('visibility').addEventListener('click',()=>setGazeVisible(!$('show-gaze').checked));
+$('report-person').addEventListener('change',()=>{reportRange={from:0,to:Infinity};$('report-from').value='0';$('report-to').value='';$('report-minute').value='all';syncReportOptions();refreshReport();});
+$('report-view').addEventListener('change',refreshReport);
+$('report-mode').addEventListener('change',refreshReport);
+$('report-apply').addEventListener('click',()=>{$('report-minute').value='all';applyReportRange();});
+$('report-all').addEventListener('click',()=>{$('report-minute').value='all';$('report-from').value='0';$('report-to').value='';applyReportRange();});
+$('report-minute').addEventListener('change',()=>{
+  const minute=$('report-minute').value;
+  $('report-from').value=minute==='all'?'0':String(Number(minute)*60);
+  $('report-to').value=minute==='all'?'':String((Number(minute)+1)*60);
+  applyReportRange();
+});
+$('export-selection').addEventListener('click',exportSelection);
 $('smoothing').addEventListener('input',() => {$('smoothing-value').textContent=`${$('smoothing').value}%`;});
 $('fullscreen').addEventListener('click',async () => {
   try {if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen();}
@@ -517,7 +649,7 @@ document.addEventListener('visibilitychange',() => {
   }
 });
 window.addEventListener('resize',() => {
-  resizeHeatmap(); fitPreview();
+  viewChanged=true; reportDirty=true; resizeHeatmap(); fitPreview();
   if(state.ready) {
     stopRecording(); state.calibrated=false;
     if(state.measure) closeMeasurement();
@@ -546,8 +678,11 @@ setInterval(() => {
     }
   }
   $('duration').textContent=formatDuration(state.elapsed+(state.recording ? now-state.recordAt : 0));
+  const elapsed=state.elapsed+(state.recording?now-state.recordAt:0);
+  $('current-minute').textContent=`Minuto ${Math.floor(elapsed/60000)+1} · ${formatDuration(elapsed)}${state.recording?' · registrando':''}`;
   $('sample-count').textContent=state.samples.length.toLocaleString('es-PE');
   $('export').disabled=!state.samples.length;
+  if(reportDirty && (state.lastHeat===0 || now-state.lastHeat>=750)) {refreshReport();state.lastHeat=now;}
 },250);
 updateControls();
 
@@ -562,5 +697,6 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !state.measure && !$('panel').hidden) setPanel(false);
 });
 window.addEventListener('scroll', () => {
-  if (state.heat.length) {state.heat = []; paintHeatmap();}
+  viewChanged=true; reportDirty=true;
+  state.heat=[]; $('heatmap').getContext('2d').clearRect(0,0,$('heatmap').width,$('heatmap').height);
 }, {passive: true});

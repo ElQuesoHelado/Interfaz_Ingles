@@ -17,6 +17,7 @@
     </div>
     <span class="header-caption">Un espacio para aprender inglés</span>
     <div class="header-actions">
+      <button class="text-btn" id="mirada-visibility" type="button" aria-pressed="true" title="Ocultar el punto sin detener el registro">Ocultar punto</button>
       <button class="text-btn" id="mirada-toggle" type="button" aria-label="Seguimiento de mirada con WebGazer" title="Seguimiento de mirada" aria-controls="mirada-panel" aria-expanded="false"><span data-icon="eye"></span><span id="mirada-toggle-label">Mirada</span></button>
       <button class="text-btn" data-action="new" aria-label="Nuevo chat" title="Nuevo chat"><span data-icon="plus"></span><span>Nuevo chat</span></button>
       <button class="text-btn" id="notebook-button" data-action="notebook" aria-label="Mi aprendizaje" title="Mi aprendizaje" hidden><span data-icon="book"></span><span>Mi aprendizaje</span></button>
@@ -82,7 +83,7 @@
       <p class="composer-footnote">Enter para enviar <span aria-hidden="true">·</span> Shift + Enter para otra línea</p>
     </div>
   </main>
-  <footer class="app-footer"><span>Prototipo · respuestas de ejemplo</span><button class="text-btn" data-action="demo">Explorar ejemplos</button></footer>
+  <footer class="app-footer"><div class="tutor-connection"><label for="tutor-mode">Tutor</label><select id="tutor-mode"><option value="examples">Mockeado · diseño original</option><option value="local">Qwen3 local</option></select><span id="tutor-status" role="status">Modo mockeado · respuestas inmediatas</span></div><button class="text-btn" data-action="demo">Explorar ejemplos</button></footer>
   <dialog id="workspace-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon-btn" data-action="close-dialog" aria-label="Cerrar panel"><span data-icon="close"></span></button></div><div id="dialog-content"></div></dialog>
   <div id="storage-status" class="storage-status" role="status" hidden></div>
   <div class="sr-only" id="live-region" role="status"></div>
@@ -104,17 +105,35 @@
         <p id="mirada-participant" class="small muted">Sin participante activo</p>
         <div class="validation-result"><span>Error de validación</span><strong id="mirada-accuracy">Sin medir</strong><small id="mirada-accuracy-detail">Distancia al objetivo en píxeles. Menor es mejor.</small></div>
         <hr>
-        <label class="toggle"><span>Indicador de mirada</span><input id="mirada-show-gaze" type="checkbox" checked></label>
-        <label class="toggle"><span>Mapa de calor</span><input id="mirada-show-heat" type="checkbox" checked></label>
+        <label class="toggle"><span>Mostrar punto de mirada</span><input id="mirada-show-gaze" type="checkbox" checked></label>
+        <label class="toggle"><span>Superponer mapa en la página</span><input id="mirada-show-heat" type="checkbox"></label>
         <label class="range-label" for="mirada-smoothing">Suavizado visual <output id="mirada-smoothing-value">55%</output></label><input id="mirada-smoothing" type="range" min="0" max="90" value="55">
         <p class="small muted">La validación usa la predicción original, sin este suavizado.</p>
         <button id="mirada-stop" class="quiet wide" disabled>Apagar cámara</button>
       <div class="metrics"><div><span>POSICIÓN X / Y</span><strong id="mirada-coordinates">— / — <small>px</small></strong></div><div><span>FRECUENCIA</span><strong id="mirada-frequency">— <small>Hz</small></strong></div><div><span>MUESTRAS GUARDADAS</span><strong id="mirada-sample-count">0</strong></div><div><span>TIEMPO DE REGISTRO</span><strong id="mirada-duration">00:00</strong></div></div><div class="record-toolbar"><button id="mirada-record" class="primary" disabled>Iniciar registro</button><button id="mirada-export" disabled>Exportar CSV</button><button id="mirada-clear" class="quiet" disabled>Limpiar datos</button><span id="mirada-record-status" class="small muted">El mapa se construye durante el registro.</span></div>
 <p class="small muted">Cierra este panel para explorar el chat. La cámara sigue activa hasta pulsar Apagar cámara. Cada persona debe calibrar; los datos sin exportar se pierden al recargar.</p>
-<p class="small muted">El mapa representa posiciones en la ventana y se limpia al desplazar la página. El CSV conserva las muestras.</p>
+<section class="mirada-report" aria-labelledby="mirada-report-title">
+<h2 id="mirada-report-title">Reporte de atención</h2>
+<p id="mirada-current-minute" role="status">Minuto 1 · 00:00</p>
+<label for="mirada-report-person">Participante</label><select id="mirada-report-person"><option value="P001">Participante 001</option></select>
+<label for="mirada-report-view">Vista de la página</label><select id="mirada-report-view"><option value="1">Vista 1</option></select>
+<p class="small muted">Una vista cambia al desplazar la página, cambiar de conversación o de tamaño. Así no se mezclan posiciones de pantallas diferentes.</p>
+<label for="mirada-report-minute">Periodo</label><select id="mirada-report-minute"><option value="all">Todo el registro</option><option value="0">Primer minuto · 00:00–01:00</option></select>
+<div class="report-time-range"><label>Desde (segundos)<input id="mirada-report-from" type="number" min="0" step="0.1" value="0"></label><label>Hasta (segundos)<input id="mirada-report-to" type="number" min="0.1" step="0.1" placeholder="Fin del registro"></label></div>
+<div class="action-row"><button id="mirada-report-apply">Aplicar intervalo</button><button id="mirada-report-all">Ver todo</button></div>
+<p id="mirada-report-error" class="small" role="alert"></p>
+<label for="mirada-report-mode">Visualización</label><select id="mirada-report-mode"><option value="heat">Mapa de calor</option><option value="path">Recorrido numerado</option></select>
+<canvas id="mirada-report-canvas" width="320" height="200" role="img" aria-label="Reporte espacial de las muestras registradas"></canvas>
+<div class="heat-legend"><span>Menor concentración</span><i></i><span>Mayor</span></div>
+<p class="small muted">Las zonas sin muestras quedan transparentes. Los colores indican concentración relativa en esta selección, no precisión ni comprensión.</p>
+<p id="mirada-report-summary" role="status">Inicia un registro para ver el reporte.</p>
+<ol id="mirada-visit-list" class="visit-list" aria-label="Orden de las miradas"></ol>
+<p class="small muted">Mirada numerada: agrupación aproximada de muestras cercanas durante al menos 120 ms; no equivale a una fijación validada.</p>
+<button id="mirada-export-selection" disabled>Exportar intervalo CSV</button>
+</section>
 <p class="small muted">Basado en tu proyecto Mirada Lab · WebGazer. Necesita internet o los recursos locales.</p>
 </section>
-<div id="mirada-stage" class="mirada-stage" aria-hidden="true"><canvas id="mirada-heatmap"></canvas></div>
+<div id="mirada-stage" class="mirada-stage" aria-hidden="true"><canvas id="mirada-heatmap" hidden></canvas></div>
 <div hidden><input id="mirada-image-upload" type="file"><button id="mirada-reset-stimulus"></button><img id="mirada-custom-stimulus" alt=""><div id="mirada-default-stimulus"></div></div>
 <div id="mirada-gaze-dot" hidden aria-hidden="true"></div>
 <section id="mirada-calibration-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mirada-calibration-title"><div id="mirada-calibration-instructions" class="calibration-instructions"><p class="eyebrow" id="mirada-calibration-kind">CALIBRACIÓN</p><h2 id="mirada-calibration-title">Mira el punto verde</h2><p id="mirada-calibration-message">Mantén la cabeza quieta. No necesitas hacer clic.</p><progress id="mirada-calibration-progress" max="9" value="0"></progress><p id="mirada-calibration-counter">Punto 1 de 9</p><button id="mirada-cancel-calibration">Cancelar (Esc)</button></div><div id="mirada-target" aria-hidden="true"><span></span></div></section>

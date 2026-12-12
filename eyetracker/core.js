@@ -67,9 +67,9 @@ export function regionAt(x, y, rect) {
 }
 
 export function samplesToCSV(samples) {
-  const columns = ['participant_id','elapsed_ms','timestamp_iso','raw_x','raw_y','smooth_x','smooth_y','normalized_x','normalized_y','viewport_width','viewport_height','in_viewport','region'];
+  const columns = ['participant_id','elapsed_ms','timestamp_iso','raw_x','raw_y','smooth_x','smooth_y','normalized_x','normalized_y','viewport_width','viewport_height','in_viewport','region','sample_id','view_id','minute','visit_id','scroll_x','scroll_y','segment_id'];
   const cell = value => `"${String(value).replaceAll('"','""')}"`;
-  return '\uFEFF' + [columns.join(','), ...samples.map(s => columns.map(k => cell(s[k])).join(','))].join('\r\n');
+  return '\uFEFF' + [columns.join(','), ...samples.map(s => columns.map(k => cell(s[k] ?? '')).join(','))].join('\r\n');
 }
 
 export function formatDuration(milliseconds) {

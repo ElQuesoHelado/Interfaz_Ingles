@@ -5,14 +5,28 @@ Esta carpeta parte de tu interfaz `cb62616` (incluye el mapa de ideas) y de `/ho
 Ejecuta desde esta carpeta:
 
 ```bash
-python3 -m http.server 8002 --bind 127.0.0.1
+python3 start.py
 ```
 
-Abre http://localhost:8002. Pulsa **Mirada → Comenzar y calibrar**, permite la cámara y sigue los 9 puntos de calibración y 5 de validación. Después cierra el panel para probar el chat. El punto aparece tras aprobar la validación. Abre Mirada para iniciar/detener el registro, exportar CSV o apagar la cámara. Cerrar el panel mantiene activa la cámara. Calibra por persona y después de cambiar el tamaño de la ventana.
+Abre http://localhost:8002. **El modo predeterminado es Mockeado · diseño original**, con sus tarjetas y respuestas inmediatas. Qwen3 sigue disponible como opción en el selector Tutor del pie. El servidor no inicia Ollama ni descarga modelos al arrancar; solo lo hace si seleccionas **Qwen3 local** y hace falta prepararlo. Entonces descarga `qwen3:1.7b` (~1,4 GB, solo la primera vez) y crea `lingua-qwen3:1.7b`. Para la opción Qwen3 necesitas Ollama instalado y espacio adicional para el modelo. El modo mockeado funciona sin Ollama. La interfaz muestra el estado de la descarga; su avance aparece en la terminal. Para usar otro puerto: `python3 start.py --port 8003`. Para preparar Qwen3 anticipadamente: `python3 start.py --prepare-model`.
+
+El tutor usa el modelo preentrenado Qwen3, instrucciones pedagógicas y ejemplos extraídos de los mocks. **No se han modificado sus pesos ni se ha hecho fine-tuning.** `llm/tutor.py` define las reglas y selecciona fichas relacionadas con la consulta; `llm/examples.json` conserva el material original de `js/tutor-data.js`; `llm/Modelfile` configura el modelo derivado. Puedes regenerar la copia de las fichas tras editar el material:
+
+```bash
+node -e 'global.window={};require("./js/tutor-data.js");require("fs").writeFileSync("llm/examples.json",JSON.stringify(window.TutorData,null,2)+"\n")'
+```
+
+Las consultas van a un backend Python local y de allí a Ollama en `127.0.0.1:11434`. El historial reciente, el borrador y la etapa actual se envían al modelo; no se envían imágenes de cámara ni muestras de mirada al LLM. El backend no necesita paquetes de pip. En el pie puedes elegir **Mockeado · diseño original** o **Qwen3 local**. Los apoyos y fichas de los botones siguen disponibles como material didáctico. Las respuestas del chat en modo local y la revisión del borrador son generadas; los fallos muestran un botón para reintentar, sin sustituir silenciosamente la respuesta por un mock. La velocidad y la calidad requieren probarse con el equipo y las consultas reales.
+
+Pulsa **Mirada → Comenzar y calibrar**, permite la cámara y sigue los 9 puntos de calibración y 5 de validación. Después cierra el panel para probar el chat. El punto aparece tras aprobar la validación. **Ocultar punto / Mostrar punto**, en la cabecera, y **Mostrar punto de mirada**, en el panel, controlan solo el indicador: no detienen la cámara ni el registro. El estado de cámara y registro permanece visible en sus controles. Abre Mirada para iniciar/detener el registro, exportar CSV o apagar la cámara. Cerrar el panel mantiene activa la cámara. Calibra por persona y después de cambiar el tamaño de la ventana.
 
 Requiere internet para descargar WebGazer y sus modelos. Para instalar los recursos locales: `python3 eyetracker/setup_vendor.py`. También puedes abrir http://localhost:8002/eyetracker/ para comparar el laboratorio original sin integración.
 
-`eyetracker/app.js` y `core.js` conservan el original; `eyetracker/integration.js` adapta los IDs, las rutas, el panel y el mapa a la interfaz. Los datos del CSV siguen en memoria y se pierden al recargar. El mapa representa coordenadas de la ventana y se limpia al desplazar la página; el CSV conserva las muestras. No se guarda calibración entre aperturas.
+`eyetracker/app.js` y `core.js` conservan el original; `eyetracker/integration.js` adapta los IDs, las rutas, el panel y el mapa a la interfaz. Los datos del CSV siguen en memoria y se pierden al recargar. El mapa usa densidad localizada: azul/cian en zonas de menor concentración, amarillo/rojo en las de mayor concentración y transparencia donde no hubo muestras. La superposición en la pantalla comienza desactivada para no alterar la tarea; el reporte del panel siempre permite consultar el mapa. Los colores son relativos a la selección y no representan precisión ni comprensión.
+
+En **Reporte de atención** selecciona participante, vista y **Primer minuto**, **Segundo minuto**, etc., o escribe **Desde/Hasta** en segundos y pulsa **Aplicar intervalo**. El tiempo mide registro activo: las pausas no cuentan. Cada intervalo incluye su inicio y excluye su fin. **Ver todo** recupera el registro completo para la vista seleccionada. Al desplazar, cambiar de conversación o rama, modificar el contenido del chat o redimensionar, se inicia otra vista; las vistas anteriores siguen disponibles en el reporte. El CSV incluye coordenadas, desplazamiento, vista, minuto, segmento de registro y número de mirada.
+
+**Recorrido numerado** muestra el orden de miradas y su duración aproximada. Agrupa muestras a menos de 55 px, sin huecos de más de 250 ms y con al menos 120 ms de duración. Es una heurística, no detección científica de fijaciones. No mezcla participantes, vistas ni segmentos separados por una pausa. Las muestras sobre el panel de control se etiquetan `controles` y se excluyen del mapa y del recorrido. **Exportar intervalo CSV** exporta solo la selección; **Exportar CSV** conserva todos los registros. Los datos se mantienen en memoria y se pierden al recargar. No se guarda calibración entre aperturas.
 
 El código incorporado de Mirada Lab conserva su licencia GPL-3.0-or-later y atribuciones en `eyetracker/LICENSE` y `eyetracker/THIRD_PARTY_LICENSE.md`.
 
@@ -24,7 +38,7 @@ Prototipo frontend local para **aprender inglés mediante correos académicos** 
 
 El HTA describe el proceso ante contenido y expresiones que pueden desconocerse: identificar la dificultad, consultar, contrastar y probar un uso propio. Los textos y palabras preparados de la interfaz ilustran ese proceso; no son contenidos presupuestos por el análisis ni agotan sus alternativas.
 
-Abre `index.html` o ejecuta `python3 -m http.server 8000` desde esta carpeta y visita `http://localhost:8000`. No hay dependencias de frontend, backend, claves ni llamadas a un LLM. El navegador guarda conversaciones, notas y versiones en localStorage; recupera las prácticas desde el icono de conversaciones, que abre un panel lateral izquierdo. La disponibilidad de almacenamiento en archivos locales depende del navegador; con HTTP se conserva por dirección y puerto.
+Para el tutor generativo ejecuta `python3 start.py` y visita `http://localhost:8002`. Abrir `index.html` directamente conserva el modo de ejemplos preparados. No hay dependencias de frontend ni claves de API; el backend usa la biblioteca estándar de Python y Ollama local. El navegador guarda conversaciones, notas y versiones en localStorage; recupera las prácticas desde el icono de conversaciones, que abre un panel lateral izquierdo. La disponibilidad de almacenamiento en archivos locales depende del navegador; con HTTP se conserva por dirección y puerto.
 
 El inicio es un chat vacío. Las ideas de inicio preparan un mensaje editable y las sugerencias contextuales pueden añadirse, editarse, ignorarse o descartarse. El usuario escribe hipótesis, producciones y explicaciones en el mismo chat. El menú y la etapa actual permanecen visibles al desplazarse. La ruta es opcional y sus etapas se pueden abrir desde ese indicador. El progreso describe actividad, no dominio.
 
@@ -42,7 +56,7 @@ Puedes preguntar por asuntos (`request for`, `question about`), saludos (`Dear`,
 
 ## Código activo
 
-`index.html` carga `js/icons.js`, `js/tutor-data.js` y `js/tutor.js`; el diseño está en `css/style.css`. Los demás archivos JS corresponden a la implementación anterior y no se cargan. Las respuestas y reglas son material didáctico preparado. La revisión de texto arbitrario, evaluación automática de aprendizaje, diccionario en vivo y predicción generativa quedan fuera del prototipo.
+`index.html` carga `js/icons.js`, `js/tutor-data.js` y `js/tutor.js`; el diseño está en `css/style.css`. Los demás archivos JS corresponden a la implementación anterior y no se cargan. Los ejemplos y apoyos conservan material didáctico preparado. El chat local y la revisión del borrador usan Qwen3 con ese estilo. Sus respuestas pueden contener errores; no constituyen una evaluación automática de aprendizaje ni un diccionario verificado.
 
 ## Comprobación y regeneración
 
@@ -65,3 +79,14 @@ Nueva versión del Word: [Informe v2 en orden del HTA](INFORME_USUARIOS_HTA_V11_
 Actualización del Word v2: se sustituyeron todos los enlaces «Ver captura» por la imagen incrustada junto a la tarea. Contiene 24 inserciones de imagen (17 archivos únicos), conservando el orden del HTA. Regenerar con `python3 tools/build_word_v2_orden_hta.py`.
 
 PDF y Word v2 con logo de Lingua IA en portada y capturas corregidas: `INFORME_USUARIOS_HTA_V11_INTERFAZ_V2_ORDEN_HTA.pdf` / `.docx`. Regenerar con `python3 tools/build_informe_v2_pdf.py` para conservar logo y PDF. Se recapturaron `07_aprendizaje.png` y `17_ejemplos_separados.png` mostrando el panel completo y `15_razon_finalidad_movil.png` mostrando la comparación completa. El PDF divide las capturas largas en partes consecutivas para facilitar su lectura.
+
+## Comprobación del tutor local y del reporte
+
+```bash
+python3 tools/test_llm_backend.py
+node eyetracker/tests/report.mjs
+node eyetracker/tests/run-integration.mjs
+python3 tools/test_local_tutor_report.py
+```
+
+Las pruebas del backend simulan Ollama sin descargar el modelo ni abrir puertos. Las de Firefox ejercitan el DOM y los canvas reales con respuestas y muestras simuladas, en 1440, 390 y 320 px. No comprueban calidad del modelo ni precisión de la webcam. Ejecuta las pruebas de Firefox secuencialmente porque comparten un archivo temporal.
