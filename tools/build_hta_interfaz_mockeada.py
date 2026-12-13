@@ -29,7 +29,7 @@ def validate(data):
     assert len(nodes) == len({n['id'] for n in nodes}), 'Repeated task identifier'
     ids = {n['id'] for n in nodes}
     assert data['root']['id'] == '0'
-    assert [n['id'] for n in data['root']['children']] == ['1', '2', '3', '4', '5']
+    assert [n['id'] for n in data['root']['children']] == ['1', '2', '3', '4']
     assert len(data['users']) == 9
     verbs = {'Realizar','Preparar','Establecer','Localizar','Seleccionar','Reconocer','Expresar','Escribir','Elegir','Precisar','Valorar','Leer','Añadir','Editar','Descartar','Deshacer','Confirmar','Enviar','Corregir','Aprender','Delimitar','Identificar','Comprender','Contrastar','Relacionar','Comparar','Distinguir','Interpretar','Explicar','Producir','Redactar','Compartir','Reformular','Resolver','Solicitar','Consultar','Justificar','Decidir','Aplicar','Conservar','Recuperar','Activar','Transferir','Abrir','Inferir','Examinar','Proponer','Registrar','Guardar','Retirar','Recordar','Revelar','Usar','Anotar','Retomar','Explorar','Volver','Restaurar','Cerrar','Iniciar','Descargar','Observar','Acordar','Permitir','Calibrar','Mantener','Seguir','Comprobar','Repetir','Detener','Configurar','Ocultar','Mostrar','Alternar','Indicar','Restablecer','Exportar','Apagar','Limpiar','Revisar'}
     for node in nodes:
@@ -60,7 +60,6 @@ def blocks(data):
         ('h1', '2. Enfoque del análisis de la interfaz mockeada'),
         ('p', data['scope']), ('p', data['format']),
         ('label', ('Rol principal:', 'Estudiante que busca comprender y reutilizar recursos del inglés.')),
-        ('label', ('Rol complementario:', 'Evaluador que observa una sesión con el eyetracker; esta actividad no es un requisito de la práctica de inglés.')),
         ('h2', 'Objetivo raíz de la sesión'),
         ('node', (0, '0', data['root']['title'])),
     ]
@@ -90,7 +89,7 @@ def blocks(data):
     result += [
         ('page', None), ('h1', '3. Alcance y límites del documento'),
         ('p', 'Las tareas y los planes describen recorridos posibles del prototipo inspeccionado. No constituyen observación de hábitos, aprobación docente, una evaluación de usabilidad ni una demostración de aprendizaje. La frecuencia es una condición de uso propuesta, no una medición.'),
-        ('p', 'Las cuatro etapas visibles de cada actividad agrupan apoyos. No sustituyen los planes del HTA ni obligan a completar una secuencia. El mapa de ideas representa la exploración del chat; el mapa de calor representa muestras oculares. Ambos tienen propósitos diferentes.'),
+        ('p', 'Las cuatro etapas visibles de cada actividad agrupan apoyos. No sustituyen los planes del HTA ni obligan a completar una secuencia. El mapa de ideas representa la exploración del chat.'),
         ('p', 'Los ejemplos concretos son material de demostración, no una lista exhaustiva de expresiones que el usuario conoce. Si una consulta excede las respuestas preparadas, se conserva el aporte o la hipótesis pendiente de contraste; no se atribuye al modo mockeado una revisión general con IA.'),
         ('h2', 'Fuentes revisadas'),
         ('p', 'Referencia de formato: ' + data['original'] + '. El archivo original se conserva sin modificación.'),
