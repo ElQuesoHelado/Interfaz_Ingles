@@ -36,7 +36,7 @@ La demo reconoce consultas y ofrece material preparado para estos casos. No anal
 
 ## 2. Revisar y conservar lo que funciona
 
-Desde **Explorar ejemplos → Aprender inglés con un correo → Revisar un correo pegado → Preparar ejemplo**, envía el texto. También puedes pegarlo:
+Desde **Explorar ejemplos → Aprender inglés con un correo → Revisar un correo pegado → Preparar ejemplo**, avanza por las cinco partes con los botones Añadir y envía el texto cuando esté preparado. También puedes pegarlo:
 
 ```text
 Revisa el tono de este correo a mi profesora y conserva el resto:

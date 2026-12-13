@@ -31,8 +31,16 @@ def validate(data):
     assert data['root']['id'] == '0'
     assert [n['id'] for n in data['root']['children']] == ['1', '2', '3', '4']
     assert len(data['users']) == 9
+    assert len(data['tasks']) == len(data['root']['children'])
     verbs = {'Realizar','Preparar','Establecer','Localizar','Seleccionar','Reconocer','Expresar','Escribir','Elegir','Precisar','Valorar','Leer','Añadir','Editar','Descartar','Deshacer','Confirmar','Enviar','Corregir','Aprender','Delimitar','Identificar','Comprender','Contrastar','Relacionar','Comparar','Distinguir','Interpretar','Explicar','Producir','Redactar','Compartir','Reformular','Resolver','Solicitar','Consultar','Justificar','Decidir','Aplicar','Conservar','Recuperar','Activar','Transferir','Abrir','Inferir','Examinar','Proponer','Registrar','Guardar','Retirar','Recordar','Revelar','Usar','Anotar','Retomar','Explorar','Volver','Restaurar','Cerrar','Iniciar','Descargar','Observar','Acordar','Permitir','Calibrar','Mantener','Seguir','Comprobar','Repetir','Detener','Configurar','Ocultar','Mostrar','Alternar','Indicar','Restablecer','Exportar','Apagar','Limpiar','Revisar'}
     for node in nodes:
+        timing = node['timing']
+        if 'included_in' in timing:
+            assert timing['included_in'] in ids
+            assert node['id'].startswith(timing['included_in'] + '.')
+        else:
+            assert 0 < timing['min_seconds'] <= timing['max_seconds']
+        assert timing['note']
         assert node['title'].split()[0] in verbs, node['title']
         children = node.get('children', [])
         if children:
@@ -48,6 +56,17 @@ def validate(data):
 
 
 def blocks(data):
+    def timed_title(node):
+        timing = node['timing']
+        if 'included_in' in timing:
+            duration = 'Tiempo incluido en ' + timing['included_in']
+        else:
+            low, high = timing['min_seconds'], timing['max_seconds']
+            duration = (f'{low // 60}–{high // 60} min' if low % 60 == high % 60 == 0
+                        else f'{low}–{high} s')
+            duration = 'Tiempo estimado: ' + duration
+        return node['title'] + '. ' + duration + '. ' + timing['note']
+
     result = [
         ('label', ('Alumnos:', data['authors'])),
         ('h1', '1. Análisis de potenciales grupos de usuarios (Usuarios objetivo)'),
@@ -60,11 +79,13 @@ def blocks(data):
         ('h1', '2. Enfoque del análisis de la interfaz mockeada'),
         ('p', data['scope']), ('p', data['format']),
         ('label', ('Rol principal:', 'Estudiante que busca comprender y reutilizar recursos del inglés.')),
+        ('h2', 'Criterio de estimación del tiempo'),
+        *[('p', paragraph) for paragraph in data['timing_method']],
         ('h2', 'Objetivo raíz de la sesión'),
-        ('node', (0, '0', data['root']['title'])),
+        ('node', (0, '0', timed_title(data['root']))),
     ]
     for child in data['root']['children']:
-        result.append(('node', (1, child['id'], child['title'])))
+        result.append(('node', (1, child['id'], timed_title(child))))
     result += [('h2', 'Plan general de la sesión'), ('label', ('Plan 0:', data['root']['plan']))]
     for node, info in zip(data['root']['children'], data['tasks']):
         result += [('page', None), ('h1', f'Tarea {node["id"]}. {node["title"]}'),
@@ -77,7 +98,7 @@ def blocks(data):
         result.append(('h2', 'Análisis jerárquico de tareas'))
 
         def walk(n, depth):
-            result.append(('node', (depth, n['id'], n['title'])))
+            result.append(('node', (depth, n['id'], timed_title(n))))
             for c in n.get('children', []):
                 walk(c, depth + 1)
         walk(node, 0)
@@ -136,7 +157,7 @@ def pdf(data, content):
         elif kind == 'node':
             depth, code, title = value
             label = text(code) + '. '
-            sentence = text(title) + ('.' if depth else '')
+            sentence = text(title) + ('.' if depth and not title.endswith('.') else '')
             body = (r'\textbf{' + label + sentence + '}' if depth < 2 else r'\textbf{' + label + '}' + sentence if depth == 2 else label + sentence)
             output.append(r'\HTAline{' + str(max(0, depth-1) * .4) + '}{' + body + '}')
     output.append(r'\end{document}')
@@ -171,6 +192,10 @@ def main():
     for node in nodes:
         assert re.search(r'(?m)^\s*' + re.escape(node['id']) + r'\. ', pdf_text), node['id']
         assert node['title'] in word_text, node['title']
+        timing = node['timing']
+        marker = ('Tiempo incluido en ' + timing['included_in'] if 'included_in' in timing
+                  else 'Tiempo estimado:')
+        assert marker in word_text and marker in pdf_text, node['id']
         if node.get('plan'):
             assert 'Plan ' + node['id'] + ':' in pdf_text, node['id']
             assert 'Plan ' + node['id'] + ':' in word_text, node['id']

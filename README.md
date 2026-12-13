@@ -11,7 +11,7 @@ python3 start.py
 
 Abrir **http://localhost:8005**. Para contrastar, ejecutar `python3 start.py` en `../v2` y abrir **http://localhost:8002**. Cada puerto conserva sus propias conversaciones.
 
-**Insertar ejemplo**, en la esquina del campo de escritura, prepara un correo editable sin enviarlo. Envía, acepta una sugerencia y abre **Comparar versiones**. Si ya hay texto, el botón lo conserva.
+**Insertar ejemplo**, en la esquina del campo de escritura, prepara el correo en cinco pasos: contexto, saludo, petición, otra frase para revisar y cierre con firma. Cada botón **Añadir** incorpora solo la siguiente parte; puedes editar o cerrar la guía sin perder lo escrito. El ejemplo no se envía automáticamente. Al terminar, envía, acepta una sugerencia y abre **Comparar versiones**. Si ya hay texto, el botón lo conserva.
 
 La v5 presenta accesos y mapa de ideas, una mesa de práctica y el correo o contexto de vocabulario en un panel plegable. El material se oculta al practicar sin ejemplos. En móvil comienza plegado.
 
@@ -62,6 +62,10 @@ En **Reporte de atención** selecciona participante, vista y **Primer minuto**, 
 **Recorrido numerado** muestra el orden de miradas y su duración aproximada. Agrupa muestras a menos de 55 px, sin huecos de más de 250 ms y con al menos 120 ms de duración. Es una heurística, no detección científica de fijaciones. No mezcla participantes, vistas ni segmentos separados por una pausa. Las muestras sobre el panel de control se etiquetan `controles` y se excluyen del mapa y del recorrido. **Exportar intervalo CSV** exporta solo la selección; **Exportar CSV** conserva todos los registros. Los datos se mantienen en memoria y se pierden al recargar. No se guarda calibración entre aperturas.
 
 El código incorporado de Mirada Lab conserva su licencia GPL-3.0-or-later y atribuciones en `eyetracker/LICENSE` y `eyetracker/THIRD_PARTY_LICENSE.md`.
+
+Después de **Detener registro**, pulsa **Ver mapa sobre la interfaz** en Mirada. El panel se cierra y el mapa acumulado se superpone a la interfaz; **Ocultar mapa de calor** permite retirarlo. Solo se habilita con muestras y el registro detenido. **Todo el recorrido** es la selección predeterminada y reúne todas las vistas del participante; puedes consultar una vista individual o filtrar por tiempo en el reporte. El botón sobre la interfaz recupera el recorrido completo. Las posiciones se acumulan en coordenadas relativas de pantalla y permanecen visibles al desplazar o cambiar el contenido. **Cobertura del punto** ajusta el radio del color entre 30 y 150 px, con 80 px de inicio. Este ajuste visual no modifica las muestras ni mejora la precisión de la webcam.
+
+El documento `HTA_INTERFAZ_MOCKEADA_LINGUA_IA_V1.pdf` y su Word incluyen tiempos orientativos para los 99 nodos de las cuatro ramas de aprendizaje y continuidad, con 24 planes. Las operaciones breves indican su tiempo incluido en la tarea superior. Los rangos consideran alternativas, apoyos opcionales y repeticiones; no se suman padres e hijos. Son estimaciones para planificar una práctica, sin mediciones de usuarios. Regenerar con `python3 tools/build_hta_interfaz_mockeada.py`; fuente: `docs/hta_interfaz_mockeada_v1/contenido.json`.
 
 ---
 

@@ -1,6 +1,8 @@
 # Atajo de ejemplo y Git
 
-Insertar ejemplo prepara TutorData.examples.review sin enviar y conserva cualquier mensaje existente. Acción: insert-example. Rama activa eyetrcaker-bamba, la misma que usaba v2, conserva su historial y origin. El checkout de ../v2 permanece intacto; interfaz-v5 conserva la referencia inicial del rediseño.
+Actualización HTA y mirada: `HTA_INTERFAZ_MOCKEADA_LINGUA_IA_V1.pdf` / `.docx` excluyen la antigua rama 5 de evaluación ocular; conservan cuatro ramas, 99 nodos y 24 planes. `contenido.json` de `docs/hta_interfaz_mockeada_v1/` incorpora `timing` por nodo y `timing_method`: rangos orientativos por escenario u operaciones incluidas en un antecesor, sin sumar padres e hijos ni todas las alternativas. Generador: `tools/build_hta_interfaz_mockeada.py`. Mirada incorpora **Ver mapa sobre la interfaz** tras detener el registro, cierre flotante y radio de cobertura ajustable 30–150 px (80 inicial). Por petición posterior del usuario, **Todo el recorrido** es el filtro predeterminado: acumula las vistas en coordenadas normalizadas del viewport; conserva selección opcional de vista individual. El botón sobre la interfaz recupera todo el recorrido y el mapa permanece visible al desplazar o cambiar contenido. No reconstruye pantallas históricas. Comprobar con `python3 tools/test_local_tutor_report.py` y `node eyetracker/tests/run-integration.mjs`.
+
+Insertar ejemplo construye TutorData.examples.review en cinco pasos manuales (contexto, saludo, petición, frase para revisar y cierre/firma), sin enviar y conservando cualquier mensaje existente. Los botones Añadir incorporan una sola parte; Cerrar guía conserva el texto. También se aplica al ejemplo de revisión de Explorar ejemplos. Comprobar con tools/test_studio_v5.py. Acción: insert-example. Rama activa eyetrcaker-bamba, la misma que usaba v2, conserva su historial y origin. El checkout de ../v2 permanece intacto; interfaz-v5 conserva la referencia inicial del rediseño.
 
 # Variante v5 · 12/12/2026
 
@@ -8,7 +10,7 @@ Creada desde ../v2 por petición del usuario para comparar presentación sin cam
 
 # Variante local v2 · 05/12/2026
 
-Petición actual: integrar el eyetracker del usuario en una carpeta independiente. Base de interfaz: cb62616, con mapa de ideas. Motor: proyecto ../eyetracker basado en WebGazer; originales copiados a eyetracker/. Se carga eyetracker/integration.js y css/mirada.css. No se carga WebEyeTrack/BlazeGaze. El adaptador conserva el algoritmo, entrenamiento, validación por persona y supervisión de postura originales; cambia montaje, rutas de recursos e IDs. El mapa de calor ocupa el viewport y se limpia al desplazar. Documentación heredada a continuación.
+Petición actual: integrar el eyetracker del usuario en una carpeta independiente. Base de interfaz: cb62616, con mapa de ideas. Motor: proyecto ../eyetracker basado en WebGazer; originales copiados a eyetracker/. Se carga eyetracker/integration.js y css/mirada.css. No se carga WebEyeTrack/BlazeGaze. El adaptador conserva el algoritmo, entrenamiento, validación por persona y supervisión de postura originales; cambia montaje, rutas de recursos e IDs. El mapa de calor ocupa el viewport; por petición posterior conserva el acumulado al desplazar y permite ver Todo el recorrido. Documentación heredada a continuación.
 
 # Estado vigente · 26/11/2026
 

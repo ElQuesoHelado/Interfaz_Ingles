@@ -6,6 +6,8 @@ const sample=(id,time,x=100,extra={})=>({sample_id:id,elapsed_ms:time,raw_x:x,ra
 const samples=[sample(1,0),sample(2,150),sample(3,59999,500),sample(4,60000,500),sample(5,60150,500),sample(6,61000,200,{view_id:2}),sample(7,61150,200,{view_id:2}),sample(8,0,100,{participant_id:'P002'}),sample(9,150,100,{participant_id:'P002'})];
 assert.deepEqual(selectSamples(samples,{participant:'P001',view:1,from:0,to:60000}).map(s=>s.sample_id),[1,2,3]);
 assert.deepEqual(selectSamples(samples,{participant:'P001',view:1,from:60000,to:120000}).map(s=>s.sample_id),[4,5]);
+assert.deepEqual(selectSamples(samples,{participant:'P001',view:'all'}).map(s=>s.sample_id),[1,2,3,4,5,6,7],'full route combines views without mixing participants');
+assert.deepEqual(selectSamples(samples,{participant:'P001',from:60000,to:61200}).map(s=>s.sample_id),[4,5,6,7],'time range applies across the full route');
 const visits=groupVisits(samples);
 assert.deepEqual(visits.map(v=>[v.participant,v.number,v.view]),[['P001',1,1],['P001',2,1],['P001',3,2],['P002',1,1]]);
 assert.equal(visits[1].start,59999);

@@ -53,6 +53,9 @@ function updateControls() {
   $('status-badge').className = `badge${state.recording ? ' recording' : state.ready ? ' active' : ''}`;
   $('participant').textContent = state.participant ? `Participante ${String(state.participant).padStart(3,'0')} · identificación anónima` : 'Sin participante activo';
   $('sample-count').textContent = state.samples.length.toLocaleString('es-PE');
+  const unavailable = state.recording || measuring || !state.samples.some(s => s.in_viewport && s.region !== 'controles');
+  $('show-result').disabled = unavailable;
+  $('show-heat').disabled = unavailable;
 }
 
 function appendScript(src) {
@@ -196,6 +199,7 @@ async function newPerson() {
   $('duration').textContent = '00:00';
   state.heat = [];
   viewId=1; activeContext=''; viewChanged=false;
+  setHeatmapVisible(false);
   reportRange = {from:0,to:Infinity};
   $('report-from').value='0'; $('report-to').value='';
   $('report-minute').value='all';
@@ -413,7 +417,6 @@ function onGaze(data) {
     const rect = $('stage').getBoundingClientRect();
     const context = window.Lingua?.getViewKey() || 'inicio';
     const changed=viewChanged || (activeContext && context !== activeContext);
-    const followView=changed && String($('report-view').value)===String(viewId);
     if(changed) viewId++;
     viewChanged=false;activeContext=context;
     const panelRect=$('panel').getBoundingClientRect();
@@ -422,7 +425,6 @@ function onGaze(data) {
     sample.minute=Math.floor(sample.elapsed_ms/60000)+1;
     sample.segment_id=segmentId;
     state.samples.push(sample);
-    if(followView){syncReportOptions();$('report-view').value=String(viewId);}
     if (inViewport && !controls) state.heat.push({x:sample.normalized_x,y:sample.normalized_y});
     reportDirty=true;
     if (state.samples.length >= MAX_SAMPLES) {
@@ -448,6 +450,7 @@ function toggleRecording() {
   if (!state.eyes || performance.now()-state.frameAt>1000) {notice('No se detectan tus ojos. Centra el rostro antes de registrar.',true); return;}
   if (!checkPosture(performance.now()) || !state.calibrated || !state.headReference) {notice('Mantén la postura de calibración antes de registrar.',true); return;}
   state.recordAt = performance.now(); state.recording = true; segmentId++;
+  setHeatmapVisible(false);
   notice(`Registrando participante ${state.participant}. El mapa muestra las miradas dentro del área de exploración.`);
   updateControls();
 }
@@ -473,17 +476,38 @@ function renderDensity(canvas,samples) {
   layer.height=Math.max(1,Math.round(240*canvas.height/canvas.width));
   const lctx=layer.getContext('2d');
   const image=lctx.createImageData(layer.width,layer.height);
-  image.data.set(densityPixels(samples,layer.width,layer.height,Math.max(5,240*38/innerWidth)));
+  const sourceWidth=samples[0]?.viewport_width || innerWidth;
+  const radius=Number($('heat-radius').value) || 80;
+  image.data.set(densityPixels(samples,layer.width,layer.height,Math.max(1,240*radius/sourceWidth)));
   lctx.putImageData(image,0,0);
   ctx.imageSmoothingEnabled=true;
   ctx.drawImage(layer,0,0,canvas.width,canvas.height);
 }
 
 function paintHeatmap() {
-  // Only the currently visible scene can overlay the app. Historical views
-  // remain available in the report without being painted over another screen.
-  const samples=viewChanged?[]:reportSelection().filter(s=>s.view_id===viewId && s.participant_id===`P${String(state.participant).padStart(3,'0')}`);
-  renderDensity($('heatmap'),samples);
+  // Accumulate viewport-relative positions across the participant's full route.
+  renderDensity($('heatmap'),reportSelection());
+}
+
+function setHeatmapVisible(visible) {
+  if (visible && (state.recording || state.measure)) {
+    notice('Detén el registro para ver el mapa acumulado sobre la interfaz.',true);
+    visible=false;
+  }
+  if (visible) {
+    syncReportOptions();
+    $('report-view').value='all';
+    $('report-minute').value='all'; $('report-from').value='0'; $('report-to').value='';
+    reportRange={from:0,to:Infinity};
+    if (!reportSelection().some(s=>s.in_viewport && s.region!=='controles')) {
+      notice('Este participante no tiene muestras sobre la interfaz.',true);
+      visible=false;
+    }
+  }
+  $('show-heat').checked=visible;
+  $('heatmap').hidden=!visible;
+  $('hide-result').hidden=!visible;
+  if (visible) {refreshReport(); setPanel(false); $('hide-result').focus();}
 }
 
 function replaceOptions(el, items, preferred) {
@@ -501,8 +525,7 @@ function syncReportOptions(currentPerson=false) {
   replaceOptions($('report-person'),persons.map(p=>[p,`Participante ${p.slice(1)}`]),currentPerson?`P${String(state.participant).padStart(3,'0')}`:undefined);
   const personSamples=state.samples.filter(s=>s.participant_id===$('report-person').value);
   const views=[...new Set(personSamples.map(s=>s.view_id))];
-  if(!views.length)views.push(viewId);
-  replaceOptions($('report-view'),views.map(v=>[String(v),`Vista ${v}`]));
+  replaceOptions($('report-view'),[['all','Todo el recorrido'],...views.map(v=>[String(v),`Solo vista ${v}`])]);
   const end=Math.max(0,...personSamples.map(s=>s.elapsed_ms),$('report-person').value===`P${String(state.participant).padStart(3,'0')}`?state.elapsed+(state.recording?performance.now()-state.recordAt:0):0);
   const count=Math.floor(end/60000)+1;
   const minutes=[['all','Todo el registro']];
@@ -511,7 +534,8 @@ function syncReportOptions(currentPerson=false) {
 }
 
 function selectedVisits() {
-  return groupVisits(state.samples.filter(s=>s.participant_id===$('report-person').value)).filter(v=>String(v.view)===String($('report-view').value) && v.end>=reportRange.from && v.start<reportRange.to);
+  const view=$('report-view').value;
+  return groupVisits(state.samples.filter(s=>s.participant_id===$('report-person').value)).filter(v=>(view==='all' || String(v.view)===view) && v.end>=reportRange.from && v.start<reportRange.to);
 }
 
 function refreshReport() {
@@ -585,6 +609,7 @@ function exportCSV() {
 function clearData() {
   if (state.recording || state.measure) return;
   state.samples=[]; state.heat=[]; state.elapsed=0; viewId=1;activeContext='';viewChanged=false;
+  setHeatmapVisible(false);
   reportRange={from:0,to:Infinity}; $('report-from').value='0';$('report-to').value='';$('report-minute').value='all';
   $('duration').textContent='00:00'; reportDirty=true;refreshReport(); updateControls();
   notice('Datos de registro limpiados. La calibración actual se conserva.');
@@ -608,7 +633,17 @@ $('cancel-calibration').addEventListener('click',() => cancelMeasurement());
 $('record').addEventListener('click',toggleRecording);
 $('export').addEventListener('click',exportCSV);
 $('clear').addEventListener('click',clearData);
-$('show-heat').addEventListener('change',() => {$('heatmap').hidden=!$('show-heat').checked;});
+$('show-heat').addEventListener('change',() => setHeatmapVisible($('show-heat').checked));
+$('show-result').addEventListener('click',() => setHeatmapVisible(true));
+$('hide-result').addEventListener('click',() => {setHeatmapVisible(false); $('toggle').focus();});
+$('heat-radius').addEventListener('input',() => {
+  $('heat-radius-value').textContent=`${$('heat-radius').value} px`;
+  refreshReport();
+});
+document.addEventListener('scroll',event => {
+  if (event.target === document || event.target?.closest?.('.mirada-root')) return;
+  viewChanged=true; reportDirty=true;
+},true);
 $('show-gaze').addEventListener('change',()=>setGazeVisible($('show-gaze').checked));
 $('visibility').addEventListener('click',()=>setGazeVisible(!$('show-gaze').checked));
 $('report-person').addEventListener('change',()=>{reportRange={from:0,to:Infinity};$('report-from').value='0';$('report-to').value='';$('report-minute').value='all';syncReportOptions();refreshReport();});
@@ -698,5 +733,4 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('scroll', () => {
   viewChanged=true; reportDirty=true;
-  state.heat=[]; $('heatmap').getContext('2d').clearRect(0,0,$('heatmap').width,$('heatmap').height);
 }, {passive: true});

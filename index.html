@@ -90,9 +90,14 @@
     <div id="composer-area" class="composer-area">
       <div id="prompt-assist" class="prompt-assist" hidden></div>
       <div class="composer-box">
-        <div class="composer-heading"><p class="composer-label" id="composer-label">O empieza con tu propia idea</p><button type="button" class="insert-example" data-action="insert-example" title="Insertar un correo de ejemplo para probar revisión y versiones">Insertar ejemplo</button></div>
+        <div class="composer-heading"><p class="composer-label" id="composer-label">O empieza con tu propia idea</p><button type="button" class="insert-example" data-action="insert-example" title="Preparar un correo de ejemplo paso a paso">Insertar ejemplo</button></div>
         <label class="sr-only" for="chat-input">Escribe tu mensaje o tu intento en inglés</label>
         <textarea id="chat-input" rows="2" maxlength="12000" placeholder="Pregunta, prueba una frase o comparte un texto…"></textarea>
+        <section id="example-guide" class="example-guide" aria-label="Ejemplo paso a paso" hidden>
+          <p id="example-step" class="example-step" role="status" aria-live="polite"></p>
+          <p id="example-explanation"></p>
+          <div class="example-guide-actions"><button type="button" data-action="example-next" id="example-next">Siguiente parte</button><button type="button" class="text-btn" data-action="example-close">Cerrar guía</button></div>
+        </section>
         <div class="composer-toolbar">
           <span class="composer-context" id="composer-mode-hint">Tu punto de partida, en español o inglés</span>
           <button class="send-btn" id="send-btn" data-action="send" aria-label="Enviar mensaje" title="Enviar (Enter)" disabled><span data-icon="send"></span></button>
@@ -125,7 +130,12 @@
         <div class="validation-result"><span>Error de validación</span><strong id="mirada-accuracy">Sin medir</strong><small id="mirada-accuracy-detail">Distancia al objetivo en píxeles. Menor es mejor.</small></div>
         <hr>
         <label class="toggle"><span>Mostrar punto de mirada</span><input id="mirada-show-gaze" type="checkbox" checked></label>
-        <label class="toggle"><span>Superponer mapa en la página</span><input id="mirada-show-heat" type="checkbox"></label>
+        <label class="toggle"><span>Mapa sobre la interfaz al terminar</span><input id="mirada-show-heat" type="checkbox" disabled></label>
+        <button id="mirada-show-result" class="wide" type="button" disabled>Ver mapa sobre la interfaz</button>
+        <p class="small muted">Detén el registro para ver el mapa acumulado de todo el recorrido sobre la interfaz.</p>
+        <label class="range-label" for="mirada-heat-radius">Cobertura del punto <output id="mirada-heat-radius-value">80 px</output></label>
+        <input id="mirada-heat-radius" type="range" min="30" max="150" step="5" value="80">
+        <p class="small muted">Amplía el área de color de cada muestra del mapa.</p>
         <label class="range-label" for="mirada-smoothing">Suavizado visual <output id="mirada-smoothing-value">55%</output></label><input id="mirada-smoothing" type="range" min="0" max="90" value="55">
         <p class="small muted">La validación usa la predicción original, sin este suavizado.</p>
         <button id="mirada-stop" class="quiet wide" disabled>Apagar cámara</button>
@@ -135,7 +145,8 @@
 <h2 id="mirada-report-title">Reporte de atención</h2>
 <p id="mirada-current-minute" role="status">Minuto 1 · 00:00</p>
 <label for="mirada-report-person">Participante</label><select id="mirada-report-person"><option value="P001">Participante 001</option></select>
-<label for="mirada-report-view">Vista de la página</label><select id="mirada-report-view"><option value="1">Vista 1</option></select>
+<p class="small muted">Mapa acumulado de todo el recorrido del participante.</p>
+<label for="mirada-report-view">Recorrido</label><select id="mirada-report-view"><option value="all">Todo el recorrido</option></select>
 <p class="small muted">Una vista cambia al desplazar la página, cambiar de conversación o de tamaño. Así no se mezclan posiciones de pantallas diferentes.</p>
 <label for="mirada-report-minute">Periodo</label><select id="mirada-report-minute"><option value="all">Todo el registro</option><option value="0">Primer minuto · 00:00–01:00</option></select>
 <div class="report-time-range"><label>Desde (segundos)<input id="mirada-report-from" type="number" min="0" step="0.1" value="0"></label><label>Hasta (segundos)<input id="mirada-report-to" type="number" min="0.1" step="0.1" placeholder="Fin del registro"></label></div>
@@ -153,6 +164,7 @@
 <p class="small muted">Basado en tu proyecto Mirada Lab · WebGazer. Necesita internet o los recursos locales.</p>
 </section>
 <div id="mirada-stage" class="mirada-stage" aria-hidden="true"><canvas id="mirada-heatmap" hidden></canvas></div>
+<button id="mirada-hide-result" class="mirada-hide-result" type="button" hidden>Ocultar mapa de calor</button>
 <div hidden><input id="mirada-image-upload" type="file"><button id="mirada-reset-stimulus"></button><img id="mirada-custom-stimulus" alt=""><div id="mirada-default-stimulus"></div></div>
 <div id="mirada-gaze-dot" hidden aria-hidden="true"></div>
 <section id="mirada-calibration-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mirada-calibration-title"><div id="mirada-calibration-instructions" class="calibration-instructions"><p class="eyebrow" id="mirada-calibration-kind">CALIBRACIÓN</p><h2 id="mirada-calibration-title">Mira el punto verde</h2><p id="mirada-calibration-message">Mantén la cabeza quieta. No necesitas hacer clic.</p><progress id="mirada-calibration-progress" max="9" value="0"></progress><p id="mirada-calibration-counter">Punto 1 de 9</p><button id="mirada-cancel-calibration">Cancelar (Esc)</button></div><div id="mirada-target" aria-hidden="true"><span></span></div></section>

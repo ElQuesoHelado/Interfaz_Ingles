@@ -10,6 +10,37 @@
   let state = {version:1, sessions:[], active:null};
   let chosenTask = null, dismissed = '', promptUndo = null, panel = '', returnFocus = null;
   const input = $('#chat-input');
+  let exampleStep = null;
+  const exampleLines = D.examples.review.split('\n');
+  const exampleParts = [
+    {title:'Contexto',text:exampleLines[0],help:'Primero indica qué necesitas y a quién va dirigido el correo. Puedes editarlo antes de añadir el saludo.'},
+    {title:'Saludo',text:exampleLines[1],help:'Lee el saludo dirigido a la profesora. La petición se añadirá cuando tú continúes.'},
+    {title:'Petición',text:exampleLines[2],help:'Esta petición es directa. Después de enviar podrás compararla con una formulación más cortés.'},
+    {title:'Otra frase para revisar',text:exampleLines[3],help:'Esta frase contiene una construcción que la demo permite revisar. Puedes leerla o editarla antes de seguir.'},
+    {title:'Cierre y firma',text:exampleLines.slice(4).join('\n'),help:'El correo está preparado. Puedes editarlo y pulsar Enviar cuando quieras; después revisa cada propuesta a tu ritmo.'},
+  ];
+  function closeExampleGuide() {exampleStep=null;$('#example-guide').hidden=true;}
+  function renderExampleGuide() {
+    const part=exampleParts[exampleStep];
+    $('#example-guide').hidden=false;
+    $('#example-step').textContent=`Paso ${exampleStep+1} de ${exampleParts.length} · ${part.title}`;
+    $('#example-explanation').textContent=part.help;
+    $('#example-next').hidden=exampleStep===exampleParts.length-1;
+    $('#example-next').textContent=exampleParts[exampleStep+1] ? `Añadir: ${exampleParts[exampleStep+1].title.toLowerCase()}` : 'Siguiente parte';
+    $('#example-guide').scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+  function startExampleGuide() {
+    if(input.value.trim()){notice('Conservé tu mensaje. Usa un campo vacío para preparar el ejemplo paso a paso.');input.focus();return;}
+    chosenTask=null;dismissed='';promptUndo=null;exampleStep=0;
+    setInput(exampleParts[0].text,true);renderExampleGuide();
+  }
+  function nextExamplePart() {
+    if(exampleStep===null || exampleStep>=exampleParts.length-1)return;
+    if(!input.value.trim()){closeExampleGuide();return;}
+    const next=input.value.replace(/\s+$/,'')+'\n'+exampleParts[exampleStep+1].text;
+    if(next.length>input.maxLength){notice('El mensaje llegó al límite. Puedes editarlo antes de añadir otra parte.');return;}
+    exampleStep++;setInput(next,true);renderExampleGuide();
+  }
   const requests = new Set();
   let liveMode = false;
   $('#tutor-mode').value = liveMode ? 'local' : 'examples';
@@ -121,7 +152,7 @@
   function visitNode(nodeId) {
     const s=current();if(!s)return;
     const journey=ensureJourney(s),node=journey.nodes.find(n=>n.id===nodeId);if(!node)return;
-    persistInput();rememberNode(s);
+    closeExampleGuide();persistInput();rememberNode(s);
     Object.keys(s).filter(k=>k!=='journey').forEach(k=>delete s[k]);
     Object.assign(s,clone(node.snapshot));journey.active=node.id;
     chosenTask=null;dismissed='';promptUndo=null;input.value=s.inputDraft||'';
@@ -328,7 +359,7 @@
   function notice(t,undo=false) { $('#composer-notice').innerHTML = `${esc(t)} ${undo?btn('undo-prompt','Deshacer'):''}`; $('#live-region').textContent = t; }
   function persistInput() { const s=current(); if(s){s.inputDraft=input.value;save();} }
   function sizeInput() { input.style.height='auto';input.style.height=Math.min(input.scrollHeight,220)+'px'; }
-  function setInput(text) { input.value=text; sizeInput(); renderAssist(); persistInput();input.focus(); }
+  function setInput(text,keepGuide=false) { if(!keepGuide)closeExampleGuide();input.value=text; sizeInput(); renderAssist(); persistInput();input.focus(); }
   function afterAction(scroll=true,label='') { if(label&&current())addNode(current(),label);render(); if(scroll) window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}); input.focus({preventScroll:true}); }
   function startIntro(s,text) {
     if(s.task==='general') { message(s,'choice','¿Quieres aprender expresiones para un correo o comprender una palabra en contexto? Puedes elegir o contarme más; tu mensaje ya está guardado.'); return; }
@@ -415,6 +446,7 @@
   }
   function send() {
     const text=input.value.trim();if(!text)return;
+    closeExampleGuide();
     if(liveMode){liveSend(text);return;}
     let s=current();const inferred=detect(text), task=chosenTask || (inferred==='ambiguous'?'general':inferred);
     if(s){s.inputDraft='';rememberNode(s);}
@@ -437,7 +469,7 @@
     }
     chosenTask=null;dismissed='';promptUndo=null;s.inputDraft='';input.value='';sizeInput();notice('');s.closed=false;afterAction(true,text);
   }
-  function newChat() { persistInput();state.active=null;chosenTask=null;dismissed='';promptUndo=null;input.value='';$('#task-choice').hidden=true;$('#learning-plan').open=false;notice('');render();sizeInput();input.focus(); }
+  function newChat() { closeExampleGuide();persistInput();state.active=null;chosenTask=null;dismissed='';promptUndo=null;input.value='';$('#task-choice').hidden=true;$('#learning-plan').open=false;notice('');render();sizeInput();input.focus(); }
   function openDialog(title,html,type) {
     const dialog=$('#workspace-dialog');if(!dialog.open)returnFocus=document.activeElement;
     dialog.classList.toggle('conversation-drawer', type === 'history');
@@ -491,12 +523,12 @@
       case 'demo':demo();return;
       case 'export':exportNotes();return;
       case 'close-dialog':closeDialog();return;
-      case 'insert-example':
-        if(input.value.trim()){notice('Conservé tu mensaje. Deja el campo vacío para insertar el ejemplo.');input.focus();return;}
-        setInput(D.examples.review);notice('Ejemplo insertado. Puedes editarlo y enviarlo para probar la revisión y las versiones.');return;
+      case 'insert-example':startExampleGuide();return;
+      case 'example-next':nextExamplePart();return;
+      case 'example-close':closeExampleGuide();input.focus();return;
       case 'starter':chosenTask=el.dataset.task;setInput(D.starters[chosenTask]);notice('Puedes editar o enviar esta idea.');return;
-      case 'load-demo':closeDialog();newChat();setInput(D.examples[el.dataset.example]);return;
-      case 'resume':persistInput();state.active=el.dataset.id;s=current();chosenTask=null;dismissed='';promptUndo=null;closeDialog();input.value=s.inputDraft||'';notice('Retomaste tu práctica. El contexto y las notas siguen aquí.');afterAction();sizeInput();return;
+      case 'load-demo':closeDialog();newChat();if(el.dataset.example==='review')startExampleGuide();else setInput(D.examples[el.dataset.example]);return;
+      case 'resume':closeExampleGuide();persistInput();state.active=el.dataset.id;s=current();chosenTask=null;dismissed='';promptUndo=null;closeDialog();input.value=s.inputDraft||'';notice('Retomaste tu práctica. El contexto y las notas siguen aquí.');afterAction();sizeInput();return;
       case 'use-prompt':case 'edit-prompt':{
         const raw=detect(input.value),task=chosenTask||((raw==='general'||raw==='ambiguous')?s?.task:raw),p=suggest(input.value,task);if(!p)return;
         promptUndo={before:input.value,after:input.value.trim()+' '+p.add};setInput(promptUndo.after);dismissed=`${task}:${p.key}`;if(s)s.promptUses++;notice(action==='edit-prompt'?'Sugerencia añadida para que la edites antes de enviar.':'Sugerencia añadida; puedes editarla o deshacer.',true);save();return;}
@@ -546,7 +578,7 @@
     const s = current(), m = s?.messages.find(m => m.id === retry.dataset.id);
     if (m?.request) void askTutor(s,m.request.history,m.request.context,m);
   });
-  input.addEventListener('input',()=>{dismissed='';notice('');sizeInput();renderAssist();persistInput();});
+  input.addEventListener('input',()=>{if(!input.value.trim())closeExampleGuide();dismissed='';notice('');sizeInput();renderAssist();persistInput();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
   $('#workspace-dialog').addEventListener('close',()=>{panel='';$('[data-action="history"]').setAttribute('aria-expanded','false');});
   $('#workspace-dialog').addEventListener('click',e=>{if(e.target===$('#workspace-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});

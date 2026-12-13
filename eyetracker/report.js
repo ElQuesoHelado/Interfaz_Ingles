@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Pure report functions. Times are active recording time (pauses excluded).
 export function selectSamples(samples, {participant, view, from = 0, to = Infinity}) {
-  return samples.filter(s => s.participant_id === participant && String(s.view_id) === String(view) && s.elapsed_ms >= from && s.elapsed_ms < to);
+  return samples.filter(s => s.participant_id === participant && (view == null || view === 'all' || String(s.view_id) === String(view)) && s.elapsed_ms >= from && s.elapsed_ms < to);
 }
 
 export function groupVisits(samples) {
