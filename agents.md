@@ -1,6 +1,6 @@
 # Atajo de ejemplo y Git
 
-Insertar ejemplo prepara TutorData.examples.review sin enviar y conserva cualquier mensaje existente. Acción: insert-example. Rama local interfaz-v5 conserva el historial de v2 y su origin; v2 permanece intacta.
+Insertar ejemplo prepara TutorData.examples.review sin enviar y conserva cualquier mensaje existente. Acción: insert-example. Rama activa eyetrcaker-bamba, la misma que usaba v2, conserva su historial y origin. El checkout de ../v2 permanece intacto; interfaz-v5 conserva la referencia inicial del rediseño.
 
 # Variante v5 · 12/12/2026
 

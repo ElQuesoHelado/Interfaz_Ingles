@@ -23,10 +23,10 @@ Los entregables históricos de HTA y presentación se conservan como referencia 
 
 ## Subir esta variante
 
-La rama preparada es `interfaz-v5`, basada en el historial de v2, con el remoto original del proyecto. Desde esta carpeta:
+La rama preparada es `eyetrcaker-bamba`, basada en el historial de v2, con el remoto original del proyecto. Desde esta carpeta:
 
 ```bash
-git push -u origin interfaz-v5
+git push -u origin eyetrcaker-bamba
 ```
 
 ---
