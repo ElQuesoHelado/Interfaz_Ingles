@@ -5,9 +5,11 @@
   "tasks": 4,
   "original_unchanged": true,
   "original_sha256": "64aab6eff718b71117635c1051c8020c74c79f42dc3d63f661929f5c9d82e2d3",
-  "pdf_pages": 11,
+  "pdf_pages": 15,
   "pdf_nodes_and_plans_verified": true,
   "docx_nodes_and_plans_verified": true,
   "pdf_layout_no_overflow": true,
-  "docx_native_render_verified": false
+  "docx_native_render_verified": false,
+  "hta_without_inline_estimates": true,
+  "separate_timing_nodes": 99
 }

@@ -16,6 +16,7 @@ import build_hta_v8 as layout
 BASE = Path(__file__).resolve().parents[1]
 SOURCE = BASE / 'docs/hta_interfaz_mockeada_v1'
 STEM = 'HTA_INTERFAZ_MOCKEADA_LINGUA_IA_V1'
+TIMING_SECTION = '4. Estimaciones de tiempo por tarea y subtarea'
 
 
 def flatten(node):
@@ -79,13 +80,11 @@ def blocks(data):
         ('h1', '2. Enfoque del análisis de la interfaz mockeada'),
         ('p', data['scope']), ('p', data['format']),
         ('label', ('Rol principal:', 'Estudiante que busca comprender y reutilizar recursos del inglés.')),
-        ('h2', 'Criterio de estimación del tiempo'),
-        *[('p', paragraph) for paragraph in data['timing_method']],
         ('h2', 'Objetivo raíz de la sesión'),
-        ('node', (0, '0', timed_title(data['root']))),
+        ('node', (0, '0', data['root']['title'])),
     ]
     for child in data['root']['children']:
-        result.append(('node', (1, child['id'], timed_title(child))))
+        result.append(('node', (1, child['id'], child['title'])))
     result += [('h2', 'Plan general de la sesión'), ('label', ('Plan 0:', data['root']['plan']))]
     for node, info in zip(data['root']['children'], data['tasks']):
         result += [('page', None), ('h1', f'Tarea {node["id"]}. {node["title"]}'),
@@ -98,7 +97,7 @@ def blocks(data):
         result.append(('h2', 'Análisis jerárquico de tareas'))
 
         def walk(n, depth):
-            result.append(('node', (depth, n['id'], timed_title(n))))
+            result.append(('node', (depth, n['id'], n['title'])))
             for c in n.get('children', []):
                 walk(c, depth + 1)
         walk(node, 0)
@@ -117,6 +116,21 @@ def blocks(data):
     ]
     result += [('bullet', path) for path in data['sources']]
     result.append(('p', 'Los nombres de controles citados corresponden a la interfaz activa. Las rutas de las fuentes permiten verificar el alcance; los documentos previos pueden describir estados históricos. Ante una diferencia, este análisis toma como base el código activo del modo mockeado.'))
+    result += [
+        ('page', None), ('h1', TIMING_SECTION),
+        ('p', 'Las estimaciones se presentan después del HTA completo. Se mantienen los mismos identificadores para localizar cada tarea, sin modificar su jerarquía ni sus planes.'),
+        ('h2', 'Criterio de estimación del tiempo'),
+        *[('p', paragraph) for paragraph in data['timing_method']],
+        ('h2', 'Duración orientativa de la sesión'),
+        ('node', (0, '0', timed_title(data['root']))),
+    ]
+    def timed_walk(node, depth=0):
+        result.append(('node', (depth, node['id'], timed_title(node))))
+        for child in node.get('children', []):
+            timed_walk(child, depth + 1)
+    for node in data['root']['children']:
+        result += [('page', None), ('h2', f'Estimaciones de la tarea {node["id"]}. {node["title"]}')]
+        timed_walk(node)
     return result
 
 
@@ -178,6 +192,12 @@ def main():
     data = json.loads((SOURCE / 'contenido.json').read_text())
     nodes = validate(data)
     content = blocks(data)
+    timing_start = content.index(('h1', TIMING_SECTION))
+    clean_nodes = [value for kind, value in content[:timing_start] if kind == 'node']
+    assert all(title == next(n['title'] for n in nodes if n['id'] == code)
+               for _, code, title in clean_nodes), 'HTA must keep clean task titles'
+    timed_nodes = [value for kind, value in content[timing_start:] if kind == 'node']
+    assert [code for _, code, _ in timed_nodes] == [n['id'] for n in nodes]
     pdf(data, content)
     # Reuse the original Word layout without rewriting its source or outputs.
     layout.BASE = BASE
@@ -189,20 +209,27 @@ def main():
         xml = ET.fromstring(archive.read('word/document.xml'))
         word_text = ' '.join(e.text or '' for e in xml.iter('{' + layout.W + '}t'))
         assert not xml.findall('.//{' + layout.W + '}tbl'), 'The reference format has no tables'
+    clean_word, timing_word = word_text.split(TIMING_SECTION, 1)
+    clean_pdf, timing_pdf = re.sub(r'\s+', ' ', pdf_text).split(TIMING_SECTION, 1)
+    for clean in (clean_word, clean_pdf):
+        assert 'Tiempo estimado:' not in clean and 'Tiempo incluido en' not in clean
+        assert 'Criterio de estimación del tiempo' not in clean
     for node in nodes:
         assert re.search(r'(?m)^\s*' + re.escape(node['id']) + r'\. ', pdf_text), node['id']
-        assert node['title'] in word_text, node['title']
+        assert node['title'] in clean_word, node['title']
+        assert node['title'] in timing_word, node['title']
         timing = node['timing']
         marker = ('Tiempo incluido en ' + timing['included_in'] if 'included_in' in timing
                   else 'Tiempo estimado:')
-        assert marker in word_text and marker in pdf_text, node['id']
+        assert marker in timing_word and marker in timing_pdf, node['id']
         if node.get('plan'):
-            assert 'Plan ' + node['id'] + ':' in pdf_text, node['id']
-            assert 'Plan ' + node['id'] + ':' in word_text, node['id']
+            assert 'Plan ' + node['id'] + ':' in clean_pdf, node['id']
+            assert 'Plan ' + node['id'] + ':' in clean_word, node['id']
     assert data['authors'] in re.sub(r'\s+', ' ', pdf_text)
     assert data['authors'] in word_text
     validate(data)
     report = {'document': STEM, 'nodes': len(nodes), 'plans': sum(bool(n.get('children')) for n in nodes), 'tasks': len(data['tasks']), 'original_unchanged': True, 'original_sha256': data['original_sha256'], 'pdf_pages': pdf_text.count('\f'), 'pdf_nodes_and_plans_verified': True, 'docx_nodes_and_plans_verified': True, 'pdf_layout_no_overflow': True, 'docx_native_render_verified': False}
+    report.update(hta_without_inline_estimates=True, separate_timing_nodes=len(timed_nodes))
     (SOURCE / 'verificacion.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
