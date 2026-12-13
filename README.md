@@ -1,3 +1,36 @@
+# v5 · Taller de inglés
+
+Alumnos: Misael Palomino Rivadeneyra, Jose Alva Cornejo
+
+Variante de presentación creada desde `../v2`, que permanece intacta. Conserva las tareas, el motor de práctica, Qwen3 y el seguimiento de mirada.
+
+```bash
+cd /home/misaelp/5to/IHC/v5
+python3 start.py
+```
+
+Abrir **http://localhost:8005**. Para contrastar, ejecutar `python3 start.py` en `../v2` y abrir **http://localhost:8002**. Cada puerto conserva sus propias conversaciones.
+
+**Insertar ejemplo**, en la esquina del campo de escritura, prepara un correo editable sin enviarlo. Envía, acepta una sugerencia y abre **Comparar versiones**. Si ya hay texto, el botón lo conserva.
+
+La v5 presenta accesos y mapa de ideas, una mesa de práctica y el correo o contexto de vocabulario en un panel plegable. El material se oculta al practicar sin ejemplos. En móvil comienza plegado.
+
+- [Fundamento, cinco papers verificados y correspondencia con los principios](docs/REDISENO_V5.md)
+- [Comparación visual con v2](comparar.html)
+- [Guía de los 71 principios actualizada](GUIA_PRINCIPIOS_IHC.html)
+
+Los entregables históricos de HTA y presentación se conservan como referencia de v2. La documentación heredada siguiente describe su contexto; las decisiones de presentación de v5 están en el documento anterior.
+
+## Subir esta variante
+
+La rama preparada es `interfaz-v5`, basada en el historial de v2, con el remoto original del proyecto. Desde esta carpeta:
+
+```bash
+git push -u origin interfaz-v5
+```
+
+---
+
 # v2 · Tu interfaz con tu eyetracker WebGazer
 
 Esta carpeta parte de tu interfaz `cb62616` (incluye el mapa de ideas) y de `/home/misaelp/5to/IHC/eyetracker`. No carga el seguimiento WebEyeTrack/BlazeGaze de main.
@@ -8,7 +41,7 @@ Ejecuta desde esta carpeta:
 python3 start.py
 ```
 
-Abre http://localhost:8002. **El modo predeterminado es Mockeado · diseño original**, con sus tarjetas y respuestas inmediatas. Qwen3 sigue disponible como opción en el selector Tutor del pie. El servidor no inicia Ollama ni descarga modelos al arrancar; solo lo hace si seleccionas **Qwen3 local** y hace falta prepararlo. Entonces descarga `qwen3:1.7b` (~1,4 GB, solo la primera vez) y crea `lingua-qwen3:1.7b`. Para la opción Qwen3 necesitas Ollama instalado y espacio adicional para el modelo. El modo mockeado funciona sin Ollama. La interfaz muestra el estado de la descarga; su avance aparece en la terminal. Para usar otro puerto: `python3 start.py --port 8003`. Para preparar Qwen3 anticipadamente: `python3 start.py --prepare-model`.
+Abre http://localhost:8005. **El modo predeterminado es Mockeado · diseño original**, con sus tarjetas y respuestas inmediatas. Qwen3 sigue disponible como opción en el selector Tutor del pie. El servidor no inicia Ollama ni descarga modelos al arrancar; solo lo hace si seleccionas **Qwen3 local** y hace falta prepararlo. Entonces descarga `qwen3:1.7b` (~1,4 GB, solo la primera vez) y crea `lingua-qwen3:1.7b`. Para la opción Qwen3 necesitas Ollama instalado y espacio adicional para el modelo. El modo mockeado funciona sin Ollama. La interfaz muestra el estado de la descarga; su avance aparece en la terminal. Para usar otro puerto: `python3 start.py --port 8003`. Para preparar Qwen3 anticipadamente: `python3 start.py --prepare-model`.
 
 El tutor usa el modelo preentrenado Qwen3, instrucciones pedagógicas y ejemplos extraídos de los mocks. **No se han modificado sus pesos ni se ha hecho fine-tuning.** `llm/tutor.py` define las reglas y selecciona fichas relacionadas con la consulta; `llm/examples.json` conserva el material original de `js/tutor-data.js`; `llm/Modelfile` configura el modelo derivado. Puedes regenerar la copia de las fichas tras editar el material:
 
@@ -20,7 +53,7 @@ Las consultas van a un backend Python local y de allí a Ollama en `127.0.0.1:11
 
 Pulsa **Mirada → Comenzar y calibrar**, permite la cámara y sigue los 9 puntos de calibración y 5 de validación. Después cierra el panel para probar el chat. El punto aparece tras aprobar la validación. **Ocultar punto / Mostrar punto**, en la cabecera, y **Mostrar punto de mirada**, en el panel, controlan solo el indicador: no detienen la cámara ni el registro. El estado de cámara y registro permanece visible en sus controles. Abre Mirada para iniciar/detener el registro, exportar CSV o apagar la cámara. Cerrar el panel mantiene activa la cámara. Calibra por persona y después de cambiar el tamaño de la ventana.
 
-Requiere internet para descargar WebGazer y sus modelos. Para instalar los recursos locales: `python3 eyetracker/setup_vendor.py`. También puedes abrir http://localhost:8002/eyetracker/ para comparar el laboratorio original sin integración.
+Requiere internet para descargar WebGazer y sus modelos. Para instalar los recursos locales: `python3 eyetracker/setup_vendor.py`. También puedes abrir http://localhost:8005/eyetracker/ para comparar el laboratorio original sin integración.
 
 `eyetracker/app.js` y `core.js` conservan el original; `eyetracker/integration.js` adapta los IDs, las rutas, el panel y el mapa a la interfaz. Los datos del CSV siguen en memoria y se pierden al recargar. El mapa usa densidad localizada: azul/cian en zonas de menor concentración, amarillo/rojo en las de mayor concentración y transparencia donde no hubo muestras. La superposición en la pantalla comienza desactivada para no alterar la tarea; el reporte del panel siempre permite consultar el mapa. Los colores son relativos a la selección y no representan precisión ni comprensión.
 
@@ -38,7 +71,7 @@ Prototipo frontend local para **aprender inglés mediante correos académicos** 
 
 El HTA describe el proceso ante contenido y expresiones que pueden desconocerse: identificar la dificultad, consultar, contrastar y probar un uso propio. Los textos y palabras preparados de la interfaz ilustran ese proceso; no son contenidos presupuestos por el análisis ni agotan sus alternativas.
 
-Para el tutor generativo ejecuta `python3 start.py` y visita `http://localhost:8002`. Abrir `index.html` directamente conserva el modo de ejemplos preparados. No hay dependencias de frontend ni claves de API; el backend usa la biblioteca estándar de Python y Ollama local. El navegador guarda conversaciones, notas y versiones en localStorage; recupera las prácticas desde el icono de conversaciones, que abre un panel lateral izquierdo. La disponibilidad de almacenamiento en archivos locales depende del navegador; con HTTP se conserva por dirección y puerto.
+Para el tutor generativo ejecuta `python3 start.py` y visita `http://localhost:8005`. Abrir `index.html` directamente conserva el modo de ejemplos preparados. No hay dependencias de frontend ni claves de API; el backend usa la biblioteca estándar de Python y Ollama local. El navegador guarda conversaciones, notas y versiones en localStorage; recupera las prácticas desde el icono de conversaciones, que abre un panel lateral izquierdo. La disponibilidad de almacenamiento en archivos locales depende del navegador; con HTTP se conserva por dirección y puerto.
 
 El inicio es un chat vacío. Las ideas de inicio preparan un mensaje editable y las sugerencias contextuales pueden añadirse, editarse, ignorarse o descartarse. El usuario escribe hipótesis, producciones y explicaciones en el mismo chat. El menú y la etapa actual permanecen visibles al desplazarse. La ruta es opcional y sus etapas se pueden abrir desde ese indicador. El progreso describe actividad, no dominio.
 

@@ -1,3 +1,7 @@
+# Revisión v5
+
+La bibliografía primaria verificada y su adaptación a esta variante están en [REDISENO_V5.md](docs/REDISENO_V5.md). El anexo siguiente conserva el registro histórico y sus límites de verificación.
+
 # Ideas de los papers incorporadas
 
 Fuente exclusiva para esta selección: **Anexo D — Papers** de [LINGUA IA PLUS (1).docx](<docs/originales/previo-v8/LINGUA IA PLUS (1).docx>), incluidos los aportes de edición localizada y versiones al final del anexo. Los usuarios y las tareas proceden del HTA de correo y vocabulario v8, no de la propuesta anterior de Lingua IA Plus.

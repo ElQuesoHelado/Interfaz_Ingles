@@ -153,7 +153,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--port', type=int, default=8002)
+    parser.add_argument('--port', type=int, default=8005)
     parser.add_argument('--no-setup', action='store_true', help='Usar una instalación ya configurada de Ollama.')
     parser.add_argument('--prepare-model', action='store_true', help='Preparar Qwen3 al arrancar; por defecto solo se prepara al elegirlo en la interfaz.')
     args = parser.parse_args()

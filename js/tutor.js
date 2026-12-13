@@ -272,12 +272,38 @@
   }
   function renderMessages() {
     const s = current();
-    $('#chat-messages').innerHTML = !s ? '' : s.messages.map((m,i) => `<article class="message ${m.kind==='user'?'user':'assistant'} ${s.recall && i<s.recallStart?'recall-hidden':''}" data-message="${esc(m.id)}"${s.recall&&i<s.recallStart?' aria-hidden="true"':''}>${m.kind==='user'?`<div class="user-text">${esc(m.text)}</div>`:`<div class="assistant-label"><span aria-hidden="true">✦</span> Lingua IA</div><div class="message-content">${content(s,m)}</div>`}</article>`).join('');
+    $('#chat-messages').innerHTML = !s ? '' : s.messages.map((m,i) => `<article data-kind="${esc(m.kind)}" class="message ${m.kind==='user'?'user':'assistant'} ${s.recall && i<s.recallStart?'recall-hidden':''}" data-message="${esc(m.id)}"${s.recall&&i<s.recallStart?' aria-hidden="true"':''}>${m.kind==='user'?`<div class="user-text"><span class="contribution-label">Tu aporte</span>${esc(m.text)}</div>`:`<div class="assistant-label"><span aria-hidden="true">✦</span> Lingua IA</div><div class="message-content">${content(s,m)}</div>`}</article>`).join('');
     $('#recall-banner').hidden = !s?.recall;
+    renderWorkPreview(s);
+  }
+  // A read-only view of the current session: no separate draft or learning state.
+  function renderWorkPreview(s) {
+    const panel = $('#work-preview');
+    panel.hidden = !s || s.task === 'general';
+    $('#map-empty').hidden = Boolean(s);
+    $('#composer-label').textContent = s ? 'Tu consulta o tu próximo intento' : 'O empieza con tu propia idea';
+    if (panel.hidden) return;
+    $('#work-preview-title').textContent = s.task === 'email' ? 'Tu correo, a la vista' : 'La palabra en su contexto';
+    const target = $('#work-preview-content');
+    if (s.recall) {
+      target.innerHTML = '<div class="work-empty"><span aria-hidden="true">↻</span><h3>Ahora, con tus palabras</h3><p>El material está oculto durante este intento. Puedes consultar el apoyo cuando lo necesites.</p></div>';
+      return;
+    }
+    if (s.task === 'email') {
+      target.innerHTML = s.draft
+        ? `<div class="paper-meta"><span>VERSIÓN ACTUAL</span><span>${s.versions.length} ${s.versions.length === 1 ? 'versión' : 'versiones'}</span></div><div class="work-document" lang="en">${esc(s.draft)}</div><p class="small">Las propuestas solo cambian tu texto cuando tú las aceptas.</p>${actions([btn('review','Revisar mi texto'),btn('versions','Comparar versiones'),btn('write','Escribir otra versión')])}`
+        : `<div class="work-empty"><span aria-hidden="true">✎</span><h3>Un espacio para tu texto</h3><p>Cuando compartas tu correo, lo tendrás aquí mientras contrastas expresiones.</p></div>${actions([btn('write','Escribir mi correo'),btn('model','Consultar un modelo')])}`;
+    } else {
+      const w = D.words[s.word];
+      target.innerHTML = w
+        ? `<p class="context-word" lang="en">${esc(w.word)}</p><p class="paper-meta">ORACIÓN DE CONTEXTO</p><blockquote class="work-document" lang="en">${esc(s.context || w.context)}</blockquote><p class="small">Relaciona la palabra con las pistas de la oración. Contrasta su significado en la mesa de práctica.</p>${actions([btn('clue','Consultar una pista'),btn('reading','Ver otra lectura')])}`
+        : '<p>Tu contexto aparecerá al elegir una palabra de práctica.</p>';
+    }
   }
   function render() {
     const s = current(), active = Boolean(s);
     $('#main').className = active ? 'active-chat' : 'home';
+    $('#task-navigation').hidden = !active;
     $('#welcome').hidden = active; $('#conversation').hidden = !active;
     $('#starter-actions').hidden = active; $('#notebook-button').hidden = !active;
     if (s) {
@@ -465,6 +491,9 @@
       case 'demo':demo();return;
       case 'export':exportNotes();return;
       case 'close-dialog':closeDialog();return;
+      case 'insert-example':
+        if(input.value.trim()){notice('Conservé tu mensaje. Deja el campo vacío para insertar el ejemplo.');input.focus();return;}
+        setInput(D.examples.review);notice('Ejemplo insertado. Puedes editarlo y enviarlo para probar la revisión y las versiones.');return;
       case 'starter':chosenTask=el.dataset.task;setInput(D.starters[chosenTask]);notice('Puedes editar o enviar esta idea.');return;
       case 'load-demo':closeDialog();newChat();setInput(D.examples[el.dataset.example]);return;
       case 'resume':persistInput();state.active=el.dataset.id;s=current();chosenTask=null;dismissed='';promptUndo=null;closeDialog();input.value=s.inputDraft||'';notice('Retomaste tu práctica. El contexto y las notas siguen aquí.');afterAction();sizeInput();return;
@@ -522,6 +551,7 @@
   $('#workspace-dialog').addEventListener('close',()=>{panel='';$('[data-action="history"]').setAttribute('aria-expanded','false');});
   $('#workspace-dialog').addEventListener('click',e=>{if(e.target===$('#workspace-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
   document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=Icons[el.dataset.icon]();});
+  $('#work-panel').open=window.matchMedia('(min-width:901px)').matches;
   $('#map-panel').open=window.matchMedia('(min-width:1100px)').matches;
   load();
   for(const s of state.sessions) {

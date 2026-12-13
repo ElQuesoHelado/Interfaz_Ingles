@@ -66,7 +66,7 @@ def main():
     counts=Counter(r['status'] for r in rows)
     body=[paragraph('Lingua IA · Guía de principios IHC','Title'),
           paragraph(runs=run('Alumnos: ',True)+run(AUTHORS)),
-          paragraph('Revisión técnica: 26/11/2026 · Correo y vocabulario · Prototipo local','Caption')]
+          paragraph('Revisión técnica: 12/12/2026 · Correo y vocabulario · Prototipo local','Caption')]
     body.extend(paragraph(p) for p in INTRO.split('\n\n'))
     body+=[paragraph(FORMAT_NOTE),paragraph('Resultado de la revisión','Heading2'),
            paragraph(' · '.join(f'{k}: {v}' for k,v in counts.items())),

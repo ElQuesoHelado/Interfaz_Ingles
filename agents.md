@@ -1,3 +1,11 @@
+# Atajo de ejemplo y Git
+
+Insertar ejemplo prepara TutorData.examples.review sin enviar y conserva cualquier mensaje existente. Acción: insert-example. Rama local interfaz-v5 conserva el historial de v2 y su origin; v2 permanece intacta.
+
+# Variante v5 · 12/12/2026
+
+Creada desde ../v2 por petición del usuario para comparar presentación sin cambiar tareas ni funcionalidades. CSS adicional: css/studio.css; renderWorkPreview() en js/tutor.js presenta estado existente y oculta el material durante recuperación. Panel plegado inicialmente hasta 900 px. Puerto por defecto: 8005. Fundamento: docs/REDISENO_V5.md. comparar.html muestra evidencias de ambas versiones. Mantener pruebas de navegador y capturas secuenciales. Los documentos de HTA y diapositivas son históricos.
+
 # Variante local v2 · 05/12/2026
 
 Petición actual: integrar el eyetracker del usuario en una carpeta independiente. Base de interfaz: cb62616, con mapa de ideas. Motor: proyecto ../eyetracker basado en WebGazer; originales copiados a eyetracker/. Se carga eyetracker/integration.js y css/mirada.css. No se carga WebEyeTrack/BlazeGaze. El adaptador conserva el algoritmo, entrenamiento, validación por persona y supervisión de postura originales; cambia montaje, rutas de recursos e IDs. El mapa de calor ocupa el viewport y se limpia al desplazar. Documentación heredada a continuación.

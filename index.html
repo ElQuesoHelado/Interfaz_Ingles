@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Lingua IA: un espacio de práctica para comprender, probar y reutilizar expresiones en inglés.">
-  <title>Lingua IA · Aprende a tu manera</title>
+  <title>Lingua IA · Taller de inglés · v5</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/mirada.css">
+  <link rel="stylesheet" href="css/studio.css">
 </head>
 <body>
   <a class="skip-link" href="#chat-input">Ir al mensaje</a>
@@ -15,15 +16,24 @@
       <button class="icon-btn" data-action="history" aria-label="Abrir conversaciones" title="Conversaciones" aria-controls="workspace-dialog" aria-expanded="false"><span data-icon="menu"></span></button>
       <a class="brand" href="index.html" aria-label="Lingua IA, inicio"><span class="brand-symbol" aria-hidden="true">li<span>✦</span></span><span>lingua<span class="brand-ai">ia</span></span></a>
     </div>
-    <span class="header-caption">Un espacio para aprender inglés</span>
+    <span class="header-caption">Taller de inglés <span class="version-tag">v5</span></span>
     <div class="header-actions">
       <button class="text-btn" id="mirada-visibility" type="button" aria-pressed="true" title="Ocultar el punto sin detener el registro">Ocultar punto</button>
       <button class="text-btn" id="mirada-toggle" type="button" aria-label="Seguimiento de mirada con WebGazer" title="Seguimiento de mirada" aria-controls="mirada-panel" aria-expanded="false"><span data-icon="eye"></span><span id="mirada-toggle-label">Mirada</span></button>
-      <button class="text-btn" data-action="new" aria-label="Nuevo chat" title="Nuevo chat"><span data-icon="plus"></span><span>Nuevo chat</span></button>
+      <button class="text-btn" data-action="new" aria-label="Nuevo chat" title="Nuevo chat"><span data-icon="plus"></span><span>Nueva práctica</span></button>
       <button class="text-btn" id="notebook-button" data-action="notebook" aria-label="Mi aprendizaje" title="Mi aprendizaje" hidden><span data-icon="book"></span><span>Mi aprendizaje</span></button>
     </div>
   </header>
   <main id="main" class="home">
+    <aside class="studio-nav" aria-label="Herramientas de práctica">
+      <div class="studio-nav-heading"><span class="eyebrow">TU ESPACIO</span><span class="version-tag">v5</span></div>
+      <nav class="studio-links" aria-label="Accesos de práctica">
+        <button class="studio-link" data-action="new"><span data-icon="plus"></span>Nueva práctica</button>
+        <button class="studio-link" data-action="history"><span data-icon="book"></span>Mis conversaciones</button>
+        <button class="studio-link" data-action="demo"><span data-icon="doc"></span>Explorar ejemplos</button>
+      </nav>
+      <div class="nav-separator"></div>
+      <p class="nav-caption">TUS CAMINOS</p>
     <aside id="knowledge-map" class="knowledge-map" aria-label="Mapa de la conversación" hidden>
       <details id="map-panel" open>
         <summary><span class="map-symbol" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M6 12h8a4 4 0 0 0 4-4V7"/><circle cx="6" cy="4" r="3"/><circle cx="6" cy="20" r="3"/><circle cx="18" cy="4" r="3"/></svg></span><span>Tu mapa de ideas<small id="map-count"></small></span><span class="map-toggle" aria-hidden="true">⌄</span></summary>
@@ -35,14 +45,16 @@
         </div>
       </details>
     </aside>
+      <p class="nav-empty" id="map-empty">El mapa de ideas aparecerá al comenzar una práctica. Podrás volver a cualquier paso.</p>
+      <p class="studio-nav-note">A tu ritmo.<br>Puedes consultar, probar y volver atrás.</p>
+    </aside>
     <section id="welcome" aria-labelledby="welcome-title">
-      <div class="welcome-mark" aria-hidden="true">✦</div>
-      <p class="eyebrow">A partir de tus propias ideas</p>
-      <h1 id="welcome-title">¿Qué te gustaría aprender hoy?</h1>
-      <p class="intro">Escribe como te salga. Vamos afinándolo juntos.</p>
+      <div class="welcome-mark" aria-hidden="true">li<span>✦</span></div>
+      <p class="eyebrow">COMPRENDER · PROBAR · REUTILIZAR</p>
+      <h1 id="welcome-title">Tu inglés se construye<br>practicándolo.</h1>
+      <p class="intro">Trabaja con un correo o una palabra en contexto. <br>Compara opciones y encuentra tu propia forma de expresarte.</p>
     </section>
-    <section id="conversation" aria-label="Práctica actual" hidden>
-      <div class="task-navigation">
+      <div class="task-navigation" id="task-navigation" hidden>
         <div class="conversation-heading">
           <div><p class="eyebrow" id="task-label"></p><h1 id="chat-title"></h1></div>
           <button class="text-btn" data-action="change-task">Cambiar tarea</button>
@@ -57,17 +69,28 @@
           </div>
         </details>
       </div>
+    <section id="conversation" aria-label="Práctica actual" hidden>
       <div class="branch-navigation">
         <button class="text-btn" id="previous-node" data-action="previous-node">← Paso anterior</button>
         <span id="current-node-label" class="small"></span>
         <button class="branch-button" data-action="new-branch"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M6 12h8a4 4 0 0 0 4-4V7"/><circle cx="6" cy="4" r="3"/><circle cx="6" cy="20" r="3"/><circle cx="18" cy="4" r="3"/></svg></span> Abrir otra rama</button>
       </div>
       <div id="recall-banner" class="recall-banner" hidden><strong>Un intento sin modelo</strong><p>El material anterior está oculto. Prueba con tus palabras, a tu ritmo.</p><button class="text-btn" data-action="reveal-support">Consultar el apoyo anterior</button></div>
+      <div class="practice-record-heading"><h2>Tu mesa de práctica</h2><span>Consultas, contrastes e intentos</span></div>
       <div id="chat-messages" role="log" aria-label="Mensajes de la práctica" aria-live="polite" aria-relevant="additions"></div>
     </section>
+    <div id="starter-actions" class="starter-actions" aria-label="Ideas para empezar">
+      <button class="starter" data-action="starter" data-task="email"><span class="starter-icon" data-icon="doc"></span><span><strong>Aprender con un correo</strong><small>Explora el tono, contrasta expresiones<br>y escribe con tus palabras.</small><span class="starter-cta">Preparar mi consulta <span aria-hidden="true">↗</span></span></span></button>
+      <button class="starter" data-action="starter" data-task="vocab"><span class="starter-icon" data-icon="book"></span><span><strong>Entender una palabra</strong><small>Parte de una oración, descubre pistas<br>y prueba un significado.</small><span class="starter-cta">Preparar mi consulta <span aria-hidden="true">↗</span></span></span></button>
+    </div>
+    <aside id="work-preview" class="work-preview" aria-labelledby="work-preview-title" hidden>
+      <details id="work-panel" open><summary><span class="work-panel-heading"><span class="eyebrow">MATERIAL DE TRABAJO</span><span class="paper-dot" aria-hidden="true"></span></span><h2 id="work-preview-title">Tu producción</h2></summary>
+      <div id="work-preview-content"></div></details>
+    </aside>
     <div id="composer-area" class="composer-area">
       <div id="prompt-assist" class="prompt-assist" hidden></div>
       <div class="composer-box">
+        <div class="composer-heading"><p class="composer-label" id="composer-label">O empieza con tu propia idea</p><button type="button" class="insert-example" data-action="insert-example" title="Insertar un correo de ejemplo para probar revisión y versiones">Insertar ejemplo</button></div>
         <label class="sr-only" for="chat-input">Escribe tu mensaje o tu intento en inglés</label>
         <textarea id="chat-input" rows="2" maxlength="12000" placeholder="Pregunta, prueba una frase o comparte un texto…"></textarea>
         <div class="composer-toolbar">
@@ -76,14 +99,10 @@
         </div>
       </div>
       <div id="composer-notice" class="composer-notice" role="status"></div>
-      <div id="starter-actions" class="starter-actions" aria-label="Ideas para empezar">
-        <button class="starter" data-action="starter" data-task="email"><span data-icon="doc"></span>Aprender con un correo</button>
-        <button class="starter" data-action="starter" data-task="vocab"><span data-icon="book"></span>Entender una palabra</button>
-      </div>
       <p class="composer-footnote">Enter para enviar <span aria-hidden="true">·</span> Shift + Enter para otra línea</p>
     </div>
   </main>
-  <footer class="app-footer"><div class="tutor-connection"><label for="tutor-mode">Tutor</label><select id="tutor-mode"><option value="examples">Mockeado · diseño original</option><option value="local">Qwen3 local</option></select><span id="tutor-status" role="status">Modo mockeado · respuestas inmediatas</span></div><button class="text-btn" data-action="demo">Explorar ejemplos</button></footer>
+  <footer class="app-footer"><div class="tutor-connection"><label for="tutor-mode">Tutor</label><select id="tutor-mode"><option value="examples">Ejemplos preparados</option><option value="local">Qwen3 local</option></select><span id="tutor-status" role="status">Modo mockeado · respuestas inmediatas</span></div><button class="text-btn" data-action="demo">Explorar ejemplos</button><span class="project-authors">Alumnos: Misael Palomino Rivadeneyra, Jose Alva Cornejo</span></footer>
   <dialog id="workspace-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon-btn" data-action="close-dialog" aria-label="Cerrar panel"><span data-icon="close"></span></button></div><div id="dialog-content"></div></dialog>
   <div id="storage-status" class="storage-status" role="status" hidden></div>
   <div class="sr-only" id="live-region" role="status"></div>

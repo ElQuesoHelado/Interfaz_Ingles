@@ -1,12 +1,14 @@
-# Guía de principios IHC · interfaz conversacional
+# Guía de principios IHC · taller de inglés v5
 
-Revisión técnica: 26/11/2026 · Correo y vocabulario · Prototipo local
+Revisión técnica: 12/12/2026 · Correo y vocabulario · Prototipo local
 
 Alumnos: Misael Palomino Rivadeneyra, Jose Alva Cornejo
 
 Versiones: [Word editable](GUIA_PRINCIPIOS_IHC.docx) · [PDF](GUIA_PRINCIPIOS_IHC.pdf) · [HTML](GUIA_PRINCIPIOS_IHC.html).
 
 Documento base: [Matriz en Word](Matriz_reglas_condicion_Lingua_IA.docx) · [Matriz en PDF](Matriz_reglas_condicion_Lingua_IA.pdf).
+
+Variante v5: presentación en taller con mapa, práctica y material plegable. Fundamento académico y comparación en docs/REDISENO_V5.md. El panel oculta su contenido durante los intentos sin ejemplos. La valoración C6.11 pasa a Parcial por la competencia visual potencial del material repetido.
 
 Fuente principal: Matriz_reglas_condicion_Lingua_IA.docx y su PDF de referencia. Cada entrada conserva el identificador, el nombre, la condición completa y la clasificación original de esa matriz (44 Cumple y 27 No cumple). La valoración actual se hace contra la interfaz vigente y se muestra por separado; no hereda automáticamente el cumplimiento anterior.
 
@@ -24,10 +26,10 @@ Cada ficha sigue este orden: Principio, Por qué, Captura y Principios relaciona
 
 | Estado actual | Cantidad |
 |---|---:|
-| Aplicado | 45 |
+| Aplicado | 44 |
 | Excluido | 2 |
 | Pendiente | 3 |
-| Parcial | 9 |
+| Parcial | 10 |
 | No aplica | 12 |
 
 La matriz original conserva 44 Cumple y 27 No cumple. La valoración actual no modifica esa fuente ni fuerza que sus 44 casos sigan aplicados; se explican las diferencias por regla. Las pruebas funcionales no acreditan comprensión, accesibilidad completa ni reducción de prompts.
@@ -1200,7 +1202,7 @@ Matriz original: **Cumple**. Estado actual: **Aplicado**.
 
 **2. Por qué**
 
-Mensajes, correos, lectura y explicaciones se alinean a la izquierda; solo se centran título inicial y metadatos breves.
+El inicio, los aportes, los correos, la lectura y las explicaciones se alinean a la izquierda.
 
 Localización real: `.message-content`.
 
@@ -1284,7 +1286,7 @@ Matriz original: **Cumple**. Estado actual: **Aplicado**.
 
 **2. Por qué**
 
-El inicio contiene una invitación, un compositor y dos ideas; la ruta y las explicaciones extensas se despliegan a petición.
+El inicio agrupa dos propósitos de práctica y una consulta libre; la ruta y las explicaciones se despliegan a petición. El material se pliega inicialmente hasta 900 px.
 
 Localización real: `#welcome`.
 
@@ -1308,21 +1310,21 @@ Captura del escenario descrito en «Por qué». Es evidencia de diseño del prot
 
 Se deben eliminar palabras, líneas o metadatos repetidos que dificulten distinguir la información importante.
 
-Matriz original: **Cumple**. Estado actual: **Aplicado**.
+Matriz original: **Cumple**. Estado actual: **Parcial**.
 
 **2. Por qué**
 
-No hay panel lateral permanente que repita texto o progreso; la información auxiliar se consulta cuando se necesita.
+La v5 mantiene el texto actual junto a la práctica para contrastarlo. Esa duplicación puede competir por la atención; el panel se puede plegar y comienza cerrado hasta 900 px. Falta evaluar el balance con estudiantes.
 
-Localización real: `#learning-plan`.
+Localización real: `#work-panel`.
 
 **3. Captura**
 
-Captura del escenario descrito en «Por qué». Es evidencia de diseño del prototipo.
+Captura del escenario descrito. Muestra la cobertura parcial; las limitaciones indicadas en «Por qué» siguen pendientes.
 
-![C6.11 · Eliminar la repetición que entierra información](docs/screenshots/actual/01_inicio.png)
+![C6.11 · Eliminar la repetición que entierra información](docs/screenshots/actual/04_revision.png)
 
-[Abrir captura en tamaño completo](docs/screenshots/actual/01_inicio.png).
+[Abrir captura en tamaño completo](docs/screenshots/actual/04_revision.png).
 
 **4. Principios relacionados**
 
