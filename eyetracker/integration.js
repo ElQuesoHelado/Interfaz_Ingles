@@ -53,9 +53,6 @@ function updateControls() {
   $('status-badge').className = `badge${state.recording ? ' recording' : state.ready ? ' active' : ''}`;
   $('participant').textContent = state.participant ? `Participante ${String(state.participant).padStart(3,'0')} · identificación anónima` : 'Sin participante activo';
   $('sample-count').textContent = state.samples.length.toLocaleString('es-PE');
-  const unavailable = state.recording || measuring || !state.samples.some(s => s.in_viewport && s.region !== 'controles');
-  $('show-result').disabled = unavailable;
-  $('show-heat').disabled = unavailable;
 }
 
 function appendScript(src) {
@@ -450,7 +447,6 @@ function toggleRecording() {
   if (!state.eyes || performance.now()-state.frameAt>1000) {notice('No se detectan tus ojos. Centra el rostro antes de registrar.',true); return;}
   if (!checkPosture(performance.now()) || !state.calibrated || !state.headReference) {notice('Mantén la postura de calibración antes de registrar.',true); return;}
   state.recordAt = performance.now(); state.recording = true; segmentId++;
-  setHeatmapVisible(false);
   notice(`Registrando participante ${state.participant}. El mapa muestra las miradas dentro del área de exploración.`);
   updateControls();
 }
@@ -490,23 +486,12 @@ function paintHeatmap() {
 }
 
 function setHeatmapVisible(visible) {
-  if (visible && (state.recording || state.measure)) {
-    notice('Detén el registro para ver el mapa acumulado sobre la interfaz.',true);
-    visible=false;
-  }
-  if (visible) {
-    syncReportOptions();
-    $('report-view').value='all';
-    $('report-minute').value='all'; $('report-from').value='0'; $('report-to').value='';
-    reportRange={from:0,to:Infinity};
-    if (!reportSelection().some(s=>s.in_viewport && s.region!=='controles')) {
-      notice('Este participante no tiene muestras sobre la interfaz.',true);
-      visible=false;
-    }
-  }
   $('show-heat').checked=visible;
   $('heatmap').hidden=!visible;
-  $('hide-result').hidden=!visible;
+  for (const control of [$('show-result'),$('hide-result')]) {
+    control.textContent=visible?'Ocultar mapa de calor':'Mostrar mapa de calor';
+    control.setAttribute('aria-pressed',String(visible));
+  }
   if (visible) {refreshReport(); setPanel(false); $('hide-result').focus();}
 }
 
@@ -560,6 +545,7 @@ function refreshReport() {
     });
   } else renderDensity(canvas,samples);
   $('report-summary').textContent=`${samples.length} muestras · ${visits.length} miradas agrupadas · ${formatDuration(reportRange.from)} a ${Number.isFinite(reportRange.to)?formatDuration(reportRange.to):'fin del registro'}`;
+  $('hide-result').title=$('report-summary').textContent;
   $('export-selection').disabled=!samples.length;
   $('visit-list').replaceChildren(...visits.slice(0,200).map(v=>{
     const li=document.createElement('li');li.value=v.number;
@@ -579,11 +565,12 @@ function setGazeVisible(visible) {
   $('visibility').title=visible?'Ocultar el punto sin detener el registro':'Mostrar el punto de mirada';
 }
 
-function applyReportRange() {
+function applyReportRange(showOverlay=false) {
   const from=Number($('report-from').value),to=$('report-to').value===''?Infinity:Number($('report-to').value);
   if(!Number.isFinite(from)||from<0||to<=from||Number.isNaN(to)){$('report-error').textContent='El fin debe ser mayor que el inicio; usa segundos desde el inicio del registro.';return;}
   reportRange={from:from*1000,to:to*1000};
   $('report-error').textContent='';refreshReport();
+  if (showOverlay) setHeatmapVisible(true);
 }
 
 function exportSelection() {
@@ -634,8 +621,8 @@ $('record').addEventListener('click',toggleRecording);
 $('export').addEventListener('click',exportCSV);
 $('clear').addEventListener('click',clearData);
 $('show-heat').addEventListener('change',() => setHeatmapVisible($('show-heat').checked));
-$('show-result').addEventListener('click',() => setHeatmapVisible(true));
-$('hide-result').addEventListener('click',() => {setHeatmapVisible(false); $('toggle').focus();});
+$('show-result').addEventListener('click',() => setHeatmapVisible($('heatmap').hidden));
+$('hide-result').addEventListener('click',() => setHeatmapVisible($('heatmap').hidden));
 $('heat-radius').addEventListener('input',() => {
   $('heat-radius-value').textContent=`${$('heat-radius').value} px`;
   refreshReport();
@@ -649,7 +636,7 @@ $('visibility').addEventListener('click',()=>setGazeVisible(!$('show-gaze').chec
 $('report-person').addEventListener('change',()=>{reportRange={from:0,to:Infinity};$('report-from').value='0';$('report-to').value='';$('report-minute').value='all';syncReportOptions();refreshReport();});
 $('report-view').addEventListener('change',refreshReport);
 $('report-mode').addEventListener('change',refreshReport);
-$('report-apply').addEventListener('click',()=>{$('report-minute').value='all';applyReportRange();});
+$('report-apply').addEventListener('click',()=>{$('report-minute').value='all';applyReportRange(true);});
 $('report-all').addEventListener('click',()=>{$('report-minute').value='all';$('report-from').value='0';$('report-to').value='';applyReportRange();});
 $('report-minute').addEventListener('change',()=>{
   const minute=$('report-minute').value;

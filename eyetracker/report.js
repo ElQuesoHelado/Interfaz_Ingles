@@ -37,6 +37,8 @@ export function groupVisits(samples) {
 
 export function densityPixels(samples, width, height, radius = 10) {
   const density = new Float32Array(width*height);
+  // Extend the cool, translucent fringe without enlarging the hot core.
+  const outerRadius = radius * 1.15;
   let peak = 0;
   for (let i=0;i<samples.length;i++) {
     const s=samples[i];
@@ -45,10 +47,10 @@ export function densityPixels(samples, width, height, radius = 10) {
     const next=samples[i+1];
     // Cap gaps: a lost face must not turn into sustained attention.
     const weight=next ? Math.min(100,Math.max(1,next.elapsed_ms-s.elapsed_ms))/50 : 1;
-    for(let yy=Math.max(0,Math.floor(y-radius)); yy<Math.min(height,Math.ceil(y+radius)); yy++) {
-      for(let xx=Math.max(0,Math.floor(x-radius)); xx<Math.min(width,Math.ceil(x+radius)); xx++) {
+    for(let yy=Math.max(0,Math.floor(y-outerRadius)); yy<Math.min(height,Math.ceil(y+outerRadius)); yy++) {
+      for(let xx=Math.max(0,Math.floor(x-outerRadius)); xx<Math.min(width,Math.ceil(x+outerRadius)); xx++) {
         const d=((xx-x)**2+(yy-y)**2)/(radius*radius);
-        if(d>1)continue;
+        if(d>1.15**2)continue;
         const at=yy*width+xx;
         density[at]+=Math.exp(-d*4.5)*weight;
         peak=Math.max(peak,density[at]);
@@ -61,11 +63,12 @@ export function densityPixels(samples, width, height, radius = 10) {
   for(let i=0;i<density.length;i++) {
     if(!density[i])continue;
     const intensity=density[i]/peak;
-    if(intensity<.025)continue;
+    if(intensity<.008)continue;
     const position=Math.min(colors.length-1,intensity*(colors.length-1));
     const low=Math.floor(position),high=Math.min(colors.length-1,low+1),mix=position-low;
     for(let c=0;c<3;c++)pixels[i*4+c]=colors[low][c]*(1-mix)+colors[high][c]*mix;
-    pixels[i*4+3]=Math.round(210*Math.min(1,intensity*5));
+    const edgeFade=Math.min(1,(intensity-.008)/.012);
+    pixels[i*4+3]=Math.round(210*Math.min(1,Math.sqrt(intensity*5))*edgeFade);
   }
   return pixels;
 }

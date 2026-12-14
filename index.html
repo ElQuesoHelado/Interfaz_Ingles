@@ -130,9 +130,9 @@
         <div class="validation-result"><span>Error de validación</span><strong id="mirada-accuracy">Sin medir</strong><small id="mirada-accuracy-detail">Distancia al objetivo en píxeles. Menor es mejor.</small></div>
         <hr>
         <label class="toggle"><span>Mostrar punto de mirada</span><input id="mirada-show-gaze" type="checkbox" checked></label>
-        <label class="toggle"><span>Mapa sobre la interfaz al terminar</span><input id="mirada-show-heat" type="checkbox" disabled></label>
-        <button id="mirada-show-result" class="wide" type="button" disabled>Ver mapa sobre la interfaz</button>
-        <p class="small muted">Detén el registro para ver el mapa acumulado de todo el recorrido sobre la interfaz.</p>
+        <label class="toggle"><span>Mapa sobre la interfaz</span><input id="mirada-show-heat" type="checkbox"></label>
+        <button id="mirada-show-result" class="wide" type="button" aria-pressed="false">Mostrar mapa de calor</button>
+        <p class="small muted">Puedes mostrarlo u ocultarlo en cualquier momento, incluso durante el registro. Se conserva el participante, recorrido e intervalo seleccionados.</p>
         <label class="range-label" for="mirada-heat-radius">Cobertura del punto <output id="mirada-heat-radius-value">80 px</output></label>
         <input id="mirada-heat-radius" type="range" min="30" max="150" step="5" value="80">
         <p class="small muted">Amplía el área de color de cada muestra del mapa.</p>
@@ -151,6 +151,7 @@
 <label for="mirada-report-minute">Periodo</label><select id="mirada-report-minute"><option value="all">Todo el registro</option><option value="0">Primer minuto · 00:00–01:00</option></select>
 <div class="report-time-range"><label>Desde (segundos)<input id="mirada-report-from" type="number" min="0" step="0.1" value="0"></label><label>Hasta (segundos)<input id="mirada-report-to" type="number" min="0.1" step="0.1" placeholder="Fin del registro"></label></div>
 <div class="action-row"><button id="mirada-report-apply">Aplicar intervalo</button><button id="mirada-report-all">Ver todo</button></div>
+<p class="small muted">Aplicar intervalo muestra ese periodo sobre la interfaz. Ver todo recupera todo el tiempo de registro.</p>
 <p id="mirada-report-error" class="small" role="alert"></p>
 <label for="mirada-report-mode">Visualización</label><select id="mirada-report-mode"><option value="heat">Mapa de calor</option><option value="path">Recorrido numerado</option></select>
 <canvas id="mirada-report-canvas" width="320" height="200" role="img" aria-label="Reporte espacial de las muestras registradas"></canvas>
@@ -164,7 +165,7 @@
 <p class="small muted">Basado en tu proyecto Mirada Lab · WebGazer. Necesita internet o los recursos locales.</p>
 </section>
 <div id="mirada-stage" class="mirada-stage" aria-hidden="true"><canvas id="mirada-heatmap" hidden></canvas></div>
-<button id="mirada-hide-result" class="mirada-hide-result" type="button" hidden>Ocultar mapa de calor</button>
+<button id="mirada-hide-result" class="mirada-hide-result" type="button" aria-pressed="false">Mostrar mapa de calor</button>
 <div hidden><input id="mirada-image-upload" type="file"><button id="mirada-reset-stimulus"></button><img id="mirada-custom-stimulus" alt=""><div id="mirada-default-stimulus"></div></div>
 <div id="mirada-gaze-dot" hidden aria-hidden="true"></div>
 <section id="mirada-calibration-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="mirada-calibration-title"><div id="mirada-calibration-instructions" class="calibration-instructions"><p class="eyebrow" id="mirada-calibration-kind">CALIBRACIÓN</p><h2 id="mirada-calibration-title">Mira el punto verde</h2><p id="mirada-calibration-message">Mantén la cabeza quieta. No necesitas hacer clic.</p><progress id="mirada-calibration-progress" max="9" value="0"></progress><p id="mirada-calibration-counter">Punto 1 de 9</p><button id="mirada-cancel-calibration">Cancelar (Esc)</button></div><div id="mirada-target" aria-hidden="true"><span></span></div></section>
