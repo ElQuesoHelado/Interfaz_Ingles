@@ -79,6 +79,7 @@ tests=r'''
   check($('visibility').textContent==='Mostrar punto','visibility button reflects hidden state');
   setGazeVisible(true);check(state.recording&&$('show-gaze').checked,'point can be re-enabled without stopping recording');
   state.recording=false;setPanel(true);
+  check($('heat-radius').value==='150'&&$('heat-radius').max==='300','heatmap starts larger and allows extra coverage');
   resizeHeatmap();
   state.recording=true;updateControls();
   check(!$('show-result').disabled&&!$('show-heat').disabled,'overlay controls remain available while recording');
@@ -101,7 +102,7 @@ tests=r'''
   $('hide-result').click();setPanel(true);
   $('report-from').value='60';$('report-to').value='60.2';$('report-apply').click();
   check(!$('heatmap').hidden&&$('panel').hidden&&reportSelection().length===2,'apply interval directly displays selected period on interface');
-  check(overlay.getContext('2d').getImageData(Math.floor(.4*overlay.width),Math.floor(.45*overlay.height),1,1).data[3]===0,'interval excludes heat from another time');
+  check(overlay.getContext('2d').getImageData(Math.floor(.2*overlay.width),Math.floor(.7*overlay.height),1,1).data[3]===0,'interval excludes heat from another time');
   check(overlay.getContext('2d').getImageData(Math.floor(.7*overlay.width),Math.floor(.35*overlay.height),1,1).data[3]>0,'interval paints its own heat');
   $('hide-result').click();$('hide-result').click();
   check(reportRange.from===60000&&reportRange.to===60200&&reportSelection().length===2,'hide and show preserve selected interval');
@@ -117,10 +118,10 @@ tests=r'''
     return count;
   };
   const smaller=coverage();
-  $('heat-radius').value='150';$('heat-radius').dispatchEvent(new Event('input'));
-  check(coverage()>smaller&&$('heat-radius-value').textContent==='150 px','larger point covers more interface area');
+  $('heat-radius').value='300';$('heat-radius').dispatchEvent(new Event('input'));
+  check(coverage()>smaller&&$('heat-radius-value').textContent==='300 px','larger point covers more interface area');
   check(state.samples.length===sampleCount,'changing coverage preserves original samples');
-  $('heat-radius').value='80';$('heat-radius').dispatchEvent(new Event('input'));
+  $('heat-radius').value='150';$('heat-radius').dispatchEvent(new Event('input'));
   $('hide-result').click();
   check($('heatmap').hidden&&!$('hide-result').hidden&&$('hide-result').getAttribute('aria-pressed')==='false','floating button stays available after hiding overlay');
   $('show-result').click();window.dispatchEvent(new Event('scroll'));

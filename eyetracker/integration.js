@@ -473,7 +473,7 @@ function renderDensity(canvas,samples) {
   const lctx=layer.getContext('2d');
   const image=lctx.createImageData(layer.width,layer.height);
   const sourceWidth=samples[0]?.viewport_width || innerWidth;
-  const radius=Number($('heat-radius').value) || 80;
+  const radius=Number($('heat-radius').value) || 150;
   image.data.set(densityPixels(samples,layer.width,layer.height,Math.max(1,240*radius/sourceWidth)));
   lctx.putImageData(image,0,0);
   ctx.imageSmoothingEnabled=true;
