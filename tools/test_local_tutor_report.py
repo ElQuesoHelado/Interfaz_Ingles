@@ -104,6 +104,29 @@ tests=r'''
   check(!$('heatmap').hidden&&$('panel').hidden&&reportSelection().length===2,'apply interval directly displays selected period on interface');
   check(overlay.getContext('2d').getImageData(Math.floor(.2*overlay.width),Math.floor(.7*overlay.height),1,1).data[3]===0,'interval excludes heat from another time');
   check(overlay.getContext('2d').getImageData(Math.floor(.7*overlay.width),Math.floor(.35*overlay.height),1,1).data[3]>0,'interval paints its own heat');
+  const originalClick=HTMLAnchorElement.prototype.click;
+  const originalPNG=HTMLCanvasElement.prototype.toDataURL;
+  let downloaded=null,exportCanvas=null;
+  try {
+    HTMLAnchorElement.prototype.click=function(){downloaded={name:this.download,url:this.href};};
+    HTMLCanvasElement.prototype.toDataURL=function(...args){exportCanvas=this;return originalPNG.apply(this,args);};
+    check(!$('export-png').disabled,'PNG export enabled for the chosen interval');
+    $('export-png').click();
+  } finally {
+    HTMLAnchorElement.prototype.click=originalClick;
+    HTMLCanvasElement.prototype.toDataURL=originalPNG;
+  }
+  check(downloaded?.name.includes('P001-todo-60s-60-2s-')&&downloaded.name.endsWith('.png'),'PNG filename identifies participant, route and applied interval');
+  check(downloaded.url.startsWith('data:image/png;base64,'),'download contains encoded PNG');
+  const png=Uint8Array.from(atob(downloaded.url.split(',')[1]),c=>c.charCodeAt(0));
+  check(png.slice(0,8).join(',')==='137,80,78,71,13,10,26,10','export is a valid PNG file');
+  const header=new DataView(png.buffer);
+  check(header.getUint32(16)===innerWidth&&header.getUint32(20)===innerHeight,'PNG preserves recorded viewport resolution');
+  const pngContext=exportCanvas.getContext('2d');
+  check(pngContext.getImageData(0,0,1,1).data[3]===0,'PNG background is transparent');
+  check(pngContext.getImageData(Math.floor(.2*exportCanvas.width),Math.floor(.7*exportCanvas.height),1,1).data[3]===0,'PNG excludes samples outside the applied interval');
+  check(pngContext.getImageData(Math.floor(.7*exportCanvas.width),Math.floor(.35*exportCanvas.height),1,1).data[3]>0,'PNG includes selected heat even when report shows numbered path');
+  check(reportRange.from===60000&&reportRange.to===60200&&$('report-mode').value==='path','PNG export preserves filters and visualization');
   $('hide-result').click();$('hide-result').click();
   check(reportRange.from===60000&&reportRange.to===60200&&reportSelection().length===2,'hide and show preserve selected interval');
   state.recording=true;updateControls();
@@ -130,6 +153,7 @@ tests=r'''
   paintHeatmap();
   check(!$('heatmap').hidden&&reportSelection().length===25,'chat changes preserve the accumulated map');
   clearData();
+  check($('export-png').disabled,'PNG export disabled when no samples remain');
   check($('heatmap').hidden&&!$('show-result').disabled&&!state.samples.length,'clearing data hides overlay but keeps toggle available');
   $('hide-result').click();
   check(!$('heatmap').hidden&&!state.recording,'map can be shown before any samples exist');

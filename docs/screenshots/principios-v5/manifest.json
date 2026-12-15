@@ -1,0 +1,275 @@
+{
+  "inicio": {
+    "path": "docs/screenshots/principios-v5/inicio.png",
+    "width": 832,
+    "height": 130,
+    "selectors": [
+      "#welcome-title",
+      "#welcome .welcome-copy"
+    ],
+    "excludes": "Mirada"
+  },
+  "entradas": {
+    "path": "docs/screenshots/principios-v5/entradas.png",
+    "width": 832,
+    "height": 249,
+    "selectors": [
+      "#starter-actions"
+    ],
+    "excludes": "Mirada"
+  },
+  "cabecera": {
+    "path": "docs/screenshots/principios-v5/cabecera.png",
+    "width": 159,
+    "height": 55,
+    "selectors": [
+      ".header-actions"
+    ],
+    "excludes": "Mirada"
+  },
+  "sugerencia": {
+    "path": "docs/screenshots/principios-v5/sugerencia.png",
+    "width": 832,
+    "height": 202,
+    "selectors": [
+      "#prompt-assist"
+    ],
+    "excludes": "Mirada"
+  },
+  "ejemplo": {
+    "path": "docs/screenshots/principios-v5/ejemplo.png",
+    "width": 790,
+    "height": 136,
+    "selectors": [
+      "#example-guide"
+    ],
+    "excludes": "Mirada"
+  },
+  "comparacion": {
+    "path": "docs/screenshots/principios-v5/comparacion.png",
+    "width": 774,
+    "height": 364,
+    "selectors": [
+      ".comparison"
+    ],
+    "excludes": "Mirada"
+  },
+  "revision": {
+    "path": "docs/screenshots/principios-v5/revision.png",
+    "width": 774,
+    "height": 236,
+    "selectors": [
+      ".correction-card .badge",
+      ".correction-card h2",
+      ".correction-card .diff-line",
+      ".correction-card .diff-line.proposal"
+    ],
+    "excludes": "Mirada"
+  },
+  "gramatica": {
+    "path": "docs/screenshots/principios-v5/gramatica.png",
+    "width": 114,
+    "height": 41,
+    "selectors": [
+      ".badge.grammar"
+    ],
+    "excludes": "Mirada"
+  },
+  "tono": {
+    "path": "docs/screenshots/principios-v5/tono.png",
+    "width": 63,
+    "height": 41,
+    "selectors": [
+      ".badge.tone"
+    ],
+    "excludes": "Mirada"
+  },
+  "explicacion": {
+    "path": "docs/screenshots/principios-v5/explicacion.png",
+    "width": 774,
+    "height": 111,
+    "selectors": [
+      ".correction-card .rule"
+    ],
+    "excludes": "Mirada"
+  },
+  "decisiones": {
+    "path": "docs/screenshots/principios-v5/decisiones.png",
+    "width": 774,
+    "height": 53,
+    "selectors": [
+      ".correction-card .actions"
+    ],
+    "excludes": "Mirada"
+  },
+  "decision_aplicada": {
+    "path": "docs/screenshots/principios-v5/decision_aplicada.png",
+    "width": 774,
+    "height": 116,
+    "selectors": [
+      ".correction-card .note",
+      ".correction-card .actions"
+    ],
+    "excludes": "Mirada"
+  },
+  "vocabulario": {
+    "path": "docs/screenshots/principios-v5/vocabulario.png",
+    "width": 774,
+    "height": 188,
+    "selectors": [
+      ".word-detail .eyebrow",
+      ".word-detail blockquote",
+      ".word-detail .diff-line"
+    ],
+    "excludes": "Mirada"
+  },
+  "lectura": {
+    "path": "docs/screenshots/principios-v5/lectura.png",
+    "width": 774,
+    "height": 79,
+    "selectors": [
+      ".reading-card .reading"
+    ],
+    "excludes": "Mirada"
+  },
+  "recuperacion": {
+    "path": "docs/screenshots/principios-v5/recuperacion.png",
+    "width": 816,
+    "height": 160,
+    "selectors": [
+      "#recall-banner"
+    ],
+    "excludes": "Mirada"
+  },
+  "etapas": {
+    "path": "docs/screenshots/principios-v5/etapas.png",
+    "width": 816,
+    "height": 283,
+    "selectors": [
+      "#learning-plan"
+    ],
+    "excludes": "Mirada"
+  },
+  "historial": {
+    "path": "docs/screenshots/principios-v5/historial.png",
+    "width": 319,
+    "height": 107,
+    "selectors": [
+      ".history-group"
+    ],
+    "excludes": "Mirada"
+  },
+  "modal": {
+    "path": "docs/screenshots/principios-v5/modal.png",
+    "width": 578,
+    "height": 204,
+    "selectors": [
+      ".dialog-header",
+      ".metrics"
+    ],
+    "excludes": "Mirada"
+  },
+  "aportes": {
+    "path": "docs/screenshots/principios-v5/aportes.png",
+    "width": 578,
+    "height": 127,
+    "selectors": [
+      ".evidence"
+    ],
+    "excludes": "Mirada"
+  },
+  "ejemplos": {
+    "path": "docs/screenshots/principios-v5/ejemplos.png",
+    "width": 578,
+    "height": 192,
+    "selectors": [
+      ".demo-group>h3",
+      ".demo-group .demo-card"
+    ],
+    "excludes": "Mirada"
+  },
+  "expresion": {
+    "path": "docs/screenshots/principios-v5/expresion.png",
+    "width": 774,
+    "height": 196,
+    "selectors": [
+      ".language-lesson .comparison"
+    ],
+    "excludes": "Mirada"
+  },
+  "cierre": {
+    "path": "docs/screenshots/principios-v5/cierre.png",
+    "width": 816,
+    "height": 211,
+    "selectors": [
+      ".finish-summary"
+    ],
+    "excludes": "Mirada"
+  },
+  "atajos": {
+    "path": "docs/screenshots/principios-v5/atajos.png",
+    "width": 832,
+    "height": 32,
+    "selectors": [
+      ".composer-footnote"
+    ],
+    "excludes": "Mirada"
+  },
+  "modo": {
+    "path": "docs/screenshots/principios-v5/modo.png",
+    "width": 702,
+    "height": 119,
+    "selectors": [
+      "#stage-position",
+      "#task-label"
+    ],
+    "excludes": "Mirada"
+  },
+  "mapa": {
+    "path": "docs/screenshots/principios-v5/mapa.png",
+    "width": 207,
+    "height": 93,
+    "selectors": [
+      ".idea-tree"
+    ],
+    "excludes": "Mirada"
+  },
+  "movil": {
+    "path": "docs/screenshots/principios-v5/movil.png",
+    "width": 340,
+    "height": 286,
+    "selectors": [
+      ".composer-heading",
+      "#example-guide"
+    ],
+    "excludes": "Mirada"
+  },
+  "guardar": {
+    "path": "docs/screenshots/principios-v5/guardar.png",
+    "width": 774,
+    "height": 53,
+    "selectors": [
+      ".word-detail .actions"
+    ],
+    "excludes": "Mirada"
+  },
+  "material": {
+    "path": "docs/screenshots/principios-v5/material.png",
+    "width": 276,
+    "height": 232,
+    "selectors": [
+      "#work-preview .paper-meta",
+      "#work-preview .work-document"
+    ],
+    "excludes": "Mirada"
+  },
+  "error": {
+    "path": "docs/screenshots/principios-v5/error.png",
+    "width": 816,
+    "height": 91,
+    "selectors": [
+      "[role=alert]"
+    ],
+    "excludes": "Mirada"
+  }
+}

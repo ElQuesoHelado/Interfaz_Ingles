@@ -1,0 +1,1050 @@
+{
+  "title": "Análisis de tareas de la interfaz mockeada de Lingua IA",
+  "authors": "Misael Palomino Rivadeneyra, Jose Alva Cornejo",
+  "original": "HTA_unificado_sin_IA_v7.pdf",
+  "original_sha256": "64aab6eff718b71117635c1051c8020c74c79f42dc3d63f661929f5c9d82e2d3",
+  "users": [
+    [
+      "Edad, cultura e idioma",
+      "Tiene entre 18 y 25 años y estudia en un contexto universitario hispanohablante. Su idioma principal es el español y aprende inglés como idioma adicional. Puede comprender textos generales en inglés, aunque algunas palabras, expresiones o estructuras todavía le generan dudas."
+    ],
+    [
+      "Educación",
+      "Cursa estudios superiores y tiene experiencia leyendo y escribiendo en español para fines académicos. Está familiarizado con redactar correos y textos para sus cursos. Su escritura en inglés está en desarrollo y puede variar según el tema y el tipo de texto."
+    ],
+    [
+      "Conocimientos específicos",
+      "Cuenta con conocimientos básicos e intermedios de gramática inglesa, próximos al nivel B1–B2. Puede comprender una idea general y elaborar borradores, pero necesita comprobar vocabulario contextual, combinaciones de palabras, formalidad y claridad. Debe distinguir una elección de registro de un error gramatical y de un cambio de significado."
+    ],
+    [
+      "Limitaciones físicas y mentales",
+      "La información disponible no permite afirmar que todos los estudiantes carecen de limitaciones o necesidades de accesibilidad. No se presupone que todos perciban, lean o interactúen de la misma manera."
+    ],
+    [
+      "Experiencia con la tecnología",
+      "Tiene experiencia con herramientas digitales de estudio y puede formular consultas escritas o revisar respuestas. En esta interfaz recibe material preparado, con sugerencias editables y respuestas inmediatas. No necesita instalar ni ejecutar Qwen para utilizar el modo mockeado."
+    ],
+    [
+      "Motivación y actitud",
+      "Busca mejorar su inglés para resolver actividades académicas y desenvolverse con mayor seguridad. El alcance se centra en quien quiere comprender, comprobar y reutilizar lo obtenido. Puede trabajar con rapidez, pero recibir o entregar un texto sin revisarlo no demuestra aprendizaje. Puede frustrarse ante explicaciones ambiguas o cambios que perjudican partes que ya funcionaban."
+    ],
+    [
+      "Experiencia en el aprendizaje del inglés",
+      "Combina sus conocimientos con modelos, apuntes, fuentes de consulta y ayuda de otras personas. Puede conocer una regla sin aplicarla con seguridad. Necesita explicar sus elecciones, producir expresiones propias, recuperarlas sin el modelo y transferirlas a otra situación."
+    ],
+    [
+      "Ambiente y contexto de estudio",
+      "Puede estudiar en casa, en la universidad u otros espacios y alternar lectura, redacción y consulta de recursos. Los horarios, dispositivos y condiciones de estudio no están confirmados para todos los estudiantes. Se consideran sesiones interrumpidas y la recuperación del contexto, las notas y las dudas al retomar."
+    ],
+    [
+      "Relaciones y patrones de comunicación",
+      "Puede escribir a docentes, compañeros o equipos académicos. La práctica de correo considera intención, relación y datos conocidos del destinatario. La interfaz activa incluye correo y vocabulario; no ofrece una tarea independiente de conversación oral ni un chat de entrevista. Este perfil procede del análisis previo y no acredita una nueva investigación de usuarios."
+    ]
+  ],
+  "root": {
+    "title": "Realizar una sesión en la interfaz mockeada de Lingua IA",
+    "plan": "Comenzar con 1 para una consulta nueva o 4 para retomar una práctica existente. Elegir 2 ante una necesidad de correo o 3 ante una dificultad léxica; se permite abrir una conversación independiente para cambiar de actividad. Intercalar 4 para versiones, ramas, notas o cierre. Repetir los apoyos según la duda y finalizar con una producción o una necesidad pendiente identificada, sin certificar dominio.",
+    "children": [
+      {
+        "title": "Preparar una consulta de aprendizaje",
+        "plan": "Realizar 1.1 y 1.2; usar 1.3 si resulta útil y continuar con 1.4. El modo mockeado ofrece material preparado. Ante información insuficiente, volver a 1.2. Finalizar con una consulta enviada y una actividad identificada.",
+        "children": [
+          {
+            "title": "Seleccionar el modo mockeado",
+            "id": "1.1",
+            "timing": {
+              "included_in": "1",
+              "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+            }
+          },
+          {
+            "title": "Expresar una necesidad de aprendizaje",
+            "plan": "Elegir 1.2.1 para una consulta propia o 1.2.2 para explorar material preparado. Aplicar 1.2.3 sobre el mensaje resultante. Si faltan intención, destinatario u oración, incorporarlos antes de continuar; no inventar datos del caso.",
+            "children": [
+              {
+                "title": "Escribir una consulta propia",
+                "id": "1.2.1",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por consulta propia; alternativa a elegir una idea preparada."
+                }
+              },
+              {
+                "title": "Elegir una idea de inicio",
+                "id": "1.2.2",
+                "timing": {
+                  "min_seconds": 10,
+                  "max_seconds": 25,
+                  "note": "Por elección de una idea; alternativa a redactar desde cero."
+                }
+              },
+              {
+                "title": "Precisar el contexto de la consulta",
+                "id": "1.2.3",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por ampliación de intención, destinatario u oración."
+                }
+              }
+            ],
+            "id": "1.2",
+            "timing": {
+              "min_seconds": 60,
+              "max_seconds": 120,
+              "note": "Elegir consulta propia o idea preparada y precisar el contexto; no sumar las dos vías de inicio."
+            }
+          },
+          {
+            "title": "Valorar una sugerencia contextual",
+            "plan": "Realizar 1.3.1. Si la sugerencia ayuda, aplicar 1.3.2 y, de necesitar cambios, 1.3.3; si no aporta, elegir 1.3.4. Usar 1.3.5 solo si no se editó después de incorporarla; de otro modo editar manualmente. Enviar sigue siendo una decisión de 1.4.",
+            "children": [
+              {
+                "title": "Leer la sugerencia del mensaje",
+                "id": "1.3.1",
+                "timing": {
+                  "min_seconds": 10,
+                  "max_seconds": 20,
+                  "note": "Por sugerencia leída."
+                }
+              },
+              {
+                "title": "Añadir la sugerencia al mensaje",
+                "id": "1.3.2",
+                "timing": {
+                  "included_in": "1.3",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Editar el mensaje preparado",
+                "id": "1.3.3",
+                "timing": {
+                  "min_seconds": 20,
+                  "max_seconds": 45,
+                  "note": "Por edición del mensaje; solo si se necesita."
+                }
+              },
+              {
+                "title": "Descartar la sugerencia",
+                "id": "1.3.4",
+                "timing": {
+                  "included_in": "1.3",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Deshacer la incorporación de la sugerencia",
+                "id": "1.3.5",
+                "timing": {
+                  "included_in": "1.3",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              }
+            ],
+            "id": "1.3",
+            "timing": {
+              "min_seconds": 30,
+              "max_seconds": 75,
+              "note": "Leer y escoger una vía: añadir, editar o descartar; deshacer es opcional."
+            }
+          },
+          {
+            "title": "Confirmar la actividad de la consulta",
+            "plan": "Realizar 1.4.1 cuando el mensaje represente la intención propia; después 1.4.2. Aplicar 1.4.3 si la actividad es ambigua o incorrecta. Continuar en 2 para correo o 3 para vocabulario; conservar el mensaje aunque deba corregirse su categoría.",
+            "children": [
+              {
+                "title": "Enviar la consulta",
+                "id": "1.4.1",
+                "timing": {
+                  "included_in": "1.4",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Reconocer la actividad del chat",
+                "id": "1.4.2",
+                "timing": {
+                  "included_in": "1.4",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Corregir la actividad asignada",
+                "id": "1.4.3",
+                "timing": {
+                  "included_in": "1.4",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              }
+            ],
+            "id": "1.4",
+            "timing": {
+              "min_seconds": 15,
+              "max_seconds": 30,
+              "note": "Enviar y reconocer la actividad; contempla una corrección breve si hace falta."
+            }
+          }
+        ],
+        "id": "1",
+        "timing": {
+          "min_seconds": 120,
+          "max_seconds": 240,
+          "note": "Consulta nueva con contexto, una sugerencia y confirmación; incluye las operaciones breves de esta rama."
+        }
+      },
+      {
+        "title": "Aprender expresiones para correos en inglés",
+        "plan": "Realizar 2.1 para precisar intención, destinatario y dificultad. Consultar 2.2 cuando falta comprender un recurso; pasar directamente a 2.3 si ya existe un borrador. Aplicar 2.4 solo sobre los fragmentos reconocidos. Usar 2.5 para recuperación y 2.6 para transferencia cuando resulte pertinente. Se permite volver a cualquier apoyo; cambiar de etapa no acredita aprendizaje.",
+        "children": [
+          {
+            "title": "Precisar el contexto comunicativo del correo",
+            "id": "2.1",
+            "timing": {
+              "min_seconds": 30,
+              "max_seconds": 60,
+              "note": "Por situación comunicativa: intención, relación y dificultad."
+            }
+          },
+          {
+            "title": "Comprender una alternativa de expresión",
+            "plan": "Elegir entre 2.2.1, 2.2.2, 2.2.3, 2.2.4 y 2.2.5 según la dificultad, sin obligación de recorrerlos todos. Consultar el patrón de estructura cuando sea necesario. Aplicar 2.2.6 sobre el recurso elegido; si la explicación se apoya solo en palabras difíciles, volver al contraste de intención y relación.",
+            "children": [
+              {
+                "title": "Contrastar expresiones de asunto",
+                "id": "2.2.1",
+                "timing": {
+                  "min_seconds": 45,
+                  "max_seconds": 90,
+                  "note": "Por par de expresiones de asunto; alternativa según la dificultad."
+                }
+              },
+              {
+                "title": "Relacionar un saludo con su destinatario",
+                "id": "2.2.2",
+                "timing": {
+                  "min_seconds": 45,
+                  "max_seconds": 90,
+                  "note": "Por contraste de saludos y destinatario."
+                }
+              },
+              {
+                "title": "Comparar formas de petición",
+                "id": "2.2.3",
+                "timing": {
+                  "min_seconds": 45,
+                  "max_seconds": 90,
+                  "note": "Por contraste de dos peticiones."
+                }
+              },
+              {
+                "title": "Distinguir una razón de una finalidad",
+                "id": "2.2.4",
+                "timing": {
+                  "min_seconds": 60,
+                  "max_seconds": 120,
+                  "note": "Por contraste entre razón y finalidad."
+                }
+              },
+              {
+                "title": "Interpretar la función de un cierre",
+                "id": "2.2.5",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por contraste de fórmulas de cierre."
+                }
+              },
+              {
+                "title": "Explicar la elección de una expresión",
+                "id": "2.2.6",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por explicación breve del recurso elegido."
+                }
+              }
+            ],
+            "id": "2.2",
+            "timing": {
+              "min_seconds": 90,
+              "max_seconds": 180,
+              "note": "Un recurso elegido entre 2.2.1–2.2.5 y su explicación en 2.2.6; no recorrer necesariamente los cinco."
+            }
+          },
+          {
+            "title": "Producir un texto propio",
+            "plan": "Usar 2.3.1 para una producción nueva o 2.3.2 para un borrador existente; continuar con 2.3.3. Aplicar 2.3.4 si se necesita otra formulación. La práctica de una expresión aislada se conserva como intento separado y no reemplaza automáticamente el borrador del correo.",
+            "children": [
+              {
+                "title": "Redactar una petición propia",
+                "id": "2.3.1",
+                "timing": {
+                  "min_seconds": 90,
+                  "max_seconds": 180,
+                  "note": "Por texto breve de 3–6 líneas; alternativa al borrador existente."
+                }
+              },
+              {
+                "title": "Compartir un borrador existente",
+                "id": "2.3.2",
+                "timing": {
+                  "min_seconds": 15,
+                  "max_seconds": 30,
+                  "note": "Pegar un borrador ya disponible; no incluye producirlo fuera de la interfaz."
+                }
+              },
+              {
+                "title": "Reconocer la versión guardada del borrador",
+                "id": "2.3.3",
+                "timing": {
+                  "included_in": "2.3",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Reformular la producción propia",
+                "id": "2.3.4",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 90,
+                  "note": "Por reformulación del texto; opcional."
+                }
+              }
+            ],
+            "id": "2.3",
+            "timing": {
+              "min_seconds": 120,
+              "max_seconds": 240,
+              "note": "Redactar o compartir un borrador breve y, si hace falta, reformularlo. No sumar ambas vías de entrada."
+            }
+          },
+          {
+            "title": "Resolver una propuesta de revisión",
+            "plan": "Realizar 2.4.1; si existen propuestas disponibles, continuar con 2.4.2 y 2.4.3. Aplicar 2.4.4 solo sobre el fragmento elegido. Usar 2.4.5 si se desea reconsiderar una decisión. Si no hay una regla para el texto, conservarlo como producción pendiente de revisión; no interpretar la ausencia de propuestas como corrección demostrada.",
+            "children": [
+              {
+                "title": "Solicitar la revisión del borrador",
+                "id": "2.4.1",
+                "timing": {
+                  "included_in": "2.4",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Comprender la diferencia propuesta",
+                "plan": "Realizar 2.4.2.1 sobre el mismo fragmento antes de 2.4.2.2; continuar con 2.4.2.3. Si no se entiende el efecto, regresar a la explicación o al apoyo de 2.2 antes de decidir. La comparación se limita a propuestas preparadas reconocidas por la demo.",
+                "children": [
+                  {
+                    "title": "Comparar el fragmento original con la propuesta",
+                    "id": "2.4.2.1",
+                    "timing": {
+                      "min_seconds": 20,
+                      "max_seconds": 40,
+                      "note": "Por comparación original/propuesta."
+                    }
+                  },
+                  {
+                    "title": "Consultar la explicación del cambio",
+                    "id": "2.4.2.2",
+                    "timing": {
+                      "min_seconds": 20,
+                      "max_seconds": 40,
+                      "note": "Por explicación consultada."
+                    }
+                  },
+                  {
+                    "title": "Distinguir gramática de cortesía",
+                    "id": "2.4.2.3",
+                    "timing": {
+                      "min_seconds": 20,
+                      "max_seconds": 40,
+                      "note": "Por identificación del efecto gramatical o de cortesía."
+                    }
+                  }
+                ],
+                "id": "2.4.2",
+                "timing": {
+                  "min_seconds": 60,
+                  "max_seconds": 120,
+                  "note": "Por propuesta; comprende comparación, explicación y distinción del tipo de cambio."
+                }
+              },
+              {
+                "title": "Justificar una elección de redacción",
+                "id": "2.4.3",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por justificación breve de una decisión."
+                }
+              },
+              {
+                "title": "Decidir sobre el fragmento revisado",
+                "plan": "Elegir 2.4.4.1 cuando la propuesta conserva la intención y resulta pertinente, o 2.4.4.2 cuando se prefiere la formulación propia. Comprobar el resultado antes de resolver otra propuesta. Si el texto ya cambió y no coincide con el fragmento, volver a 2.4.1 sobre la versión vigente.",
+                "children": [
+                  {
+                    "title": "Aplicar una sugerencia",
+                    "id": "2.4.4.1",
+                    "timing": {
+                      "included_in": "2.4.4",
+                      "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                    }
+                  },
+                  {
+                    "title": "Conservar la frase original",
+                    "id": "2.4.4.2",
+                    "timing": {
+                      "included_in": "2.4.4",
+                      "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                    }
+                  }
+                ],
+                "id": "2.4.4",
+                "timing": {
+                  "min_seconds": 15,
+                  "max_seconds": 30,
+                  "note": "Elegir aplicar o conservar y comprobar el resultado; no sumar ambas alternativas."
+                }
+              },
+              {
+                "title": "Deshacer una decisión de revisión",
+                "id": "2.4.5",
+                "timing": {
+                  "included_in": "2.4",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              }
+            ],
+            "id": "2.4",
+            "timing": {
+              "min_seconds": 120,
+              "max_seconds": 240,
+              "note": "Una propuesta reconocida: comparar, consultar explicación, justificar y decidir. Repetir el bloque por otra propuesta."
+            }
+          },
+          {
+            "title": "Recuperar una expresión sin el modelo",
+            "plan": "Realizar 2.5.1 antes de 2.5.2; aplicar 2.5.3 para hacer explícito el criterio. Usar 2.5.4 únicamente si hace falta ayuda y 2.5.5 después del intento. Si se consultó apoyo, conservar esa condición en la evidencia; si persiste la duda, volver a 2.2. El intento no recibe una calificación automática.",
+            "children": [
+              {
+                "title": "Activar la recuperación sin ejemplos",
+                "id": "2.5.1",
+                "timing": {
+                  "included_in": "2.5",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Escribir una expresión recordada",
+                "id": "2.5.2",
+                "timing": {
+                  "min_seconds": 60,
+                  "max_seconds": 120,
+                  "note": "Por expresión recordada sin el modelo."
+                }
+              },
+              {
+                "title": "Explicar el tono elegido",
+                "id": "2.5.3",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por explicación del tono."
+                }
+              },
+              {
+                "title": "Consultar el apoyo anterior",
+                "id": "2.5.4",
+                "timing": {
+                  "min_seconds": 20,
+                  "max_seconds": 45,
+                  "note": "Por consulta del apoyo, solo si se necesita."
+                }
+              },
+              {
+                "title": "Contrastar el intento con el ejemplo",
+                "id": "2.5.5",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por contraste posterior al intento."
+                }
+              }
+            ],
+            "id": "2.5",
+            "timing": {
+              "min_seconds": 120,
+              "max_seconds": 240,
+              "note": "Un intento de recuperación con explicación y contraste; apoyo opcional."
+            }
+          },
+          {
+            "title": "Transferir una expresión a otra situación",
+            "plan": "Realizar 2.6.1 antes de 2.6.2 y 2.6.3. Aplicar 2.6.4 para identificar qué cambia respecto de la primera práctica. Si la relación no justifica el tono, regresar a 2.2; para conservar una duda o terminar, continuar en 4.4. No afirmar autonomía solo por completar el texto.",
+            "children": [
+              {
+                "title": "Abrir una situación de transferencia",
+                "id": "2.6.1",
+                "timing": {
+                  "included_in": "2.6",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Identificar el cambio de destinatario",
+                "id": "2.6.2",
+                "timing": {
+                  "min_seconds": 15,
+                  "max_seconds": 30,
+                  "note": "Por identificación del cambio de relación o intención."
+                }
+              },
+              {
+                "title": "Redactar una petición adaptada",
+                "id": "2.6.3",
+                "timing": {
+                  "min_seconds": 60,
+                  "max_seconds": 120,
+                  "note": "Por petición adaptada."
+                }
+              },
+              {
+                "title": "Explicar la adaptación del recurso",
+                "id": "2.6.4",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por explicación de la adaptación."
+                }
+              }
+            ],
+            "id": "2.6",
+            "timing": {
+              "min_seconds": 120,
+              "max_seconds": 240,
+              "note": "Una situación nueva con adaptación y explicación."
+            }
+          }
+        ],
+        "id": "2",
+        "timing": {
+          "min_seconds": 600,
+          "max_seconds": 1200,
+          "note": "Una práctica de correo: contexto, un recurso, un texto breve, una revisión, recuperación y transferencia. No incluye las ramas 1 y 4."
+        }
+      },
+      {
+        "title": "Aprender vocabulario en contexto",
+        "plan": "Realizar 3.1 para delimitar palabra y oración. Elegir 3.2 si se desea inferir o ir directamente a 3.3 si se prefiere consultar. Aplicar 3.4 para registrar un uso propio; continuar con 3.5 para recuperar y 3.6 para transferir. Ante una palabra o acepción no preparada, conservar la hipótesis pendiente de contraste externo.",
+        "children": [
+          {
+            "title": "Delimitar la dificultad léxica",
+            "plan": "Elegir 3.1.1 para la lectura de práctica o 3.1.2 para una oración propia; después 3.1.3. Si la consulta no incluye contexto suficiente, ampliar la oración antes de atribuir un significado. Una coincidencia de palabra no confirma que corresponda la misma acepción.",
+            "children": [
+              {
+                "title": "Leer el fragmento de práctica",
+                "id": "3.1.1",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por fragmento corto de práctica."
+                }
+              },
+              {
+                "title": "Compartir una oración propia",
+                "id": "3.1.2",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por oración propia con la palabra; alternativa al fragmento preparado."
+                }
+              },
+              {
+                "title": "Identificar la palabra de interés",
+                "id": "3.1.3",
+                "timing": {
+                  "min_seconds": 10,
+                  "max_seconds": 20,
+                  "note": "Por delimitación de la palabra que causa dificultad."
+                }
+              }
+            ],
+            "id": "3.1",
+            "timing": {
+              "min_seconds": 45,
+              "max_seconds": 90,
+              "note": "Leer el fragmento o compartir una oración, e identificar la palabra; no sumar ambas entradas."
+            }
+          },
+          {
+            "title": "Inferir un significado provisional",
+            "plan": "Realizar 3.2.1 y 3.2.2 antes de 3.2.3. Si no se logra inferir o se prefiere consultar, continuar en 3.3 sin penalización. Las pistas disponibles pertenecen a las fichas preparadas; no sustituyen el examen de una oración diferente.",
+            "children": [
+              {
+                "title": "Examinar la pista contextual",
+                "id": "3.2.1",
+                "timing": {
+                  "min_seconds": 15,
+                  "max_seconds": 30,
+                  "note": "Por pista contextual."
+                }
+              },
+              {
+                "title": "Proponer una hipótesis de significado",
+                "id": "3.2.2",
+                "timing": {
+                  "min_seconds": 20,
+                  "max_seconds": 45,
+                  "note": "Por hipótesis breve."
+                }
+              },
+              {
+                "title": "Justificar la hipótesis con la oración",
+                "id": "3.2.3",
+                "timing": {
+                  "min_seconds": 20,
+                  "max_seconds": 45,
+                  "note": "Por justificación de la hipótesis."
+                }
+              }
+            ],
+            "id": "3.2",
+            "timing": {
+              "min_seconds": 60,
+              "max_seconds": 120,
+              "note": "Una hipótesis y su justificación; se puede omitir si se consulta directamente."
+            }
+          },
+          {
+            "title": "Contrastar la interpretación contextual",
+            "plan": "Realizar 3.3.1. Para el contexto preparado, continuar con 3.3.2, 3.3.3 y 3.3.4. Para otra acepción o palabra, aplicar 3.3.5 en vez de trasladar automáticamente la ficha. Volver a 3.2 si se necesita reformular la hipótesis. La demo no dispone de un diccionario en vivo ni verifica hipótesis arbitrarias.",
+            "children": [
+              {
+                "title": "Solicitar el significado contextual",
+                "id": "3.3.1",
+                "timing": {
+                  "included_in": "3.3",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Comparar la hipótesis con la acepción preparada",
+                "id": "3.3.2",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por comparación con la acepción preparada."
+                }
+              },
+              {
+                "title": "Distinguir un sentido alternativo",
+                "id": "3.3.3",
+                "timing": {
+                  "min_seconds": 20,
+                  "max_seconds": 45,
+                  "note": "Por distinción de un sentido alternativo."
+                }
+              },
+              {
+                "title": "Examinar el patrón de uso",
+                "id": "3.3.4",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por examen del patrón y ejemplo."
+                }
+              },
+              {
+                "title": "Registrar una interpretación pendiente de contraste",
+                "id": "3.3.5",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por hipótesis pendiente cuando no hay respuesta preparada; no incluye consultar fuentes externas."
+                }
+              }
+            ],
+            "id": "3.3",
+            "timing": {
+              "min_seconds": 90,
+              "max_seconds": 180,
+              "note": "Una ficha preparada: contraste de hipótesis, sentido alternativo y patrón. Si no hay ficha, registrar la duda por otra vía."
+            }
+          },
+          {
+            "title": "Registrar una comprensión propia",
+            "plan": "Realizar 3.4.1 con los recursos propios y 3.4.2 cuando exista una oración de uso. Elegir 3.4.3 para mantener la palabra en el repaso o 3.4.4 si se decide retirarla. Guardar o retirar una palabra no demuestra dominio; la corrección de una producción libre permanece sin evaluar.",
+            "children": [
+              {
+                "title": "Explicar el significado con palabras propias",
+                "id": "3.4.1",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por explicación del significado."
+                }
+              },
+              {
+                "title": "Escribir una oración de ejemplo",
+                "id": "3.4.2",
+                "timing": {
+                  "min_seconds": 45,
+                  "max_seconds": 90,
+                  "note": "Por oración propia."
+                }
+              },
+              {
+                "title": "Guardar una palabra para repasar",
+                "id": "3.4.3",
+                "timing": {
+                  "included_in": "3.4",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Retirar una palabra del repaso",
+                "id": "3.4.4",
+                "timing": {
+                  "included_in": "3.4",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              }
+            ],
+            "id": "3.4",
+            "timing": {
+              "min_seconds": 90,
+              "max_seconds": 150,
+              "note": "Una explicación propia y una oración de uso; guardar o retirar es opcional."
+            }
+          },
+          {
+            "title": "Recordar una palabra sin la definición",
+            "plan": "Realizar 3.5.1 antes de 3.5.2. Aplicar 3.5.3 si se necesita consultar; después 3.5.4. Si la recuperación es insuficiente, revisar una pista y repetir el intento en otra oportunidad. La página oculta sus mensajes anteriores, pero no impide consultar fuentes externas.",
+            "children": [
+              {
+                "title": "Activar el intento sin definición",
+                "id": "3.5.1",
+                "timing": {
+                  "included_in": "3.5",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Producir una oración recordada",
+                "id": "3.5.2",
+                "timing": {
+                  "min_seconds": 45,
+                  "max_seconds": 90,
+                  "note": "Por oración recordada."
+                }
+              },
+              {
+                "title": "Revelar el apoyo léxico",
+                "id": "3.5.3",
+                "timing": {
+                  "min_seconds": 20,
+                  "max_seconds": 40,
+                  "note": "Incluye releer el apoyo si se decide revelarlo."
+                }
+              },
+              {
+                "title": "Contrastar el intento con la ficha",
+                "id": "3.5.4",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por contraste con la ficha."
+                }
+              }
+            ],
+            "id": "3.5",
+            "timing": {
+              "min_seconds": 90,
+              "max_seconds": 180,
+              "note": "Una recuperación sin definición y contraste; revelar apoyo es opcional."
+            }
+          },
+          {
+            "title": "Usar una palabra en otro contexto",
+            "plan": "Realizar 3.6.1 y 3.6.2; continuar con 3.6.3. Aplicar 3.6.4 para dejar una necesidad de práctica posterior. Si cambia la acepción, volver al contraste de 3.3 y no asumir que el patrón anterior basta. El repaso posterior depende de la iniciativa del estudiante.",
+            "children": [
+              {
+                "title": "Abrir una situación léxica nueva",
+                "id": "3.6.1",
+                "timing": {
+                  "included_in": "3.6",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Producir una oración contextualizada",
+                "id": "3.6.2",
+                "timing": {
+                  "min_seconds": 45,
+                  "max_seconds": 90,
+                  "note": "Por oración en el contexto nuevo."
+                }
+              },
+              {
+                "title": "Explicar la pertinencia de la palabra",
+                "id": "3.6.3",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 60,
+                  "note": "Por explicación de pertinencia."
+                }
+              },
+              {
+                "title": "Anotar una duda de vocabulario",
+                "id": "3.6.4",
+                "timing": {
+                  "min_seconds": 15,
+                  "max_seconds": 30,
+                  "note": "Por duda breve; opcional."
+                }
+              }
+            ],
+            "id": "3.6",
+            "timing": {
+              "min_seconds": 90,
+              "max_seconds": 180,
+              "note": "Un uso en otra situación, explicación y duda opcional."
+            }
+          }
+        ],
+        "id": "3",
+        "timing": {
+          "min_seconds": 480,
+          "max_seconds": 900,
+          "note": "Una palabra y su contexto: delimitar, inferir, contrastar, producir, recuperar y transferir. No incluye las ramas 1 y 4."
+        }
+      },
+      {
+        "title": "Conservar la continuidad de una práctica",
+        "plan": "Elegir 4.1 para retomar una conversación; usar 4.2 para explorar desde un paso anterior y 4.3 para recuperar un texto. Aplicar 4.4 para revisar producciones, fechas y ayudas consultadas; continuar con 4.5 para cerrar o repasar. Si falta una conversación, comprobar el mismo navegador, dirección y puerto y la disponibilidad del almacenamiento. Estas rutas pueden intercalarse con 2 y 3 sin borrar las conversaciones anteriores; consultar aportes no acredita dominio.",
+        "children": [
+          {
+            "title": "Retomar una conversación guardada",
+            "id": "4.1",
+            "timing": {
+              "min_seconds": 20,
+              "max_seconds": 45,
+              "note": "Abrir una conversación y reconocer su contexto."
+            }
+          },
+          {
+            "title": "Explorar otra rama de la práctica",
+            "plan": "Realizar 4.2.1 y 4.2.2 para situarse en un paso previo; elegir 4.2.3 para continuar por otra vía. Si se desea regresar, seleccionar un nodo del camino conservado. Las ramas representan estados de exploración y no un nivel de conocimiento.",
+            "children": [
+              {
+                "title": "Consultar el mapa de ideas",
+                "id": "4.2.1",
+                "timing": {
+                  "min_seconds": 20,
+                  "max_seconds": 45,
+                  "note": "Por lectura del mapa para situarse."
+                }
+              },
+              {
+                "title": "Volver a un nodo anterior",
+                "id": "4.2.2",
+                "timing": {
+                  "included_in": "4.2",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Abrir una nueva rama",
+                "id": "4.2.3",
+                "timing": {
+                  "min_seconds": 10,
+                  "max_seconds": 30,
+                  "note": "Abrir la rama y reconocer el nuevo punto de partida; producir nuevos textos se cuenta en 2 o 3."
+                }
+              }
+            ],
+            "id": "4.2",
+            "timing": {
+              "min_seconds": 30,
+              "max_seconds": 75,
+              "note": "Consultar el mapa y explorar una rama una vez."
+            }
+          },
+          {
+            "title": "Recuperar una versión del correo",
+            "plan": "Realizar 4.3.1 antes de 4.3.2; aplicar 4.3.3 cuando esa versión sea la deseada. La recuperación añade una versión y conserva las anteriores. Si existen cambios posteriores a una sugerencia, preferir esta ruta a un deshacer que pudiera descartarlos; solicitar nueva revisión sobre el texto recuperado si hace falta.",
+            "children": [
+              {
+                "title": "Abrir las versiones del correo",
+                "id": "4.3.1",
+                "timing": {
+                  "included_in": "4.3",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Comparar los textos guardados",
+                "id": "4.3.2",
+                "timing": {
+                  "min_seconds": 30,
+                  "max_seconds": 75,
+                  "note": "Por comparación de dos textos breves."
+                }
+              },
+              {
+                "title": "Restaurar una versión seleccionada",
+                "id": "4.3.3",
+                "timing": {
+                  "included_in": "4.3",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              }
+            ],
+            "id": "4.3",
+            "timing": {
+              "min_seconds": 45,
+              "max_seconds": 90,
+              "note": "Una comparación y restauración de versión."
+            }
+          },
+          {
+            "title": "Examinar los aportes guardados",
+            "id": "4.4",
+            "timing": {
+              "min_seconds": 30,
+              "max_seconds": 90,
+              "note": "Por revisión de aportes, fechas y apoyos de una práctica corta."
+            }
+          },
+          {
+            "title": "Cerrar una práctica con continuidad",
+            "plan": "Elegir 4.5.1 si se desea recuperar una palabra guardada o 4.5.2 para cerrar la práctica. Después del cierre se permite 4.5.3, 4.5.4 o volver a practicar. El cierre no aprueba la actividad ni elimina el historial. El momento del próximo repaso lo decide el estudiante; no hay recordatorios automáticos.",
+            "children": [
+              {
+                "title": "Iniciar un repaso sin definición",
+                "id": "4.5.1",
+                "timing": {
+                  "included_in": "4.5",
+                  "note": "Solo el acceso al repaso queda incluido aquí; estimar el intento con 3.5 (90–180 s) si se realiza."
+                }
+              },
+              {
+                "title": "Cerrar la práctica actual",
+                "id": "4.5.2",
+                "timing": {
+                  "included_in": "4.5",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              },
+              {
+                "title": "Anotar una duda pendiente",
+                "id": "4.5.3",
+                "timing": {
+                  "min_seconds": 20,
+                  "max_seconds": 60,
+                  "note": "Por nota breve de continuidad."
+                }
+              },
+              {
+                "title": "Descargar las notas de aprendizaje",
+                "id": "4.5.4",
+                "timing": {
+                  "included_in": "4.5",
+                  "note": "Operación breve de interfaz; sin cronometraje independiente ni suma adicional."
+                }
+              }
+            ],
+            "id": "4.5",
+            "timing": {
+              "min_seconds": 30,
+              "max_seconds": 90,
+              "note": "Cerrar, anotar una duda y descargar notas si se desea. El repaso se cuenta en 3.5."
+            }
+          }
+        ],
+        "id": "4",
+        "timing": {
+          "min_seconds": 120,
+          "max_seconds": 300,
+          "note": "Presupuesto orientativo para retomar, consultar aportes y cerrar, con una exploración o recuperación opcional. No suma todas las ramas ni incluye una nueva práctica."
+        }
+      }
+    ],
+    "id": "0",
+    "timing": {
+      "min_seconds": 720,
+      "max_seconds": 2640,
+      "note": "Ruta de correo: 14–29 min; ruta de vocabulario: 12–24 min; ambas rutas: 22–44 min, compartiendo preparación y continuidad. No sumar estas alternativas."
+    }
+  },
+  "tasks": [
+    {
+      "objective": "Preparar una consulta contextualizada mediante el chat y sus sugerencias opcionales.",
+      "preconditions": [
+        "Interfaz abierta con el selector del modo de respuestas disponible.",
+        "Necesidad de aprendizaje propia o interés por explorar un ejemplo."
+      ],
+      "frequency": "Al comenzar una práctica o reformular una consulta.",
+      "restrictions": "Las sugerencias siguen reglas locales y no interpretan cualquier mensaje. Su uso y el envío son voluntarios.",
+      "exceptions": "Consulta ambigua; ayuda irrelevante; clasificación incorrecta; texto añadido por error.",
+      "evidence": "Consulta con contexto explícito; aceptación, edición o descarte de ayuda; categoría de trabajo elegida. Estas acciones muestran preparación de la actividad, no aprendizaje por sí solas."
+    },
+    {
+      "objective": "Comprender el significado, la estructura y el tono de expresiones del correo para producir, justificar y reutilizar formulaciones propias.",
+      "preconditions": [
+        "Consulta de correo organizada mediante la tarea 1 o una conversación previa recuperada.",
+        "Conocimientos básicos de inglés y una intención de comunicación.",
+        "Destinatario o relación identificados cuando se desea contrastar el tono."
+      ],
+      "frequency": "Según la necesidad de escribir o practicar una expresión de correo.",
+      "restrictions": "Los cinco apoyos preparados tratan asunto, saludo, petición, razón/finalidad y cierre. La revisión mockeada reconoce estructuras acotadas como I am agree y ciertas peticiones directas; no revisa cualquier texto. No hay envío real de correos ni calificación del estudiante.",
+      "exceptions": "Borrador sin estructuras reconocidas; interpretación de cortesía como error gramatical; cambio del texto antes de aplicar una propuesta; copia del modelo; información insuficiente del destinatario.",
+      "evidence": "Expresión propia; explicación de significado o tono; decisión razonada sobre un fragmento; versiones del borrador; intento de recuperación y producción adaptada. Requieren interpretación del docente o del estudiante; la interfaz solo registra actividad."
+    },
+    {
+      "objective": "Relacionar una palabra con su contexto mediante hipótesis, contraste de acepciones, producción propia y recuperación.",
+      "preconditions": [
+        "Consulta de vocabulario organizada mediante la tarea 1 o una práctica anterior recuperada.",
+        "Una palabra de interés y una oración que permita interpretar su uso."
+      ],
+      "frequency": "Durante una lectura o un repaso iniciado por el estudiante.",
+      "restrictions": "La lectura y las fichas preparadas incluyen dedicated, productive y deadline. Una oración distinta puede conservarse como contexto e hipótesis, pero no recibe una definición verificada. No hay diccionario conectado, clasificación fiable de todo registro ni evaluación de cualquier oración.",
+      "exceptions": "Palabra sin ficha; contexto diferente del ejemplo; hipótesis no contrastada; confusión de acepciones; atribución de formalidad sin evidencia.",
+      "evidence": "Hipótesis con pista; explicación de la acepción; oración propia; intento sin definición; uso en otro contexto; duda pendiente. La palabra guardada es un recurso de repaso y no una prueba de dominio."
+    },
+    {
+      "objective": "Retomar el contexto y los recursos de una práctica para continuar una necesidad de aprendizaje entre momentos de uso.",
+      "preconditions": [
+        "Conversación existente en el mismo navegador, dirección y puerto.",
+        "Almacenamiento local disponible o notas previamente descargadas para consulta externa."
+      ],
+      "frequency": "Al interrumpir, recuperar, explorar o cerrar una práctica.",
+      "restrictions": "Conversaciones, borradores, notas y ramas se conservan localmente. No hay cuenta, sincronización entre equipos, fusión de ramas ni calendario de repaso. Las notas TXT contienen los aportes, palabras y versiones disponibles; no equivalen a exportar toda la conversación.",
+      "exceptions": "Almacenamiento borrado o no disponible; acceso desde otra dirección; propuesta correspondiente a una versión antigua; cambios posteriores a una decisión que se desea deshacer.",
+      "evidence": "Conversación retomada; contexto de rama reconocido; versión recuperada; aportes consultados; duda anotada y archivo de notas. La continuidad no acredita retención ni aprendizaje longitudinal."
+    }
+  ],
+  "scope": "Este documento analiza el uso de la solución implementada en su modo mockeado. No sustituye el análisis de la tarea sin la solución ni presenta los recorridos como hábitos observados. La opción Qwen3 permanece disponible, pero sus respuestas generadas quedan fuera de este análisis. La conversación escrita de entrevista del documento anterior no se incluye porque no forma parte de la interfaz activa.",
+  "format": "Se conserva el formato del v7: perfil de usuarios, ficha de tarea, lista jerárquica, planes al final y evidencias; sin portada, tablas ni capturas. La numeración es global, con una sola raíz 0 y ramas 1–4. Se simplifican las operaciones directas de interfaz como tareas terminales; sus condiciones se incorporan al plan superior. Solo los nodos descompuestos mantienen un plan propio, con dependencias, alternativas o retornos relevantes.",
+  "legacy_format": {
+    "header_left": "Lingua IA · Análisis de tareas",
+    "header_right": "HTA · Interfaz mockeada"
+  },
+  "sources": [
+    "index.html",
+    "js/tutor.js",
+    "js/tutor-data.js",
+    "README.md",
+    "guia.md",
+    "docs/REVISION_HTA_Y_TRAZABILIDAD.md",
+    "docs/feedback_docente/2026-11-24/README.md"
+  ],
+  "timing_method": [
+    "Estimaciones orientativas de planificación, no tiempos medidos ni límites para el estudiante. Se supone un usuario B1–B2 que utiliza por primera vez el prototipo tras una explicación breve, con manejo básico del navegador, respuestas mockeadas disponibles, textos cortos y una sola ejecución de cada bloque elegido. La variabilidad depende de lectura, escritura, familiaridad y dificultad.",
+    "Los rangos incluyen leer, pensar, decidir y escribir, además de la interacción. Las operaciones breves sin relevancia temporal independiente se indican como «Tiempo incluido en» su tarea superior: no valen cero y no deben sumarse otra vez. Un tiempo de tarea superior comprende a sus descendientes dentro del escenario descrito; no se suma el padre más sus hijos.",
+    "Los planes determinan qué ramas se realizan: las alternativas no se suman, los apoyos opcionales solo se cuentan si se consultan y los intentos repetidos agregan tiempo por ejecución. Los rangos de las tareas superiores son presupuestos de escenarios habituales, no sumas de todos los mínimos y máximos de sus hijos. Para una ruta concreta se suman únicamente bloques ejecutados que no se solapen.",
+    "No se incluye descarga o preparación de Qwen, interrupciones prolongadas, elaboración previa de un borrador ni consultas a fuentes externas. Las rutas sin material preparado permiten registrar dudas; su resolución externa no tiene una duración estimable aquí. Los rangos podrán ajustarse con tiempos observados en una evaluación posterior."
+  ]
+}

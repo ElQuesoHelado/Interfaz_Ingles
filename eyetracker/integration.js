@@ -547,6 +547,7 @@ function refreshReport() {
   $('report-summary').textContent=`${samples.length} muestras · ${visits.length} miradas agrupadas · ${formatDuration(reportRange.from)} a ${Number.isFinite(reportRange.to)?formatDuration(reportRange.to):'fin del registro'}`;
   $('hide-result').title=$('report-summary').textContent;
   $('export-selection').disabled=!samples.length;
+  $('export-png').disabled=!samples.some(s=>s.in_viewport && s.region!=='controles');
   $('visit-list').replaceChildren(...visits.slice(0,200).map(v=>{
     const li=document.createElement('li');li.value=v.number;
     li.textContent=`Mirada ${v.number} · ${formatDuration(v.start)} · ${Math.round(v.end-v.start)} ms · (${Math.round(v.x)}, ${Math.round(v.y)}) px`;
@@ -578,6 +579,29 @@ function exportSelection() {
   const ids=new Map(visits.flatMap(v=>v.sampleIds.map(id=>[id,v.number])));
   const samples=reportSelection().map(s=>({...s,visit_id:ids.get(s.sample_id)||''}));
   if(samples.length)downloadCSV(samples,'mirada-intervalo');
+}
+
+function exportHeatmapPNG() {
+  const samples=reportSelection();
+  const first=samples.find(s=>s.in_viewport && s.region!=='controles');
+  if (!first) {notice('El intervalo seleccionado no tiene muestras para guardar un mapa de calor.',true);return;}
+  try {
+    const canvas=document.createElement('canvas');
+    canvas.width=first.viewport_width || innerWidth;
+    canvas.height=first.viewport_height || innerHeight;
+    renderDensity(canvas,samples);
+    const seconds=value=>String(value/1000).replaceAll('.','-');
+    const period=`${seconds(reportRange.from)}s-${Number.isFinite(reportRange.to)?seconds(reportRange.to)+'s':'fin'}`;
+    const view=$('report-view').value==='all'?'todo':`vista-${$('report-view').value}`;
+    const stamp=new Date().toISOString().replaceAll(':','-');
+    const link=document.createElement('a');
+    link.href=canvas.toDataURL('image/png');
+    link.download=`mapa-calor-${$('report-person').value}-${view}-${period}-${stamp}.png`;
+    link.click();
+    notice('Mapa de calor guardado como PNG del intervalo aplicado, con fondo transparente.');
+  } catch {
+    notice('No se pudo generar el PNG. Prueba de nuevo con el intervalo seleccionado.',true);
+  }
 }
 
 function downloadCSV(samples,prefix) {
@@ -645,6 +669,7 @@ $('report-minute').addEventListener('change',()=>{
   applyReportRange();
 });
 $('export-selection').addEventListener('click',exportSelection);
+$('export-png').addEventListener('click',exportHeatmapPNG);
 $('smoothing').addEventListener('input',() => {$('smoothing-value').textContent=`${$('smoothing').value}%`;});
 $('fullscreen').addEventListener('click',async () => {
   try {if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen();}

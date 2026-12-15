@@ -1,0 +1,432 @@
+{
+  "date": "13/12/2026",
+  "scope": "Interfaz de aprendizaje de correo y vocabulario; módulo Mirada excluido de valoración y capturas.",
+  "rows": {
+    "C1.1": {
+      "status": "Aplicado",
+      "reason": "Los botones indican qué añaden, conservan o deshacen; el ejemplo anuncia cada parte antes de continuar.",
+      "crop": "ejemplo",
+      "selector": "#example-guide"
+    },
+    "C1.2": {
+      "status": "Aplicado",
+      "reason": "Cabecera, navegación y compositor mantienen su ubicación y apariencia entre correo y vocabulario.",
+      "crop": "cabecera",
+      "selector": ".app-header"
+    },
+    "C1.3": {
+      "status": "Aplicado",
+      "reason": "Las sugerencias aparecen junto al mensaje y orientan la consulta según destinatario e intención.",
+      "crop": "sugerencia",
+      "selector": "#prompt-assist"
+    },
+    "C2.1": {
+      "status": "Aplicado",
+      "reason": "Cada propuesta reúne original, alternativa, explicación y decisiones dentro de una tarjeta.",
+      "crop": "revision",
+      "selector": ".correction-card"
+    },
+    "C2.2": {
+      "status": "Aplicado",
+      "reason": "Las decisiones equivalentes reutilizan botones, tarjetas y estados visuales.",
+      "crop": "decisiones",
+      "selector": ".correction-card .actions"
+    },
+    "C2.3": {
+      "status": "Aplicado",
+      "reason": "Las comparaciones y sus bloques comparten bordes y columnas continuas.",
+      "crop": "comparacion",
+      "selector": ".comparison"
+    },
+    "C2.4": {
+      "status": "Aplicado",
+      "reason": "Los iconos de documento y libro son simples y acompañan etiquetas legibles.",
+      "crop": "entradas",
+      "selector": "#starter-actions"
+    },
+    "C2.5": {
+      "status": "Aplicado",
+      "reason": "Las alternativas se presentan en columnas equilibradas y se apilan en móvil.",
+      "crop": "comparacion",
+      "selector": ".comparison"
+    },
+    "C2.6": {
+      "status": "Aplicado",
+      "reason": "El panel solicitado se distingue del fondo, conserva el foco modal y permite cerrarlo.",
+      "crop": "modal",
+      "selector": "#workspace-dialog"
+    },
+    "C2.7": {
+      "status": "No aplica",
+      "reason": "El flujo de aprendizaje no utiliza objetos animados que necesiten agruparse por movimiento.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C2.8": {
+      "status": "Parcial",
+      "reason": "La agrupación es reconocible; las acciones repetidas del chat y el material lateral pueden competir visualmente.",
+      "crop": "revision",
+      "selector": ".correction-card"
+    },
+    "C3.1": {
+      "status": "Aplicado",
+      "reason": "Original, propuesta y explicación se separan mediante rótulos y bloques breves.",
+      "crop": "revision",
+      "selector": ".diff-line"
+    },
+    "C3.2": {
+      "status": "Aplicado",
+      "reason": "Título, objetivo, tarjetas y acciones forman una jerarquía visual reconocible.",
+      "crop": "inicio",
+      "selector": "#welcome-title"
+    },
+    "C3.3": {
+      "status": "Parcial",
+      "reason": "Existen encabezados semánticos; algunos h2 de tarjetas se intercalan con otras secciones y requieren revisar la jerarquía completa.",
+      "crop": "revision",
+      "selector": ".correction-card h2"
+    },
+    "C3.4": {
+      "status": "Aplicado",
+      "reason": "Los ejemplos de correo y vocabulario se organizan en grupos y tarjetas del mismo tipo.",
+      "crop": "ejemplos",
+      "selector": ".demo-group"
+    },
+    "C3.5": {
+      "status": "No aplica",
+      "reason": "Las tareas de aprendizaje no presentan números largos que necesiten separadores.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C3.6": {
+      "status": "No aplica",
+      "reason": "No se solicitan teléfonos, fechas ni identificadores compuestos en formularios.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C3.7": {
+      "status": "Aplicado",
+      "reason": "Tarea, etapa y decisiones acotadas se eligen mediante botones; el texto libre se reserva para mensajes.",
+      "crop": "etapas",
+      "selector": "#learning-plan"
+    },
+    "C3.8": {
+      "status": "Aplicado",
+      "reason": "Tu frase y Propuesta aparecen encima del texto al que corresponden.",
+      "crop": "revision",
+      "selector": ".diff-line"
+    },
+    "C3.9": {
+      "status": "No aplica",
+      "reason": "La interfaz no incluye una página de resultados de búsqueda.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C4.1": {
+      "status": "Aplicado",
+      "reason": "Gramática se distingue en azul y Tono en ocre, con sus nombres escritos.",
+      "crop": "gramatica",
+      "selector": ".badge.grammar"
+    },
+    "C4.2": {
+      "status": "Aplicado",
+      "reason": "Las categorías usan fondos suaves, sin pares complementarios saturados en contacto.",
+      "crop": "tono",
+      "selector": ".badge.tone"
+    },
+    "C4.3": {
+      "status": "Parcial",
+      "reason": "Las categorías cambian de tono; no se demuestra una diferencia suficiente de brillo y saturación en todos los estados.",
+      "crop": "gramatica",
+      "selector": ".badge.grammar"
+    },
+    "C4.4": {
+      "status": "Parcial",
+      "reason": "No se usa rojo/verde para decidir; falta comprobar todos los estados con simulaciones de deficiencia de visión cromática.",
+      "crop": "decisiones",
+      "selector": ".correction-card .actions"
+    },
+    "C4.5": {
+      "status": "Aplicado",
+      "reason": "El estado se comunica con nombres, textos y decisiones, además del color.",
+      "crop": "decision_aplicada",
+      "selector": ".correction-card .note"
+    },
+    "C4.6": {
+      "status": "Parcial",
+      "reason": "Los controles tienen contornos e indicadores de foco; falta medir todos sus contrastes y estados.",
+      "crop": "decisiones",
+      "selector": ".correction-card .actions"
+    },
+    "C4.7": {
+      "status": "Pendiente",
+      "reason": "Una captura no comprueba legibilidad bajo distintas pantallas, reflejos o condiciones de iluminación.",
+      "crop": "inicio",
+      "selector": "#welcome-title"
+    },
+    "C5.1": {
+      "status": "Aplicado",
+      "reason": "La sugerencia se presenta junto a la escritura; las razones aparecen junto al fragmento revisado.",
+      "crop": "sugerencia",
+      "selector": "#prompt-assist"
+    },
+    "C5.2": {
+      "status": "Parcial",
+      "reason": "El fallo del tutor se muestra dentro del chat con Volver a intentar; falta comprobar el conjunto de errores posibles.",
+      "crop": "error",
+      "selector": "[role=\"alert\"]"
+    },
+    "C5.3": {
+      "status": "Aplicado",
+      "reason": "La revisión gramatical incluye un triángulo y su etiqueta; el rojo no se utiliza para preferencias de tono.",
+      "crop": "gramatica",
+      "selector": ".badge.grammar"
+    },
+    "C5.4": {
+      "status": "No aplica",
+      "reason": "No hay avisos periféricos urgentes dentro del flujo de aprendizaje.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C5.5": {
+      "status": "Aplicado",
+      "reason": "Los paneles se abren por petición del usuario; las confirmaciones menores permanecen en el contexto.",
+      "crop": "explicacion",
+      "selector": ".correction-card .rule"
+    },
+    "C5.6": {
+      "status": "No aplica",
+      "reason": "La interfaz de aprendizaje no emplea alertas sonoras.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C5.7": {
+      "status": "No aplica",
+      "reason": "No hay parpadeos ni avisos animados cuya duración deba limitarse.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C5.8": {
+      "status": "Aplicado",
+      "reason": "Los cambios se confirman sin sonidos ni ventanas automáticas que interrumpan la práctica.",
+      "crop": "decision_aplicada",
+      "selector": ".correction-card .note"
+    },
+    "C5.9": {
+      "status": "Aplicado",
+      "reason": "El historial conserva categorías y conversaciones en orden estable, sin priorizarlas por frecuencia.",
+      "crop": "historial",
+      "selector": ".history-group"
+    },
+    "C5.10": {
+      "status": "Aplicado",
+      "reason": "Documento, libro e historial tienen siluetas diferentes y nombres accesibles.",
+      "crop": "entradas",
+      "selector": "#starter-actions"
+    },
+    "C6.1": {
+      "status": "Parcial",
+      "reason": "El cuerpo es legible a tamaño normal, pero el compositor usa 15 px y algunas etiquetas y botones son más pequeños.",
+      "crop": "movil",
+      "selector": ".composer-heading"
+    },
+    "C6.2": {
+      "status": "Aplicado",
+      "reason": "Las instrucciones usan español directo y explican las expresiones inglesas en contexto.",
+      "crop": "expresion",
+      "selector": ".language-lesson"
+    },
+    "C6.3": {
+      "status": "Aplicado",
+      "reason": "El texto utiliza una familia sans serif familiar, sin fuentes decorativas en los párrafos.",
+      "crop": "lectura",
+      "selector": ".reading-card"
+    },
+    "C6.4": {
+      "status": "Aplicado",
+      "reason": "Las instrucciones y los párrafos combinan mayúsculas y minúsculas; las versales quedan en rótulos breves.",
+      "crop": "inicio",
+      "selector": "#welcome-title"
+    },
+    "C6.5": {
+      "status": "Aplicado",
+      "reason": "La lectura y las explicaciones se presentan sobre fondos sólidos y tranquilos.",
+      "crop": "lectura",
+      "selector": ".reading-card"
+    },
+    "C6.6": {
+      "status": "Parcial",
+      "reason": "Predomina texto oscuro sobre fondo claro; falta medir la relación de contraste de todos los estados.",
+      "crop": "lectura",
+      "selector": ".reading-card"
+    },
+    "C6.7": {
+      "status": "Aplicado",
+      "reason": "Los párrafos, ejemplos y explicaciones se alinean a la izquierda.",
+      "crop": "lectura",
+      "selector": ".reading-card"
+    },
+    "C6.8": {
+      "status": "Aplicado",
+      "reason": "Los bloques de comparación mantienen alineación y márgenes consistentes.",
+      "crop": "comparacion",
+      "selector": ".comparison"
+    },
+    "C6.9": {
+      "status": "Aplicado",
+      "reason": "Encabezados, rótulos y separación permiten localizar el original, la propuesta y su explicación.",
+      "crop": "revision",
+      "selector": ".correction-card"
+    },
+    "C6.10": {
+      "status": "Parcial",
+      "reason": "El inicio es breve y la guía avanza por partes; al acumular mensajes permanecen instrucciones y acciones repetidas.",
+      "crop": "ejemplo",
+      "selector": "#example-guide"
+    },
+    "C6.11": {
+      "status": "Parcial",
+      "reason": "El borrador lateral repite material del chat y las tarjetas conservan acciones anteriores; el panel puede plegarse.",
+      "crop": "material",
+      "selector": "#work-preview"
+    },
+    "C6.12": {
+      "status": "Pendiente",
+      "reason": "Falta probar legibilidad y comprensión con estudiantes del público objetivo.",
+      "crop": "lectura",
+      "selector": ".reading-card"
+    },
+    "C7.1": {
+      "status": "Aplicado",
+      "reason": "Historial, aportes y versiones permiten retomar el contexto y las acciones anteriores.",
+      "crop": "aportes",
+      "selector": ".evidence"
+    },
+    "C7.2": {
+      "status": "No aplica",
+      "reason": "No existe una interacción de voz que deba segmentarse en turnos breves.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C7.3": {
+      "status": "No aplica",
+      "reason": "No se presentan listas de opciones mediante voz.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C7.4": {
+      "status": "No aplica",
+      "reason": "No existe una interfaz de voz que necesite apoyo visual.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C7.5": {
+      "status": "Aplicado",
+      "reason": "La tarea y la etapa permanecen visibles; el intento sin modelo muestra un aviso explícito.",
+      "crop": "modo",
+      "selector": "#stage-position"
+    },
+    "C7.6": {
+      "status": "No aplica",
+      "reason": "No hay una pantalla de resultados de búsqueda externa.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C7.7": {
+      "status": "Parcial",
+      "reason": "Cada tarjeta prioriza una acción, pero varias tarjetas anteriores pueden conservar botones primarios simultáneos.",
+      "crop": "decisiones",
+      "selector": ".primary"
+    },
+    "C7.8": {
+      "status": "Aplicado",
+      "reason": "Las dos actividades principales y los paneles se abren directamente, sin menús profundos.",
+      "crop": "entradas",
+      "selector": "#starter-actions"
+    },
+    "C7.9": {
+      "status": "No aplica",
+      "reason": "La navegación no presenta una jerarquía de páginas de más de dos niveles.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C7.10": {
+      "status": "Aplicado",
+      "reason": "Reglas y modelos siguen disponibles; la recuperación sin apoyo es voluntaria y permite volver a consultarlos.",
+      "crop": "recuperacion",
+      "selector": "#recall-banner"
+    },
+    "C7.11": {
+      "status": "No aplica",
+      "reason": "El prototipo no gestiona autenticación ni recuperación de contraseñas.",
+      "crop": null,
+      "selector": "body"
+    },
+    "C8.1": {
+      "status": "Parcial",
+      "reason": "La práctica ocupa el centro, pero mapa, material lateral y acciones acumuladas pueden competir con la tarea.",
+      "crop": "material",
+      "selector": "#work-preview"
+    },
+    "C8.2": {
+      "status": "Aplicado",
+      "reason": "Aplicar una sugerencia cambia el texto y deja un estado explícito con opción de deshacer.",
+      "crop": "decision_aplicada",
+      "selector": ".correction-card .note"
+    },
+    "C8.3": {
+      "status": "Aplicado",
+      "reason": "La ruta identifica etapa actual y aportes guardados, sin confundir navegación con dominio.",
+      "crop": "etapas",
+      "selector": "#stagebar"
+    },
+    "C8.4": {
+      "status": "Aplicado",
+      "reason": "Guardar palabra y Quitar del repaso permiten marcar qué vocabulario se desea trabajar después.",
+      "crop": "guardar",
+      "selector": "[data-action=\"save-word\"]"
+    },
+    "C8.5": {
+      "status": "Aplicado",
+      "reason": "Las ideas y sus botones anticipan la actividad; la guía indica qué parte añadirá el siguiente paso.",
+      "crop": "ejemplo",
+      "selector": "#example-next"
+    },
+    "C8.6": {
+      "status": "Aplicado",
+      "reason": "Usar esta sugerencia, Conservar mi frase y Deshacer decisión nombran acciones concretas.",
+      "crop": "decisiones",
+      "selector": ".correction-card .actions"
+    },
+    "C8.7": {
+      "status": "Aplicado",
+      "reason": "Los caminos siguen comprender, producir, revisar, recordar y transferir, con acceso libre a los apoyos.",
+      "crop": "expresion",
+      "selector": ".language-lesson"
+    },
+    "C8.8": {
+      "status": "Parcial",
+      "reason": "Hay confirmaciones, versiones y deshacer decisiones; no existe una reversión global de todas las acciones.",
+      "crop": "decision_aplicada",
+      "selector": "[data-action=\"undo-correction\"]"
+    },
+    "C8.9": {
+      "status": "Aplicado",
+      "reason": "El compositor muestra Enter y Shift+Enter; los paneles admiten Escape.",
+      "crop": "atajos",
+      "selector": ".composer-footnote"
+    },
+    "C8.10": {
+      "status": "Aplicado",
+      "reason": "El cierre resume la actividad y ofrece dejar una duda y descargar las notas.",
+      "crop": "cierre",
+      "selector": ".finish-summary"
+    },
+    "C8.11": {
+      "status": "Aplicado",
+      "reason": "El intento sin modelo mantiene un aviso visible y ofrece consultar apoyo para salir de ese estado.",
+      "crop": "recuperacion",
+      "selector": "#recall-banner"
+    }
+  }
+}

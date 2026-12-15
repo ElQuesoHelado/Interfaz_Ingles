@@ -1,0 +1,14 @@
+{
+  "date": "13/12/2026",
+  "word_font": "Times New Roman",
+  "pdf_font": "Liberation Serif",
+  "font_size_pt": 11,
+  "excludes": "Mirada",
+  "principles": 71,
+  "status_counts": {
+    "Aplicado": 43,
+    "No aplica": 13,
+    "Parcial": 13,
+    "Pendiente": 2
+  }
+}

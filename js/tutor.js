@@ -27,7 +27,7 @@
     $('#example-explanation').textContent=part.help;
     $('#example-next').hidden=exampleStep===exampleParts.length-1;
     $('#example-next').textContent=exampleParts[exampleStep+1] ? `Añadir: ${exampleParts[exampleStep+1].title.toLowerCase()}` : 'Siguiente parte';
-    $('#example-guide').scrollIntoView({block:'nearest',behavior:'instant'});
+    $('#example-guide').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   }
   function startExampleGuide() {
     if(input.value.trim()){notice('Conservé tu mensaje. Usa un campo vacío para preparar el ejemplo paso a paso.');input.focus();return;}
@@ -159,7 +159,7 @@
     $('#task-choice').hidden=true;
     notice('Retomaste este paso. Al continuar crearás un camino desde aquí; las otras ramas se conservan.');
     afterAction(false);sizeInput();
-    $('#conversation').scrollIntoView({block:'start'});
+    $('#conversation').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   }
   function renderMap() {
     const s=current();$('#knowledge-map').hidden=!s;if(!s)return;
@@ -171,17 +171,32 @@
     journey.nodes.forEach(n=>{if(!children.has(n.parent))children.set(n.parent,[]);children.get(n.parent).push(n);});
     const rows=[],pending=[{node:journey.nodes[0],depth:0}];
     while(pending.length){const entry=pending.pop();rows.push(entry);const next=children.get(entry.node.id)||[];for(let i=next.length-1;i>=0;i--)pending.push({node:next[i],depth:entry.depth+1});}
-    const positions=new Map(rows.map(({node,depth},row)=>[node.id,{x:18+depth*24,y:row*72+30}]));
-    const width=Math.max(264,...rows.map(({depth})=>depth*24+240)),height=rows.length*72;
-    const lines=rows.filter(({node})=>node.parent).map(({node})=>{const from=positions.get(node.parent),to=positions.get(node.id);return `<path class="${path.has(node.id)?'on-path':''}" d="M${from.x} ${from.y} V${to.y} H${to.x}"/>`;}).join('');
-    $('#idea-tree').innerHTML=`<div class="tree-canvas" style="width:${width}px;height:${height}px"><svg aria-hidden="true" width="${width}" height="${height}">${lines}</svg>${rows.map(({node},i)=>{const pos=positions.get(node.id),selected=node.id===active.id;return `<button class="idea-node ${path.has(node.id)?'on-path':''}" style="left:${pos.x-8}px;top:${pos.y-24}px" data-action="visit-node" data-node="${esc(node.id)}" ${selected?'aria-current="true"':''} title="${esc(node.label)}"><span class="node-dot" aria-hidden="true"></span><span class="node-copy"><small>${selected?'Estás aquí':node.parent?'Paso '+(i+1):'Punto de partida'}</small><span>${esc(node.label)}</span></span></button>`;}).join('')}</div>`;
+    const order=new Map(rows.map(({node},index)=>[node.id,index+1]));
+    $('#idea-tree').innerHTML=`<ol class="idea-list">${rows.map(({node,depth},i)=>{
+      const selected=node.id===active.id,siblings=children.get(node.parent)||[];
+      const branch=node.parent && siblings.length>1 ? `Rama ${siblings.indexOf(node)+1} de ${siblings.length} · ` : '';
+      const origin=node.parent ? `${branch}Desde el paso ${order.get(node.parent)}` : 'Punto de partida';
+      return `<li class="idea-step" style="--branch-indent:${Math.min(depth,3)*4}px"><button class="idea-node ${path.has(node.id)?'on-path':''}" data-action="visit-node" data-node="${esc(node.id)}" ${selected?'aria-current="true"':''} title="${esc(node.label)}"><span class="node-dot" aria-hidden="true"></span><span class="node-copy"><small>${selected?'Estás aquí · ':''}Paso ${i+1}</small><span>${esc(node.label)}</span><small class="branch-origin">${origin}</small></span></button></li>`;
+    }).join('')}</ol>`;
     const forks=journey.nodes.filter(n=>(children.get(n.id)||[]).length>1).length;
-    $('#map-count').textContent=`${journey.nodes.length} ${journey.nodes.length===1?'nodo':'nodos'} · ${forks} ${forks===1?'bifurcación':'bifurcaciones'}`;
-    const tree=$('#idea-tree'),position=positions.get(active.id);
-    if(position.y<tree.scrollTop||position.y+30>tree.scrollTop+tree.clientHeight)tree.scrollTop=Math.max(0,position.y-tree.clientHeight/2);
-    tree.scrollLeft=Math.max(0,position.x-tree.clientWidth+80);
+    $('#map-count').textContent=`${journey.nodes.length} ${journey.nodes.length===1?'paso':'pasos'} · ${forks} ${forks===1?'bifurcación':'bifurcaciones'}`;
+    scrollMapActive();
     $('#previous-node').disabled=!active.parent;
     $('#current-node-label').textContent=active.parent?'Continúa o explora otra posibilidad':'Tu punto de partida';
+  }
+  function scrollMapActive() {
+    const tree=$('#idea-tree'),node=tree.querySelector('[aria-current="true"]');
+    if(!node || !tree.clientHeight) return;
+    const area=tree.getBoundingClientRect(),rect=node.getBoundingClientRect();
+    if(rect.top<area.top || rect.bottom>area.bottom)
+      tree.scrollTop+=rect.top-area.top-Math.max(0,(tree.clientHeight-rect.height)/2);
+    tree.scrollLeft=0;
+  }
+  function expandMap() {
+    if(!current())return;
+    openDialog('Mapa de ideas',`<p class="small">${esc($('#map-count').textContent)}. Cada paso indica de dónde viene. Elige uno para retomar su contexto; las otras ramas se conservan.</p><nav class="map-expanded" aria-label="Todos los pasos y ramas">${$('#idea-tree').innerHTML}</nav>`,'idea-map');
+    const selected=$('#dialog-content [aria-current="true"]');
+    if(selected){selected.focus({preventScroll:true});selected.scrollIntoView({block:'nearest',behavior:'instant'});}
   }
   function warnStorage() { const el = $('#storage-status'); el.hidden = false; el.textContent = 'El navegador no permite guardar esta práctica. Puedes continuar y descargar tus notas desde Mi aprendizaje.'; }
   function load() {
@@ -301,9 +316,100 @@
       default: return textBlock(m.text);
     }
   }
+  const presentedReplies = new Set();
+  function revealReplies(replies) {
+    if (!replies.length || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const groups = replies.map(element => {
+      const body = element.querySelector('.message-content');
+      const walker = document.createTreeWalker(body,NodeFilter.SHOW_TEXT,{
+        acceptNode:node => node.textContent.trim() && !node.parentElement.closest('button,summary,pre,code,[aria-hidden="true"],.tutor-pending')
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+      });
+      const nodes=[];
+      while(walker.nextNode()) nodes.push(walker.currentNode);
+      return {element,body,nodes};
+    });
+    const words = groups.reduce((total,group) => total+group.nodes.reduce((n,node)=>n+(node.textContent.match(/\S+/g)||[]).length,0),0);
+    const interval = Math.min(28,6000/Math.max(words,1));
+    let position=0;
+    for(const {element,body,nodes} of groups) {
+      const start=position*interval;
+      element.classList.add('is-revealing');
+      for(const node of nodes) {
+        const fragment=document.createDocumentFragment();
+        for(const token of node.textContent.match(/\s+|\S+/g)||[]) {
+          if(!token.trim()) fragment.append(document.createTextNode(token));
+          else {
+            const span=document.createElement('span');
+            span.className='reply-word';span.textContent=token;
+            span.style.setProperty('--reveal-delay',`${position++*interval}ms`);
+            fragment.append(span);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+      const end=position*interval;
+      // Cards and their controls enter with the text, rather than all at once.
+      for(const child of body.children) {
+        const first=child.matches('.reply-word')?child:child.querySelector('.reply-word');
+        child.classList.add('reply-part');
+        child.style.setProperty('--reveal-delay',first?.style.getPropertyValue('--reveal-delay') || `${end}ms`);
+      }
+      for(const controls of body.querySelectorAll('.actions')) {
+        const block=controls.closest('.reply-part');
+        const tokens=block?.querySelectorAll('.reply-word');
+        const last=tokens?.[tokens.length-1];
+        controls.classList.add('reply-controls');
+        controls.style.setProperty('--reveal-delay',last?.style.getPropertyValue('--reveal-delay') || `${Math.max(start,end-100)}ms`);
+      }
+      clearTimeout(element._revealTimer);
+      element._revealTimer=setTimeout(()=>{
+        element.classList.remove('is-revealing');
+        body.querySelectorAll('.reply-word').forEach(span=>span.replaceWith(document.createTextNode(span.textContent)));
+        body.querySelectorAll('.reply-part,.reply-controls').forEach(part=>{
+          part.classList.remove('reply-part','reply-controls');
+          part.style.removeProperty('--reveal-delay');
+        });
+      },end+400);
+    }
+  }
   function renderMessages() {
     const s = current();
-    $('#chat-messages').innerHTML = !s ? '' : s.messages.map((m,i) => `<article data-kind="${esc(m.kind)}" class="message ${m.kind==='user'?'user':'assistant'} ${s.recall && i<s.recallStart?'recall-hidden':''}" data-message="${esc(m.id)}"${s.recall&&i<s.recallStart?' aria-hidden="true"':''}>${m.kind==='user'?`<div class="user-text"><span class="contribution-label">Tu aporte</span>${esc(m.text)}</div>`:`<div class="assistant-label"><span aria-hidden="true">✦</span> Lingua IA</div><div class="message-content">${content(s,m)}</div>`}</article>`).join('');
+    const log = $('#chat-messages');
+    const replies = [];
+    const wanted = new Set((s?.messages || []).map(m => m.id));
+    for (const element of [...log.children]) if (!wanted.has(element.dataset.message)) {clearTimeout(element._revealTimer);element.remove();}
+    for (const [i,m] of (s?.messages || []).entries()) {
+      let element = [...log.children].find(el => el.dataset.message === m.id);
+      const fresh = !element;
+      const completed = !fresh && element.dataset.replyStatus==='pending' && m.status==='done';
+      if (fresh) { element = document.createElement('article'); element.dataset.message=m.id; }
+      const hidden = s.recall && i<s.recallStart;
+      element.className=`message ${m.kind==='user'?'user':'assistant'} ${hidden?'recall-hidden':''} ${fresh?'message-arriving':''} ${element.classList.contains('is-revealing')?'is-revealing':''}`;
+      element.dataset.kind=m.kind;
+      if(hidden) element.setAttribute('aria-hidden','true'); else element.removeAttribute('aria-hidden');
+      const html = m.kind==='user'
+        ? `<div class="user-text"><span class="contribution-label">Tu mensaje · enviado</span>${esc(m.text)}</div>`
+        : `<div class="assistant-label"><span aria-hidden="true">✦</span> ${m.kind==='llm'?'Tutor local · respuesta de IA':'Tutor · ejemplo preparado'}</div><div class="message-content">${content(s,m)}</div>`;
+      if(element._renderedHTML!==html) {
+        clearTimeout(element._revealTimer);
+        element.classList.remove('is-revealing');
+        element.innerHTML=html;
+        element._renderedHTML=html;
+        if(!fresh && !hidden && m.kind!=='user' && !completed && m.status!=='pending'
+            && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+          element.querySelector('.message-content')?.animate([{opacity:.25},{opacity:1}],{
+            duration:480,easing:'cubic-bezier(.45,0,.25,1)'
+          });
+        }
+      }
+      element.dataset.replyStatus=m.status || '';
+      if (!hidden && !['user','draft','language-attempt'].includes(m.kind) && m.status!=='pending' && m.status!=='error'
+          && ((fresh && !presentedReplies.has(m.id)) || completed)) replies.push(element);
+      presentedReplies.add(m.id);
+      if(log.children[i]!==element) log.insertBefore(element,log.children[i]||null);
+    }
+    revealReplies(replies);
     $('#recall-banner').hidden = !s?.recall;
     renderWorkPreview(s);
   }
@@ -312,7 +418,7 @@
     const panel = $('#work-preview');
     panel.hidden = !s || s.task === 'general';
     $('#map-empty').hidden = Boolean(s);
-    $('#composer-label').textContent = s ? 'Tu consulta o tu próximo intento' : 'O empieza con tu propia idea';
+    $('#composer-label').textContent = s ? 'Escribe tu siguiente mensaje al tutor' : 'Escribe tu mensaje al tutor';
     if (panel.hidden) return;
     $('#work-preview-title').textContent = s.task === 'email' ? 'Tu correo, a la vista' : 'La palabra en su contexto';
     const target = $('#work-preview-content');
@@ -331,20 +437,107 @@
         : '<p>Tu contexto aparecerá al elegir una palabra de práctica.</p>';
     }
   }
+  let renderedView = null;
+  let renderedContext = null;
+  let viewAnimations = [];
+  let viewAnimationTimer;
+  let viewGhost = null;
+  function stopViewTransition() {
+    for(const animation of viewAnimations) animation.cancel();
+    viewAnimations=[];
+    clearTimeout(viewAnimationTimer);
+    viewGhost?.remove();viewGhost=null;
+    delete $('#main').dataset.transitioning;
+  }
+  function captureOutgoingView() {
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches || !$('#main').animate) return null;
+    const layer=document.createElement('div');
+    layer.className='view-transition-ghost';
+    layer.setAttribute('aria-hidden','true');layer.inert=true;
+    const selectors=renderedView==='home' ? ['#welcome','#starter-actions'] : ['#task-navigation','#work-preview'];
+    for(const selector of selectors) {
+      const source=$(selector),rect=source.getBoundingClientRect();
+      if(source.hidden || !rect.height || rect.bottom<=0 || rect.top>=innerHeight) continue;
+      const copy=source.cloneNode(true);
+      const originals=[source,...source.querySelectorAll('*')];
+      const copies=[copy,...copy.querySelectorAll('*')];
+      // Freeze only the departing visual; the real controls and state stay live.
+      originals.forEach((original,index)=>{
+        const clone=copies[index],style=getComputedStyle(original);
+        clone.removeAttribute('id');clone.removeAttribute('data-action');clone.removeAttribute('aria-current');
+        for(const property of style) clone.style.setProperty(property,style.getPropertyValue(property));
+        clone.style.setProperty('animation','none');
+        clone.style.setProperty('transition','none');
+      });
+      Object.assign(copy.style,{position:'fixed',top:`${rect.top}px`,left:`${rect.left}px`,width:`${rect.width}px`,height:`${rect.height}px`,margin:'0',transform:'none',pointerEvents:'none'});
+      layer.append(copy);
+    }
+    return layer;
+  }
+  function animateViewChange(previousPrompt,outgoing=null,contextOnly=false) {
+    const main=$('#main');
+    stopViewTransition();
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches || !main.animate) return;
+    main.dataset.transitioning='true';
+    if(outgoing?.children.length) {
+      viewGhost=outgoing;document.body.append(outgoing);
+      viewAnimations.push(outgoing.animate([
+        {opacity:1,transform:'translateY(0)'},
+        {opacity:0,transform:'translateY(-2px)'}
+      ],{duration:500,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}));
+    }
+    const incoming=main.classList.contains('home')
+      ? ['#welcome','#starter-actions']
+      : contextOnly ? ['#task-navigation','#work-preview'] : ['#task-navigation','#work-preview','#conversation'];
+    incoming.forEach((selector,index)=>{
+      const element=$(selector);
+      if(!element || element.hidden) return;
+      viewAnimations.push(element.animate([
+        {opacity:0,transform:'translateY(2px)'},
+        {opacity:1,transform:'translateY(0)'}
+      ],{duration:900,delay:(outgoing?220:60)+index*60,easing:'cubic-bezier(.45,0,.25,1)',fill:'backwards'}));
+    });
+    const composer=$('#composer-area'),next=composer.getBoundingClientRect();
+    const visible=rect=>rect.top<innerHeight && rect.bottom>0;
+    if(previousPrompt && visible(previousPrompt) && visible(next) && Math.abs(previousPrompt.top-next.top)<innerHeight) {
+      viewAnimations.push(composer.animate([
+        {transform:`translateY(${previousPrompt.top-next.top}px)`},
+        {transform:'translateY(0)'}
+      ],{duration:1000,easing:'cubic-bezier(.45,0,.25,1)'}));
+    } else {
+      viewAnimations.push(composer.animate([{opacity:.15},{opacity:1}],{duration:900,delay:220,fill:'backwards'}));
+    }
+    viewAnimationTimer=setTimeout(()=>{
+      viewGhost?.remove();viewGhost=null;
+      delete main.dataset.transitioning;viewAnimations=[];
+    },1300);
+  }
   function render() {
     const s = current(), active = Boolean(s);
+    const nextView = active ? 'conversation' : 'home';
+    const nextContext = s ? `${s.id}:${s.task}:${s.stage}:${s.word || ''}:${s.emailTopic || ''}` : null;
+    const firstRender = renderedView === null;
+    const viewChanged = !firstRender && renderedView !== nextView;
+    const contextChanged = !viewChanged && !firstRender && active && nextContext !== renderedContext;
+    if(viewChanged || contextChanged) stopViewTransition();
+    const outgoing = viewChanged || contextChanged ? captureOutgoingView() : null;
+    const previousPrompt = viewChanged || contextChanged ? $('#composer-area').getBoundingClientRect() : null;
     $('#main').className = active ? 'active-chat' : 'home';
     $('#task-navigation').hidden = !active;
     $('#welcome').hidden = active; $('#conversation').hidden = !active;
     $('#starter-actions').hidden = active; $('#notebook-button').hidden = !active;
     if (s) {
-      $('#task-label').textContent = D.tasks[s.task]; $('#chat-title').textContent = s.task === 'email' ? 'Aprender inglés con tus propias palabras' : s.task === 'vocab' ? 'Del contexto a tus propias palabras' : 'Busquemos un punto de partida';
+      $('#task-label').textContent = D.tasks[s.task]; $('#chat-title').textContent = s.task === 'email' ? 'Trabajar con un correo en inglés' : s.task === 'vocab' ? 'Comprender una palabra en contexto' : 'Busquemos un punto de partida';
       $('#learning-plan').hidden = s.task === 'general';
       const stages = D.stages[s.task] || [];
       $('#stage-position').textContent = stages.length ? `Etapa ${s.stage + 1} de ${stages.length} · ${stages[s.stage]}` : '';
       $('#stagebar').innerHTML = stages.map((title,i)=>`<button class="stage" data-action="stage" data-stage="${i}" ${i===s.stage?'aria-current="step"':''}>${title}<small>${i===s.stage?'Actual · ':''}${s.stageEvidence.includes(i)?'Aporte guardado':'Sin aporte aún'}</small></button>`).join('');
     }
     renderMessages(); renderAssist(); renderMap(); save();
+    renderedView = nextView;
+    renderedContext = nextContext;
+    if (viewChanged || firstRender || contextChanged) animateViewChange(previousPrompt,outgoing,contextChanged);
+    return viewChanged;
   }
   function renderAssist() {
     const text = input.value, s=current();
@@ -353,14 +546,31 @@
     const show = suggestion && dismissed !== `${task}:${suggestion.key}` && !s?.recall && (!s?.pending || lessonQuery(text));
     $('#send-btn').disabled = !text.trim();
     $('#composer-mode-hint').textContent = s?.pending ? s.pending.label : task && task in D.tasks && task!=='general' ? `${D.tasks[task]} · puedes cambiar de tarea` : raw==='ambiguous'?'Correo o vocabulario · puedes decidir al enviar':'Tu punto de partida, en español o inglés';
+    const interpretation = task==='email' ? 'Trabajarás con un correo en inglés' : task==='vocab' ? 'Consultarás una palabra en contexto' : 'La tarea todavía no está clara; indica correo o vocabulario';
+    $('#interpretation').textContent = text.trim() ? `Contexto para esta consulta: ${interpretation}. ${s?.word && task==='vocab' ? 'Palabra actual: '+s.word+'. ' : ''}${liveMode?'El tutor recibirá tu mensaje y el contexto de la práctica.':'La demo usa palabras clave para ofrecer ejemplos preparados.'}` : s?.pending ? `Siguiente paso: ${s.pending.label}.` : '';
     $('#prompt-assist').hidden = !show;
-    if(show) $('#prompt-assist').innerHTML = `<div class="assist-label">${Icons.sparkles()} Sugerencia para tu consulta ${btn('dismiss-prompt','Descartar')}</div><span class="assist-suggestion">${esc(suggestion.add)}</span><p class="assist-reason">${esc(suggestion.why)}</p>${actions([btn('use-prompt','Añadir a mi mensaje','',true),btn('edit-prompt','Editar la sugerencia')])}`;
+    if(show) $('#prompt-assist').innerHTML = `<div class="assist-label">${Icons.sparkles()} Mejora tu mensaje ${btn('dismiss-prompt','Descartar')}</div><span class="assist-suggestion">${esc(suggestion.add)}</span><p class="assist-instruction">Haz clic en «Añadir a mi mensaje» y edítalo antes de enviar.</p><details><summary>¿Por qué esta sugerencia?</summary><p class="assist-reason">${esc(suggestion.why)}</p></details>${actions([btn('use-prompt','Añadir a mi mensaje','',true),btn('edit-prompt','Editar la sugerencia')])}`;
   }
   function notice(t,undo=false) { $('#composer-notice').innerHTML = `${esc(t)} ${undo?btn('undo-prompt','Deshacer'):''}`; $('#live-region').textContent = t; }
   function persistInput() { const s=current(); if(s){s.inputDraft=input.value;save();} }
   function sizeInput() { input.style.height='auto';input.style.height=Math.min(input.scrollHeight,220)+'px'; }
   function setInput(text,keepGuide=false) { if(!keepGuide)closeExampleGuide();input.value=text; sizeInput(); renderAssist(); persistInput();input.focus(); }
-  function afterAction(scroll=true,label='') { if(label&&current())addNode(current(),label);render(); if(scroll) window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}); input.focus({preventScroll:true}); }
+  function afterAction(scroll=true,label='') {
+    if(label&&current())addNode(current(),label);
+    const previousIds = new Set([...$('#chat-messages').children].map(el=>el.dataset.message));
+    const viewChanged = render();
+    const firstNew = [...$('#chat-messages').children].find(el=>!previousIds.has(el.dataset.message) && !el.classList.contains('recall-hidden'));
+    if(scroll && firstNew && !viewChanged) requestAnimationFrame(()=>{
+      const rect=firstNew.getBoundingClientRect();
+      if(rect.bottom>innerHeight || rect.top<parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-height')))
+        firstNew.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+    });
+    if (scroll && viewChanged) {
+      const heading = $('#task-navigation');
+      if (heading.getBoundingClientRect().top < 0) heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+    }
+    input.focus({preventScroll:true});
+  }
   function startIntro(s,text) {
     if(s.task==='general') { message(s,'choice','¿Quieres aprender expresiones para un correo o comprender una palabra en contexto? Puedes elegir o contarme más; tu mensaje ya está guardado.'); return; }
     if(s.task==='email') {
@@ -469,10 +679,11 @@
     }
     chosenTask=null;dismissed='';promptUndo=null;s.inputDraft='';input.value='';sizeInput();notice('');s.closed=false;afterAction(true,text);
   }
-  function newChat() { closeExampleGuide();persistInput();state.active=null;chosenTask=null;dismissed='';promptUndo=null;input.value='';$('#task-choice').hidden=true;$('#learning-plan').open=false;notice('');render();sizeInput();input.focus(); }
+  function newChat() { closeExampleGuide();persistInput();state.active=null;chosenTask=null;dismissed='';promptUndo=null;input.value='';$('#task-choice').hidden=true;$('#learning-plan').open=false;notice('');render();sizeInput();input.focus({preventScroll:true});window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'}); }
   function openDialog(title,html,type) {
     const dialog=$('#workspace-dialog');if(!dialog.open)returnFocus=document.activeElement;
     dialog.classList.toggle('conversation-drawer', type === 'history');
+    dialog.classList.toggle('map-dialog',type==='idea-map');
     panel=type;$('#dialog-title').textContent=title;$('#dialog-content').innerHTML=html;
     if(!dialog.open)dialog.showModal();$('#dialog-content').scrollTop=0;
   }
@@ -512,7 +723,8 @@
     let s=current();
     if(s)rememberNode(s);
     switch(action){
-      case 'visit-node':visitNode(el.dataset.node);return;
+      case 'expand-map':expandMap();return;
+      case 'visit-node':if(panel==='idea-map')closeDialog();visitNode(el.dataset.node);return;
       case 'previous-node':if(s)visitNode(ensureJourney(s).nodes.find(n=>n.id===s.journey.active).parent);return;
       case 'new-branch':if(!s)return;persistInput();rememberNode(s);addNode(s,'Nueva exploración');notice('Nueva rama abierta. Escribe otra pregunta o elige una sugerencia del chat.');afterAction(false);return;
       case 'send':send();return;
@@ -583,12 +795,16 @@
   $('#workspace-dialog').addEventListener('close',()=>{panel='';$('[data-action="history"]').setAttribute('aria-expanded','false');});
   $('#workspace-dialog').addEventListener('click',e=>{if(e.target===$('#workspace-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
   document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=Icons[el.dataset.icon]();});
+  $('#map-panel').addEventListener('toggle',()=>{if($('#map-panel').open)scrollMapActive();});
   $('#work-panel').open=window.matchMedia('(min-width:901px)').matches;
   $('#map-panel').open=window.matchMedia('(min-width:1100px)').matches;
   load();
   for(const s of state.sessions) {
     const histories=[s.messages,...(s.journey?.nodes||[]).map(n=>n.snapshot?.messages||[])];
-    for(const messages of histories) for(const m of messages) if(m.kind==='llm' && m.status==='pending') {m.status='error';m.text='La consulta se interrumpió al cerrar la página. Puedes volver a intentar.';}
+    for(const messages of histories) for(const m of messages) {
+      presentedReplies.add(m.id);
+      if(m.kind==='llm' && m.status==='pending') {m.status='error';m.text='La consulta se interrumpió al cerrar la página. Puedes volver a intentar.';}
+    }
   }
   state.active=null;render();checkModel();
   // API de inspección del prototipo usada por las pruebas del navegador.

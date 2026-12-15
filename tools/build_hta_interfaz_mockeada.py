@@ -30,7 +30,7 @@ def validate(data):
     assert len(nodes) == len({n['id'] for n in nodes}), 'Repeated task identifier'
     ids = {n['id'] for n in nodes}
     assert data['root']['id'] == '0'
-    assert [n['id'] for n in data['root']['children']] == ['1', '2', '3', '4']
+    assert [n['id'] for n in data['root']['children']] == ['1', '2', '3']
     assert len(data['users']) == 9
     assert len(data['tasks']) == len(data['root']['children'])
     verbs = {'Realizar','Preparar','Establecer','Localizar','Seleccionar','Reconocer','Expresar','Escribir','Elegir','Precisar','Valorar','Leer','Añadir','Editar','Descartar','Deshacer','Confirmar','Enviar','Corregir','Aprender','Delimitar','Identificar','Comprender','Contrastar','Relacionar','Comparar','Distinguir','Interpretar','Explicar','Producir','Redactar','Compartir','Reformular','Resolver','Solicitar','Consultar','Justificar','Decidir','Aplicar','Conservar','Recuperar','Activar','Transferir','Abrir','Inferir','Examinar','Proponer','Registrar','Guardar','Retirar','Recordar','Revelar','Usar','Anotar','Retomar','Explorar','Volver','Restaurar','Cerrar','Iniciar','Descargar','Observar','Acordar','Permitir','Calibrar','Mantener','Seguir','Comprobar','Repetir','Detener','Configurar','Ocultar','Mostrar','Alternar','Indicar','Restablecer','Exportar','Apagar','Limpiar','Revisar'}
@@ -140,7 +140,7 @@ def pdf(data, content):
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[left=1.8cm,right=1.8cm,top=2.06cm,bottom=1.8cm,headsep=24.3pt]{geometry}
-\usepackage{xcolor,titlesec,hyperref,fancyhdr}
+\usepackage{xcolor,titlesec,hyperref,fancyhdr,graphicx}
 \definecolor{heading}{HTML}{0D4268}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small Lingua IA \textperiodcentered{} Análisis de tareas}
@@ -174,6 +174,8 @@ def pdf(data, content):
             sentence = text(title) + ('.' if depth and not title.endswith('.') else '')
             body = (r'\textbf{' + label + sentence + '}' if depth < 2 else r'\textbf{' + label + '}' + sentence if depth == 2 else label + sentence)
             output.append(r'\HTAline{' + str(max(0, depth-1) * .4) + '}{' + body + '}')
+        elif kind == 'image':
+            output.append(r'\begin{center}\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{' + value.as_posix() + r'}\end{center}')
     output.append(r'\end{document}')
     source = SOURCE / (STEM + '.tex')
     source.write_text('\n'.join(output))
@@ -188,6 +190,37 @@ def pdf(data, content):
         (SOURCE / 'compilacion.log').write_text(result.stdout)
 
 
+def manual_interview_blocks():
+    """Keep the user's interview text and original pictures in the PDF as well."""
+    with ZipFile(BASE / (STEM + '.docx')) as archive:
+        xml = ET.fromstring(archive.read('word/document.xml'))
+        rels = ET.fromstring(archive.read('word/_rels/document.xml.rels'))
+        targets = {r.attrib['Id']: r.attrib['Target'] for r in rels}
+        active = False
+        result = []
+        ns = {'w': layout.W, 'a': 'http://schemas.openxmlformats.org/drawingml/2006/main'}
+        folder = SOURCE / 'entrevistas'
+        folder.mkdir(exist_ok=True)
+        for paragraph in xml.findall('./w:body/w:p', ns):
+            sentence = ''.join(t.text or '' for t in paragraph.findall('.//w:t', ns))
+            if sentence == '5. Entrevistas y evidencias de uso':
+                active = True
+                result += [('page', None), ('h1', sentence)]
+                continue
+            if not active:
+                continue
+            if sentence:
+                result.append(('p', sentence))
+            for blip in paragraph.findall('.//a:blip', ns):
+                target = targets[blip.attrib['{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed']]
+                member = target.lstrip('/') if target.startswith('/') else 'word/' + target
+                path = folder / Path(target).name
+                path.write_bytes(archive.read(member))
+                result.append(('image', path))
+        assert sum(k == 'image' for k, _ in result) == 5
+        return result
+
+
 def main():
     data = json.loads((SOURCE / 'contenido.json').read_text())
     nodes = validate(data)
@@ -198,11 +231,13 @@ def main():
                for _, code, title in clean_nodes), 'HTA must keep clean task titles'
     timed_nodes = [value for kind, value in content[timing_start:] if kind == 'node']
     assert [code for _, code, _ in timed_nodes] == [n['id'] for n in nodes]
-    pdf(data, content)
+    pdf_content = content + manual_interview_blocks() if data.get('manual_docx_source') else content
+    pdf(data, pdf_content)
     # Reuse the original Word layout without rewriting its source or outputs.
     layout.BASE = BASE
     layout.STEM = STEM
-    layout.docx(data, content)
+    if not data.get('manual_docx_source'):
+        layout.docx(data, content)
     pdf_text = subprocess.run(['pdftotext', '-layout', str(BASE / (STEM + '.pdf')), '-'], capture_output=True, text=True, check=True).stdout
     with ZipFile(BASE / (STEM + '.docx')) as archive:
         assert archive.testzip() is None
