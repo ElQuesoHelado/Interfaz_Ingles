@@ -1,5 +1,6 @@
 """Verify theme switching retains drafts and all original scenarios work in both themes."""
 from pathlib import Path
+import subprocess
 from browser_capture import capture
 
 BASE = Path(__file__).resolve().parent.parent
@@ -39,7 +40,7 @@ try {
 } catch(e) { dump('THEME_SCENARIOS_FAIL '+e.message+' '+e.stack+'\n'); }
 '''
 if __name__=='__main__':
- assert (BASE/'js/tutor-data.js').read_bytes()==(BASE.parent/'v5/js/tutor-data.js').read_bytes(), 'Original scenario data changed'
+ assert (BASE/'js/tutor-data.js').read_bytes()==subprocess.run(['git','show','abd25ff:js/tutor-data.js'],cwd=BASE,capture_output=True,check=True).stdout, 'Incoming scenario data changed'
  for width,height in [(1440,1000),(768,1024),(390,844),(320,740)]:
   log=capture(SCRIPT,f'/tmp/lingua-theme-{width}.png',width,height)
   print(width,'\n'.join(l for l in log.splitlines() if 'THEME_SCENARIOS_' in l),flush=True)

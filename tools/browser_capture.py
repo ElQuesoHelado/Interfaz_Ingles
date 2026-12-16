@@ -7,7 +7,7 @@ import time
 
 BASE = Path(__file__).resolve().parent.parent
 
-def capture(code, output, width=1440, height=1000):
+def capture(code, output, width=1440, height=1000, *, reduced_motion=False):
     html = (BASE / 'index.html').read_text()
     # Evita depender de la red para la tipografía en las capturas locales.
     html = '\n'.join(line for line in html.splitlines() if 'fonts.googleapis.com' not in line and 'fonts.gstatic.com' not in line)
@@ -17,7 +17,10 @@ def capture(code, output, width=1440, height=1000):
     output = Path(output).resolve()
     output.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(prefix='lingua-firefox-') as profile:
-        Path(profile, 'user.js').write_text('user_pref("browser.dom.window.dump.enabled", true);\nuser_pref("datareporting.policy.dataSubmissionEnabled", false);')
+        preferences = 'user_pref("browser.dom.window.dump.enabled", true);\nuser_pref("datareporting.policy.dataSubmissionEnabled", false);'
+        if reduced_motion:
+            preferences += '\nuser_pref("ui.prefersReducedMotion", 1);'
+        Path(profile, 'user.js').write_text(preferences)
         env = dict(os.environ, MOZ_CRASHREPORTER_DISABLE='1', MOZ_DISABLE_CONTENT_SANDBOX='1', MOZ_DISABLE_GMP_SANDBOX='1')
         with tempfile.TemporaryFile(mode='w+') as log:
             proc = subprocess.Popen(['firefox', '--headless', '--no-remote', '--profile', profile, f'--screenshot={output}', f'--window-size={width},{height}', harness.as_uri()], env=env, stdout=log, stderr=log)

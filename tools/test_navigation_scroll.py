@@ -21,9 +21,10 @@ try{
  check(document.querySelector('#conversation').hidden,'Inicio conserva chat vacío');
  send(TutorData.examples.review);stage(1);
  for(let i=0;i<14;i++)send('Nota de práctica '+i+': quiero comparar mi intención con el efecto de la petición. '.repeat(5));
- check(document.documentElement.scrollHeight>innerHeight*3,'Chat largo reproduce desplazamiento');
- for(const scroll of [0,document.documentElement.scrollHeight/2,document.documentElement.scrollHeight]){
-  window.scrollTo(0,scroll);
+ const transcript=document.querySelector('#conversation');
+ check(transcript.scrollHeight>transcript.clientHeight*3,'Chat largo reproduce desplazamiento interno');
+ for(const scroll of [0,transcript.scrollHeight/2,transcript.scrollHeight]){
+  transcript.scrollTo(0,scroll);
   const header=document.querySelector('.app-header').getBoundingClientRect();
   const nav=document.querySelector('.task-navigation').getBoundingClientRect();
   check(Math.abs(header.top)<1,'Cabecera visible al desplazar '+scroll);

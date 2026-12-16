@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/studio.css">
   <link rel="stylesheet" href="css/focus.css">
   <link rel="stylesheet" href="css/chat-theme.css">
+  <link rel="stylesheet" href="css/revision.css">
   <script src="js/theme.js"></script>
 </head>
 <body>
@@ -55,15 +56,16 @@
     </aside>
     <section id="welcome" aria-labelledby="welcome-title">
       <p class="eyebrow">TU TAREA · INGLÉS EN CONTEXTO</p>
-      <h1 id="welcome-title">Entiende una palabra.<br>Redacta un correo en inglés.</h1>
-      <p class="intro">Comparte una palabra y su oración para entender su significado. También puedes redactar un correo y revisar cómo expresar tu intención.</p>
+      <h1 id="welcome-title">Aprende inglés con un correo<br> o una palabra en contexto.</h1>
+      <p class="intro">Pega tu correo o comparte una palabra y su oración. También puedes elegir una idea para empezar.</p>
     </section>
       <div class="task-navigation" id="task-navigation" hidden>
         <div class="conversation-heading">
           <div><p class="eyebrow" id="task-label"></p><h1 id="chat-title"></h1></div>
-          <button class="text-btn" data-action="change-task">Cambiar tarea</button>
+          <button id="change-task-button" class="text-btn" data-action="change-task" aria-expanded="false" aria-controls="task-choice">Cambiar tarea</button>
         </div>
         <div id="task-choice" class="task-choice" hidden></div>
+        <p id="task-context" class="task-context" role="status"></p>
         <details id="learning-plan" class="learning-plan">
           <summary><span id="stage-position" aria-live="polite"></span><span class="route-toggle">Ver etapas</span><span class="route-symbol" aria-hidden="true"></span></summary>
           <div class="route-content">
@@ -83,9 +85,12 @@
       <div class="practice-record-heading"><h2>Tu conversación con el tutor</h2><span>Tu mensaje → respuesta → siguiente intento</span></div>
       <div id="chat-messages" role="log" aria-label="Mensajes de la práctica" aria-live="polite" aria-relevant="additions"></div>
     </section>
+    <div class="new-reply-control" id="new-reply-control" hidden>
+      <button type="button" class="primary" data-action="latest-reply">Ir a la respuesta nueva ↓</button>
+    </div>
     <div id="starter-actions" class="starter-actions" aria-label="Ideas para empezar">
-      <button class="starter" data-action="starter" data-task="vocab"><span class="starter-icon" data-icon="book"></span><span><strong>Entender una palabra</strong><small>Parte de una oración, descubre pistas<br>y prueba un significado.</small><span class="starter-cta">Haz clic para preparar tu mensaje <span aria-hidden="true">↗</span></span></span></button>
-      <button class="starter" data-action="starter" data-task="email"><span class="starter-icon" data-icon="doc"></span><span><strong>Redactar un correo</strong><small>Revisa una frase o compara cómo pedir algo<br>según a quién escribes.</small><span class="starter-cta">Haz clic para preparar tu mensaje <span aria-hidden="true">↗</span></span></span></button>
+      <button class="starter" data-action="starter" data-task="email"><span class="starter-icon" data-icon="doc"></span><span><strong>Redactar un correo</strong><small>Revisa una frase o compara cómo pedir algo según a quién escribes.</small><span class="starter-cta">Haz clic para preparar tu mensaje <span aria-hidden="true">↗</span></span></span></button>
+      <button class="starter" data-action="starter" data-task="vocab"><span class="starter-icon" data-icon="book"></span><span><strong>Entender una palabra</strong><small>Parte de una oración y busca pistas sobre su significado.</small><span class="starter-cta">Haz clic para preparar tu mensaje <span aria-hidden="true">↗</span></span></span></button>
     </div>
     <aside id="work-preview" class="work-preview" aria-labelledby="work-preview-title" hidden>
       <details id="work-panel" open><summary><span class="work-panel-heading"><span class="eyebrow">MATERIAL DE TRABAJO</span><span class="paper-dot" aria-hidden="true"></span></span><h2 id="work-preview-title">Tu producción</h2></summary>
@@ -94,25 +99,25 @@
     <div id="composer-area" class="composer-area">
 
       <div class="composer-box">
-        <p class="sr-only" id="composer-label">Escribe tu mensaje al tutor</p>
-        <label class="sr-only" for="chat-input">Escribe tu mensaje o tu intento en inglés</label>
-        <textarea id="chat-input" rows="2" maxlength="12000" placeholder="Pregunta por una palabra, pega una oración o escribe tu correo…"></textarea>
-        <section id="example-guide" class="example-guide" aria-label="Ejemplo paso a paso" hidden>
-          <p id="example-step" class="example-step" role="status" aria-live="polite"></p>
-          <p id="example-explanation"></p>
-          <div class="example-guide-actions"><button type="button" data-action="example-next" id="example-next">Siguiente parte</button><button type="button" class="text-btn" data-action="example-close">Cerrar guía</button></div>
-        </section>
+        <label class="composer-label" id="composer-label" for="chat-input">Tu mensaje al tutor</label>
+        <textarea id="chat-input" rows="2" maxlength="12000" aria-describedby="composer-mode-hint" placeholder="Pregunta por una palabra, pega una oración o escribe tu correo…"></textarea>
         <div class="composer-toolbar">
           <div class="composer-tools">
             <button type="button" class="text-btn" data-action="demo" title="Ver todos los escenarios de correo y vocabulario"><span data-icon="book"></span>Escenarios</button>
-            <button type="button" class="insert-example" data-action="insert-example" title="Preparar un correo de ejemplo paso a paso">Insertar ejemplo</button>
+            <button type="button" class="insert-example" data-action="insert-example" title="Preparar un correo de ejemplo paso a paso">Ejemplo guiado</button>
+            <button type="button" id="prompt-assist-toggle" data-action="toggle-prompt" aria-controls="prompt-assist" aria-expanded="false" hidden>Ver sugerencia</button>
           </div>
           <button class="send-btn" id="send-btn" data-action="send" aria-label="Enviar mensaje" title="Enviar (Enter)" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
         </div>
       </div>
       <p class="composer-context" id="composer-mode-hint">Tu punto de partida, en español o inglés</p>
       <p id="interpretation" class="interpretation" role="status"></p>
-      <div id="prompt-assist" class="prompt-assist" hidden></div>
+      <section id="prompt-assist" class="prompt-assist" aria-label="Sugerencia para tu mensaje" hidden></section>
+      <section id="example-guide" class="example-guide" aria-label="Ejemplo paso a paso" hidden>
+        <p id="example-step" class="example-step" role="status" aria-live="polite"></p>
+        <p id="example-explanation"></p>
+        <div class="example-guide-actions"><button type="button" data-action="example-next" id="example-next">Siguiente parte</button><button type="button" class="text-btn" data-action="example-close">Cerrar guía</button></div>
+      </section>
       <div id="composer-notice" class="composer-notice" role="status"></div>
       <p class="composer-footnote">Enter para enviar <span aria-hidden="true">·</span> Shift + Enter para otra línea</p>
     </div>

@@ -1,0 +1,32 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "checks": 357
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "checks": 357
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "checks": 377
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "checks": 377
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "checks": 377
+  },
+  {
+    "width": 320,
+    "height": 740,
+    "checks": 377
+  }
+]

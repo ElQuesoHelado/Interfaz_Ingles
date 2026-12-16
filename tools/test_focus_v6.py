@@ -12,6 +12,7 @@ try {
  type('Quiero escribir un correo a mi profesora');
  check($('#interpretation').textContent.includes('correo'),'Email context explained');
  check($('#composer-area').contains($('#prompt-assist')),'Suggestions grouped with prompt');
+ click('#prompt-assist-toggle');
  check($('#prompt-assist').textContent.includes('Haz clic'),'Suggestion explains click action');
  click('[data-action="use-prompt"]');
  check(!Lingua.getState().sessions.length,'Adding suggestion never sends');
