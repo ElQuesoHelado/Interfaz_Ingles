@@ -23,6 +23,7 @@ try{
  for(let i=0;i<14;i++)send('Nota de práctica '+i+': quiero comparar mi intención con el efecto de la petición. '.repeat(5));
  const transcript=document.querySelector('#conversation');
  check(transcript.scrollHeight>transcript.clientHeight*3,'Chat largo reproduce desplazamiento interno');
+ document.querySelector('#practice-context').open=true;
  for(const scroll of [0,transcript.scrollHeight/2,transcript.scrollHeight]){
   transcript.scrollTo(0,scroll);
   const header=document.querySelector('.app-header').getBoundingClientRect();
@@ -33,6 +34,7 @@ try{
   check(reachable('[data-action="new"]'),'Nuevo chat accesible al desplazar '+scroll);
   check(reachable('#notebook-button'),'Aprendizaje accesible al desplazar '+scroll);
   check(reachable('#learning-plan summary'),'Etapa y desplegable accesibles al desplazar '+scroll);
+  check(reachable('#send-btn'),'Enviar permanece accesible al desplazar '+scroll);
  }
  click('[data-action="history"]');
  const drawer=document.querySelector('#workspace-dialog');

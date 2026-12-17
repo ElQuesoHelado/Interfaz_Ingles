@@ -22,12 +22,12 @@
   function closeExampleGuide() {exampleStep=null;$('#example-guide').hidden=true;}
   function renderExampleGuide() {
     const part=exampleParts[exampleStep];
-    setPromptPanel(false);
     $('#example-guide').hidden=false;
     $('#example-step').textContent=`Paso ${exampleStep+1} de ${exampleParts.length} · ${part.title}`;
     $('#example-explanation').textContent=part.help;
     $('#example-next').hidden=exampleStep===exampleParts.length-1;
     $('#example-next').textContent=exampleParts[exampleStep+1] ? `Añadir: ${exampleParts[exampleStep+1].title.toLowerCase()}` : 'Siguiente parte';
+    $('#example-guide').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   }
   function startExampleGuide() {
     if(input.value.trim()){notice('Conservé tu mensaje. Usa un campo vacío para preparar el ejemplo paso a paso.');input.focus();return;}
@@ -115,16 +115,6 @@
     if (!s) s = session(task, text);
     else rememberNode(s);
     if (s.task === 'general' && task !== 'general') s.task = task;
-    const vocabulary=s.task==='vocab' && vocabularyQuery(text);
-    if (vocabulary) {
-      s.word=vocabulary.word;
-      s.context=vocabulary.sentence;
-      s.pending=null;
-      s.stage=0;
-      s.recall=false;
-    } else if (s.task==='vocab' && s.word && !s.context && containsVocabularyWord(text,s.word)) {
-      s.context=text;
-    }
     const topic=lessonQuery(text);
     if(topic) s.emailTopic=topic;
     const pending = s.pending;
@@ -137,9 +127,8 @@
     message(s,'user',text);
     chosenTask=null;dismissed='';promptUndo=null;s.inputDraft='';input.value='';sizeInput();notice('');s.closed=false;
     const history = llmHistory(s);
-    addNode(s,text);
+    addNode(s,text); render();
     void askTutor(s, history, context);
-    input.focus({preventScroll:true});
   }
   function current() { return state.sessions.find(s => s.id === state.active); }
   // Each node keeps the UI context of its path; returning never deletes descendants.
@@ -161,20 +150,16 @@
     s.journey.nodes.push(node);s.journey.active=node.id;
   }
   function visitNode(nodeId) {
-    const s=current();if(!s || s.recall)return;
+    const s=current();if(!s)return;
     const journey=ensureJourney(s),node=journey.nodes.find(n=>n.id===nodeId);if(!node)return;
     closeExampleGuide();persistInput();rememberNode(s);
     Object.keys(s).filter(k=>k!=='journey').forEach(k=>delete s[k]);
     Object.assign(s,clone(node.snapshot));journey.active=node.id;
     chosenTask=null;dismissed='';promptUndo=null;input.value=s.inputDraft||'';
-    setTaskChoice(false);
-    setPromptPanel(false);
-    setNewReply(null);
+    $('#task-choice').hidden=true;
     notice('Retomaste este paso. Al continuar crearás un camino desde aquí; las otras ramas se conservan.');
-    render({followReply:false});
-    const replies = [...$('#chat-messages').children].filter(el=>el.dataset.kind!=='user' && !el.classList.contains('recall-hidden'));
-    if(replies.length) showReply(replies.at(-1));
-    input.focus({preventScroll:true});
+    afterAction(false);sizeInput();
+    $('#conversation').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   }
   function renderMap() {
     const s=current();$('#knowledge-map').hidden=!s;if(!s)return;
@@ -187,17 +172,18 @@
     const rows=[],pending=[{node:journey.nodes[0],depth:0}];
     while(pending.length){const entry=pending.pop();rows.push(entry);const next=children.get(entry.node.id)||[];for(let i=next.length-1;i>=0;i--)pending.push({node:next[i],depth:entry.depth+1});}
     const order=new Map(rows.map(({node},index)=>[node.id,index+1]));
-    $('#idea-tree').innerHTML=`<ol class="idea-list">${rows.map(({node,depth},i)=>{
-      const selected=node.id===active.id,siblings=children.get(node.parent)||[];
+    const renderBranch = (node, depth=0) => {
+      const selected=node.id===active.id, siblings=children.get(node.parent)||[];
       const branch=node.parent && siblings.length>1 ? `Rama ${siblings.indexOf(node)+1} de ${siblings.length} · ` : '';
       const origin=node.parent ? `${branch}Desde el paso ${order.get(node.parent)}` : 'Punto de partida';
-      const label=s.recall ? (selected ? 'Intento actual' : 'Contenido oculto durante el intento') : node.label;
-      return `<li class="idea-step" style="--branch-indent:${Math.min(depth,3)*4}px"><button class="idea-node ${path.has(node.id)?'on-path':''}" data-action="visit-node" data-node="${esc(node.id)}" ${selected?'aria-current="true"':''} ${s.recall?'disabled':''} title="${esc(label)}"><span class="node-dot" aria-hidden="true"></span><span class="node-copy"><small>${selected?'Estás aquí · ':''}Paso ${i+1}</small><span>${esc(label)}</span><small class="branch-origin">${origin}</small></span></button></li>`;
-    }).join('')}</ol>`;
+      const next=children.get(node.id)||[];
+      return `<li class="idea-step ${node.parent?'has-parent':''}" data-depth="${depth}"><button class="idea-node ${path.has(node.id)?'on-path':''}" data-action="visit-node" data-node="${esc(node.id)}" ${selected?'aria-current="true"':''} title="${esc(node.label)}"><span class="node-dot" aria-hidden="true"></span><span class="node-copy"><small>${selected?'Estás aquí · ':''}Paso ${order.get(node.id)}</small><span>${esc(node.label)}</span><small class="branch-origin">${origin}</small></span></button>${next.length?`<ol class="idea-children" style="--tree-indent:${depth<3?10:0}px;--expanded-indent:${depth<7?18:0}px">${next.map(child=>renderBranch(child,depth+1)).join('')}</ol>`:''}</li>`;
+    };
+    $('#idea-tree').innerHTML=`<ol class="idea-list">${renderBranch(journey.nodes[0])}</ol>`;
     const forks=journey.nodes.filter(n=>(children.get(n.id)||[]).length>1).length;
     $('#map-count').textContent=`${journey.nodes.length} ${journey.nodes.length===1?'paso':'pasos'} · ${forks} ${forks===1?'bifurcación':'bifurcaciones'}`;
     scrollMapActive();
-    $('#previous-node').disabled=!active.parent || s.recall;
+    $('#previous-node').disabled=!active.parent;
     $('#current-node-label').textContent=active.parent?'Continúa o explora otra posibilidad':'Tu punto de partida';
   }
   function scrollMapActive() {
@@ -210,12 +196,9 @@
   }
   function expandMap() {
     if(!current())return;
-    const help=current().recall
-      ? 'Las etiquetas y el acceso a los pasos anteriores se ocultan durante el intento. Usa «Consultar el apoyo anterior» para volver a verlos.'
-      : 'Cada paso indica de dónde viene. Elige uno para retomar su contexto.';
-    openDialog('Mapa de ideas',`<p class="small">${esc($('#map-count').textContent)}. ${help}</p><nav class="map-expanded" aria-label="Todos los pasos y ramas">${$('#idea-tree').innerHTML}</nav>`,'idea-map');
+    openDialog('Mapa de ideas',`<p class="small">${esc($('#map-count').textContent)}. Cada paso indica de dónde viene. Elige uno para retomar su contexto; las otras ramas se conservan.</p><nav class="map-expanded" aria-label="Todos los pasos y ramas">${$('#idea-tree').innerHTML}</nav>`,'idea-map');
     const selected=$('#dialog-content [aria-current="true"]');
-    if(selected && !selected.disabled){selected.focus({preventScroll:true});selected.scrollIntoView({block:'nearest',behavior:'instant'});}
+    if(selected){selected.focus({preventScroll:true});selected.scrollIntoView({block:'nearest',behavior:'instant'});}
   }
   function warnStorage() { const el = $('#storage-status'); el.hidden = false; el.textContent = 'El navegador no permite guardar esta práctica. Puedes continuar y descargar tus notas desde Mi aprendizaje.'; }
   function load() {
@@ -226,7 +209,7 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { warnStorage(); } }
   function session(task, title) {
-    const s = {id:id(),task,title:title.slice(0,70),created:new Date().toISOString(),messages:[],evidence:[],words:[],versions:[],draft:'',inputDraft:'',stage:0,pending:null,word:null,context:'',recall:false,recallStart:0,helpUsed:false,closed:false,promptUses:0,promptDismisses:0,stageEvidence:[]};
+    const s = {id:id(),task,title:title.slice(0,70),created:new Date().toISOString(),messages:[],evidence:[],words:[],versions:[],draft:'',inputDraft:'',stage:0,pending:null,word:'dedicated',context:'',recall:false,recallStart:0,helpUsed:false,closed:false,promptUses:0,promptDismisses:0,stageEvidence:[]};
     state.sessions.push(s); state.active = s.id; return s;
   }
   function message(s, kind, text = '', extra = {}) { const m = {id:id(),kind,text,...extra}; s.messages.push(m); return m; }
@@ -249,30 +232,9 @@
     const subject=/^[ \t]*(?:Subject|Asunto):[^\r\n]*/im.exec(text.slice(0,greeting.index));
     return text.slice(subject?subject.index:greeting.index).trim();
   }
-  function vocabularyQuery(text) {
-    const target=/^[¿\s]*(?:qu[eé]\s+(?:significa|quiere decir|es)|quiero\s+(?:entender|comprender|aprender))\s+(?:la\s+palabra\s+)?[“"«']?([\p{L}][\p{L}’'-]*)[”"»']?/iu.exec(text);
-    const english=/^\s*what does [“"']?([\p{L}][\p{L}’'-]*)[”"']? mean\b/iu.exec(text);
-    const match = target || english;
-    if(!match)return preparedWord(text.trim().toLowerCase()) ? {word:text.trim().toLowerCase(),sentence:''} : null;
-    if(/^(?:a|c[oó]mo|el|la|las|los|una?|vocabulario|ingl[eé]s)$/i.test(match[1]))return null;
-    const rest=text.slice(match[0].length).trim();
-    // A sentence may be quoted, introduced by a marker, or written as-is.
-    const quoted=/[“"«]([^”"»\n]+)[”"»]/u.exec(rest);
-    const introduced=/^(?:en(?:\s+(?:esta|la|una)\s+(?:frase|oraci[oó]n))?(?:\s*:\s*|\s+)|contexto\s*:\s*|:\s*|[.?!]?\s*\n)(.+)/isu.exec(rest);
-    const candidate=(quoted?.[1] || introduced?.[1] || '').trim();
-    const sentence=quoted ? candidate : candidate.replace(/\?$/, '').trim();
-    // «en inglés» and other short qualifiers are not example sentences.
-    return {word:match[1].toLowerCase(),sentence:sentence.split(/\s+/).length>=3 ? sentence : ''};
-  }
-  function preparedWord(word) { return Object.hasOwn(D.words,word) ? D.words[word] : null; }
-  function containsVocabularyWord(sentence,word) {
-    return (normalize(sentence).match(/[\p{L}][\p{L}’'-]*/gu) || []).includes(normalize(word));
-  }
   function detect(text) {
     const t = normalize(text);
     if(pastedEmail(text)&& !/que significa|que quiere decir|meaning of|acepcion|vocabulario/.test(t))return 'email';
-    const vocabulary=vocabularyQuery(text);
-    if(vocabulary && (vocabulary.sentence || preparedWord(vocabulary.word) || /^\s*what does\b/.test(t)))return 'vocab';
     const email = Boolean(lessonQuery(text)) || /\b(correo|email|e-mail|mail|saludo|despedida|prorroga|peticion)\b|dear\s|best regards|kind regards/.test(t);
     const vocab = /\b(vocabulario|palabra|acepcion|signific\w*|word|meaning|dedicated|productive|deadline)\b|que quiere decir/.test(t);
     if (email && vocab) {
@@ -357,195 +319,215 @@
     }
   }
   const presentedReplies = new Set();
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const exchange = $('#conversation');
-  let unreadReply = null;
-  function cue(element, keyframes, duration) {
-    element.getAnimations().find(animation=>animation.id==='context-cue')?.cancel();
-    if (reducedMotion.matches) return;
-    element.animate(keyframes,{duration,easing:'ease-out',id:'context-cue'});
-  }
-  function setNewReply(element) {
-    unreadReply = element;
-    $('#new-reply-control').hidden = !element;
-  }
-  function replyStartsInView(element) {
-    const top = element.getBoundingClientRect().top;
-    const area = exchange.getBoundingClientRect();
-    return top >= area.top && top < area.bottom - 28;
-  }
-  function showReply(element, userRequested=false) {
-    const top = exchange.scrollTop + element.getBoundingClientRect().top - exchange.getBoundingClientRect().top - 8;
-    if (!replyStartsInView(element)) {
-      exchange.scrollTo({top,behavior:userRequested && !reducedMotion.matches?'smooth':'instant'});
+  function revealReplies(replies) {
+    if (!replies.length || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const groups = replies.map(element => {
+      const body = element.querySelector('.message-content');
+      const walker = document.createTreeWalker(body,NodeFilter.SHOW_TEXT,{
+        acceptNode:node => node.textContent.trim() && !node.parentElement.closest('button,summary,pre,code,[aria-hidden="true"],.tutor-pending')
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+      });
+      const nodes=[];
+      while(walker.nextNode()) nodes.push(walker.currentNode);
+      return {element,body,nodes};
+    });
+    const words = groups.reduce((total,group) => total+group.nodes.reduce((n,node)=>n+(node.textContent.match(/\S+/g)||[]).length,0),0);
+    const interval = Math.min(28,6000/Math.max(words,1));
+    const previousEnd=[...$('#chat-messages').children].filter(el=>!replies.includes(el))
+      .reduce((end,el)=>Math.max(end,el._revealUntil || 0),0);
+    let position=0, pause=Math.max(340,previousEnd-performance.now()+120);
+    for(const {element,body,nodes} of groups) {
+      const start=pause+position*interval;
+      const entrance=element.animate([
+        {opacity:0,transform:'translateY(8px)'},
+        {opacity:1,transform:'translateY(0)'}
+      ],{duration:260,delay:start,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
+      entrance.id='tutor-reply';
+      element.classList.add('is-revealing');
+      for(const node of nodes) {
+        const fragment=document.createDocumentFragment();
+        for(const token of node.textContent.match(/\s+|\S+/g)||[]) {
+          if(!token.trim()) fragment.append(document.createTextNode(token));
+          else {
+            const span=document.createElement('span');
+            span.className='reply-word';span.textContent=token;
+            span.style.setProperty('--reveal-delay',`${pause+position++*interval}ms`);
+            fragment.append(span);
+          }
+        }
+        node.replaceWith(fragment);
+      }
+      const end=pause+position*interval;
+      element._revealUntil=performance.now()+end;
+      // Cards and their controls enter with the text, rather than all at once.
+      for(const child of body.children) {
+        const first=child.matches('.reply-word')?child:child.querySelector('.reply-word');
+        child.classList.add('reply-part');
+        child.style.setProperty('--reveal-delay',first?.style.getPropertyValue('--reveal-delay') || `${end}ms`);
+      }
+      for(const controls of body.querySelectorAll('.actions')) {
+        const block=controls.closest('.reply-part');
+        const tokens=block?.querySelectorAll('.reply-word');
+        const last=tokens?.[tokens.length-1];
+        controls.classList.add('reply-controls');
+        controls.style.setProperty('--reveal-delay',last?.style.getPropertyValue('--reveal-delay') || `${Math.max(start,end-100)}ms`);
+      }
+      clearTimeout(element._revealTimer);
+      element._revealTimer=setTimeout(()=>{
+        element.classList.remove('is-revealing');
+        body.querySelectorAll('.reply-word').forEach(span=>span.replaceWith(document.createTextNode(span.textContent)));
+        body.querySelectorAll('.reply-part,.reply-controls').forEach(part=>{
+          part.classList.remove('reply-part','reply-controls');
+          part.style.removeProperty('--reveal-delay');
+        });
+      },end+400);
+      pause+=120;
     }
-    setNewReply(null);
-    if(userRequested){element.tabIndex=-1;element.focus({preventScroll:true});}
   }
   function renderMessages() {
     const s = current();
     const log = $('#chat-messages');
     const replies = [];
     const wanted = new Set((s?.messages || []).map(m => m.id));
-    for (const element of [...log.children]) if (!wanted.has(element.dataset.message)) element.remove();
+    for (const element of [...log.children]) if (!wanted.has(element.dataset.message)) {clearTimeout(element._revealTimer);element.remove();}
     for (const [i,m] of (s?.messages || []).entries()) {
       let element = [...log.children].find(el => el.dataset.message === m.id);
       const fresh = !element;
-      const completed = !fresh && element.dataset.replyStatus==='pending' && ['done','error'].includes(m.status);
+      const firstPresentation = !presentedReplies.has(m.id);
+      const completed = !fresh && element.dataset.replyStatus==='pending' && m.status==='done';
       if (fresh) { element = document.createElement('article'); element.dataset.message=m.id; }
       const hidden = s.recall && i<s.recallStart;
-      element.className=`message ${m.kind==='user'?'user':'assistant'}${hidden?' recall-hidden':''}`;
+      element.className=`message ${m.kind==='user'?'user':'assistant'} ${hidden?'recall-hidden':''} ${fresh?'message-arriving':''} ${element.classList.contains('is-revealing')?'is-revealing':''}`;
       element.dataset.kind=m.kind;
       if(hidden) element.setAttribute('aria-hidden','true'); else element.removeAttribute('aria-hidden');
       const html = m.kind==='user'
         ? `<div class="user-text"><span class="contribution-label">Tu mensaje · enviado</span>${esc(m.text)}</div>`
         : `<div class="assistant-label"><span aria-hidden="true">✦</span> ${m.kind==='llm'?'Tutor local · respuesta de IA':'Tutor · ejemplo preparado'}</div><div class="message-content">${content(s,m)}</div>`;
       if(element._renderedHTML!==html) {
+        clearTimeout(element._revealTimer);
+        element.classList.remove('is-revealing');
         element.innerHTML=html;
         element._renderedHTML=html;
+        if(!fresh && !hidden && m.kind!=='user' && !completed && (m.kind!=='llm' || m.status!=='pending')
+            && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+          element.querySelector('.message-content')?.animate([{opacity:.25},{opacity:1}],{
+            duration:480,easing:'cubic-bezier(.45,0,.25,1)'
+          });
+        }
       }
       element.dataset.replyStatus=m.status || '';
-      if (!hidden && m.kind!=='user' && ((fresh && !presentedReplies.has(m.id)) || completed)) {
-        replies.push(element);
-        if(m.status!=='pending')cue(element.querySelector('.message-content'),[{opacity:.65},{opacity:1}],180);
-      }
+      if (!hidden && !['user','draft','language-attempt'].includes(m.kind) && (m.kind!=='llm' || !['pending','error'].includes(m.status))
+          && ((fresh && !presentedReplies.has(m.id)) || completed)) replies.push(element);
       presentedReplies.add(m.id);
       if(log.children[i]!==element) log.insertBefore(element,log.children[i]||null);
+      if(fresh && firstPresentation && m.kind==='user' && !hidden && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+        const entrance=element.animate([
+          {opacity:0,transform:'translateY(14px) scale(.985)'},
+          {opacity:1,transform:'translateY(0) scale(1)'}
+        ],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
+        entrance.id='sent-message';
+      }
     }
+    revealReplies(replies);
     $('#recall-banner').hidden = !s?.recall;
     renderWorkPreview(s);
-    return replies;
   }
   // A read-only view of the current session: no separate draft or learning state.
+  function contextSentence(text, word) {
+    return String(text).split(/([\p{L}][\p{L}’'-]*)/u).map(part =>
+      part.toLowerCase() === word.toLowerCase() ? `<mark>${esc(part)}</mark>` : esc(part)
+    ).join('');
+  }
   function renderWorkPreview(s) {
     const panel = $('#work-preview');
     panel.hidden = !s || s.task === 'general';
     $('#map-empty').hidden = Boolean(s);
-    $('#composer-label').textContent = s ? 'Tu siguiente mensaje' : 'Tu mensaje al tutor';
-    input.rows=s?1:2;
-    input.placeholder=s?'Tu pregunta o intento…':'Pregunta por una palabra, pega una oración o escribe tu correo…';
+    $('#composer-label').textContent = s ? 'Escribe tu siguiente mensaje al tutor' : 'Escribe tu mensaje al tutor';
     if (panel.hidden) return;
-    $('#work-preview-title').textContent = s.task === 'email' ? 'Ver mi correo y sus versiones' : 'Ver la oración y los apoyos';
+    const referenceKey = `${s.id}:${s.task}`;
+    if (panel.dataset.reference !== referenceKey) {
+      $('#work-panel').open = true;
+      panel.dataset.reference = referenceKey;
+    }
+    $('#work-preview-title').textContent = s.task === 'email' ? 'Tu correo, a la vista' : 'La palabra en su contexto';
     const target = $('#work-preview-content');
-    const update=html=>{if(target._renderedHTML!==html){target.innerHTML=html;target._renderedHTML=html;}};
     if (s.recall) {
-      update('<div class="work-empty"><span aria-hidden="true">↻</span><h3>Ahora, con tus palabras</h3><p>El material está oculto durante este intento. Puedes consultar el apoyo cuando lo necesites.</p></div>');
+      target.innerHTML = '<div class="work-empty"><span aria-hidden="true">↻</span><h3>Ahora, con tus palabras</h3><p>El material está oculto durante este intento. Puedes consultar el apoyo cuando lo necesites.</p></div>';
       return;
     }
     if (s.task === 'email') {
-      update(s.draft
+      target.innerHTML = s.draft
         ? `<div class="paper-meta"><span>VERSIÓN ACTUAL</span><span>${s.versions.length} ${s.versions.length === 1 ? 'versión' : 'versiones'}</span></div><div class="work-document" lang="en">${esc(s.draft)}</div><p class="small">Las propuestas solo cambian tu texto cuando tú las aceptas.</p>${actions([btn('review','Revisar mi texto'),btn('versions','Comparar versiones'),btn('write','Escribir otra versión')])}`
-        : `<div class="work-empty"><span aria-hidden="true">✎</span><h3>Un espacio para tu texto</h3><p>Cuando compartas tu correo, lo tendrás aquí mientras contrastas expresiones.</p></div>${actions([btn('write','Escribir mi correo'),btn('model','Consultar un modelo')])}`);
+        : `<div class="work-empty"><span aria-hidden="true">✎</span><h3>Un espacio para tu texto</h3><p>Cuando compartas tu correo, lo tendrás aquí mientras contrastas expresiones.</p></div>${actions([btn('write','Escribir mi correo'),btn('model','Consultar un modelo')])}`;
     } else {
-      const sentence = s.context || preparedWord(s.word)?.context;
-      update(s.word
-        ? `<p class="context-word" lang="en">${esc(s.word)}</p>${sentence ? `<blockquote class="work-document" lang="en">${esc(sentence)}</blockquote>` : '<p>Comparte la oración donde encontraste esta palabra.</p>'}${actions([...(wordContextMatches(s)?[btn('clue','Consultar una pista')]:[]),btn('reading','Ver lectura de práctica')])}`
-        : '<p>Comparte una palabra y su oración o elige una palabra de la lectura de práctica.</p>');
+      const w = D.words[s.word];
+      target.innerHTML = w
+        ? `<p class="context-word" lang="en">${esc(w.word)}</p><p class="paper-meta">ORACIÓN DE CONTEXTO</p><blockquote class="work-document" lang="en">${contextSentence(s.context || w.context,w.word)}</blockquote><p class="small">Relaciona la palabra con las pistas de la oración. Contrasta su significado en la conversación.</p>${actions([btn('clue','Consultar una pista'),btn('reading','Ver otra lectura')])}`
+        : '<p>Tu contexto aparecerá al elegir una palabra de práctica.</p>';
     }
   }
-  let previousSession = null;
-  let previousRecall = false;
-  function updateContext(element, text, highlight=false) {
-    if(element.textContent===text)return;
-    element.textContent=text;
-    cue(element,highlight
-      ? [{backgroundColor:'var(--wash)'},{backgroundColor:'transparent'}]
-      : [{opacity:.65},{opacity:1}],highlight?200:180);
+  let renderedView = null;
+  let renderedContext = null;
+  function animateViewChange() {
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const element = $('#main').classList.contains('home') ? $('#welcome') : $('#practice-context');
+    element.animate([{opacity:.4},{opacity:1}],{duration:180,easing:'ease-out'});
   }
-  function render({followReply=true}={}) {
+  function render() {
     const s = current(), active = Boolean(s);
-    const sessionChanged = (s?.id || null)!==previousSession;
-    const startedRecall = s?.recall && !previousRecall;
-    const following = exchange.scrollHeight - exchange.scrollTop - exchange.clientHeight <= 32;
-    if (sessionChanged || startedRecall) setNewReply(null);
+    const nextView = active ? 'conversation' : 'home';
+    const nextContext = s ? `${s.id}:${s.task}:${s.stage}:${s.word || ''}:${s.emailTopic || ''}` : null;
+    const firstRender = renderedView === null;
+    const viewChanged = !firstRender && renderedView !== nextView;
+    const contextChanged = !viewChanged && !firstRender && active && nextContext !== renderedContext;
     $('#main').className = active ? 'active-chat' : 'home';
+    $('#main').dataset.task = s?.task || '';
     $('#task-navigation').hidden = !active;
+    $('#practice-context').hidden = !active;
     $('#welcome').hidden = active; $('#conversation').hidden = !active;
     $('#starter-actions').hidden = active; $('#notebook-button').hidden = !active;
     if (s) {
-      $('#task-label').textContent = D.tasks[s.task];
-      if(sessionChanged)$('#chat-title').textContent='';
-      updateContext($('#chat-title'),s.task === 'email' ? 'Trabajar con un correo en inglés' : s.task === 'vocab' ? 'Comprender una palabra en contexto' : 'Busquemos un punto de partida');
+      $('#task-label').textContent = D.tasks[s.task]; $('#chat-title').textContent = s.task === 'email' ? 'Trabajar con un correo en inglés' : s.task === 'vocab' ? 'Comprender una palabra en contexto' : 'Busquemos un punto de partida';
       $('#learning-plan').hidden = s.task === 'general';
       const stages = D.stages[s.task] || [];
-      updateContext($('#stage-position'),stages.length ? `Etapa ${s.stage + 1} de ${stages.length} · ${stages[s.stage]}` : '',true);
+      $('#compact-stage').textContent = stages.length ? `${s.stage + 1}/${stages.length}` : '';
+      $('#stage-position').textContent = stages.length ? `Etapa ${s.stage + 1} de ${stages.length} · ${stages[s.stage]}` : '';
       $('#stagebar').innerHTML = stages.map((title,i)=>`<button class="stage" data-action="stage" data-stage="${i}" ${i===s.stage?'aria-current="step"':''}>${title}<small>${i===s.stage?'Actual · ':''}${s.stageEvidence.includes(i)?'Aporte guardado':'Sin aporte aún'}</small></button>`).join('');
-      const focus = s.recall ? 'Intento sin material · puedes consultar apoyo.'
-        : s.task==='vocab' ? (s.word ? `Palabra: ${s.word} · ${s.context || preparedWord(s.word)?.context || 'Comparte la oración.'}` : 'Comparte una palabra y su oración.')
-        : s.task==='email' ? (s.draft ? `Tu correo guardado · ${s.versions.length} versiones disponibles.` : 'Compara una expresión o escribe tu borrador.')
-        : 'Indica si quieres trabajar con un correo o una palabra.';
-      updateContext($('#task-context'),focus,true);
-      $('#task-context').title=focus;
     }
-    const replies = renderMessages();
-    renderAssist(); renderMap(); save();
-    sizeInput();
-    document.documentElement.style.setProperty('--exchange-height',`${$('#conversation').clientHeight}px`);
-    if(unreadReply && (!unreadReply.isConnected || unreadReply.classList.contains('recall-hidden')))setNewReply(null);
-    if(followReply && replies.length){
-      const first = replies[0];
-      if(sessionChanged || startedRecall || following)showReply(first);
-      else if(!replyStartsInView(first) && !unreadReply)setNewReply(first);
-    }
-    if(sessionChanged && active && window.scrollY)window.scrollTo(0,0);
-    previousSession = s?.id || null;
-    previousRecall = Boolean(s?.recall);
+    renderMessages(); renderAssist(); renderMap(); save();
+    measureFooter();
+    renderedView = nextView;
+    renderedContext = nextContext;
+    if (viewChanged || firstRender || contextChanged) animateViewChange();
+    return viewChanged;
   }
   function renderAssist() {
     const text = input.value, s=current();
     const raw = detect(text), task = chosenTask || ((raw==='general'||raw==='ambiguous') ? s?.task : raw);
-    for(const button of document.querySelectorAll('.starter'))button.setAttribute('aria-pressed',String(button.dataset.task===task));
     const suggestion = suggest(text,task);
     const show = suggestion && dismissed !== `${task}:${suggestion.key}` && !s?.recall && (!s?.pending || lessonQuery(text));
     $('#send-btn').disabled = !text.trim();
     $('#composer-mode-hint').textContent = s?.pending ? s.pending.label : task && task in D.tasks && task!=='general' ? `${D.tasks[task]} · puedes cambiar de tarea` : raw==='ambiguous'?'Correo o vocabulario · puedes decidir al enviar':'Tu punto de partida, en español o inglés';
-    $('#composer-mode-hint').title=$('#composer-mode-hint').textContent;
     const interpretation = task==='email' ? 'Trabajarás con un correo en inglés' : task==='vocab' ? 'Consultarás una palabra en contexto' : 'La tarea todavía no está clara; indica correo o vocabulario';
-    const retainedTask=s && s.task!=='general' && task && task!==s.task && !pastedEmail(text) && !lessonQuery(text);
-    const proposal=task==='vocab' ? vocabularyQuery(text) : null;
-    const nextWord=proposal?.word || (s?.task==='vocab'?s.word:null);
-    $('#interpretation').textContent = text.trim() ? retainedTask
-      ? `Práctica actual: ${D.tasks[s.task]}. Para pasar a ${D.tasks[task]}, usa «Cambiar tarea».`
-      : `Consulta: ${interpretation}.${nextWord ? ' Palabra actual: '+nextWord+'.' : ''}` : '';
-    $('#interpretation').title=liveMode?'El tutor recibirá tu mensaje y el contexto de la práctica.':'La demo usa palabras clave para ofrecer ejemplos preparados.';
-    const toggle=$('#prompt-assist-toggle'), area=$('#prompt-assist');
-    const visible=Boolean(show && !retainedTask && exampleStep===null);
-    toggle.hidden=!visible;
-    if(!visible){setPromptPanel(false);return;}
-    const html = `<div class="assist-label">${Icons.sparkles()} Mejora tu mensaje ${btn('dismiss-prompt','Descartar')}</div>
-      <div class="assist-body"><span class="assist-suggestion">${esc(suggestion.add)}</span>
-        <p class="assist-instruction">Haz clic en «Añadir a mi mensaje». Puedes editarlo antes de enviar.</p>
-        <details><summary>¿Por qué esta sugerencia?</summary><p class="assist-reason">${esc(suggestion.why)}</p></details>
-      </div>
-      ${actions([btn('use-prompt','Añadir a mi mensaje','',true),btn('edit-prompt','Editar la sugerencia')])}`;
-    if(area._renderedHTML!==html){area.innerHTML=html;area._renderedHTML=html;}
-  }
-  function setPromptPanel(open) {
-    const toggle=$('#prompt-assist-toggle'), area=$('#prompt-assist');
-    if(area.hidden===!open)return;
-    area.hidden=!open;
-    toggle.setAttribute('aria-expanded',String(open));
-    toggle.setAttribute('aria-label',open?'Cerrar sugerencia':'Ver sugerencia');
-    if(open)cue(area,[{opacity:.65},{opacity:1}],180);
-  }
-  function setTaskChoice(open) {
-    const area=$('#task-choice');
-    area.hidden=!open;
-    $('#change-task-button').setAttribute('aria-expanded',String(open));
-    if(open){
-      setPromptPanel(false);
-      area.innerHTML=`<p>¿Con qué tarea quieres continuar?</p>${actions([btn('assign','Correo en inglés','data-task="email"'),btn('assign','Vocabulario en contexto','data-task="vocab"')])}`;
-      cue(area,[{opacity:.65},{opacity:1}],180);
-    }
+    $('#interpretation').textContent = text.trim() ? `Contexto para esta consulta: ${interpretation}. ${s?.word && task==='vocab' ? 'Palabra actual: '+s.word+'. ' : ''}${liveMode?'El tutor recibirá tu mensaje y el contexto de la práctica.':'La demo usa palabras clave para ofrecer ejemplos preparados.'}` : s?.pending ? `Siguiente paso: ${s.pending.label}.` : '';
+    $('#prompt-assist').hidden = !show;
+    if(show) $('#prompt-assist').innerHTML = `<div class="assist-label">${Icons.sparkles()} Mejora tu mensaje ${btn('dismiss-prompt','Descartar')}</div><span class="assist-suggestion">${esc(suggestion.add)}</span><p class="assist-instruction">Haz clic en «Añadir a mi mensaje» y edítalo antes de enviar.</p><details><summary>¿Por qué esta sugerencia?</summary><p class="assist-reason">${esc(suggestion.why)}</p></details>${actions([btn('use-prompt','Añadir a mi mensaje','',true),btn('edit-prompt','Editar la sugerencia')])}`;
   }
   function notice(t,undo=false) { $('#composer-notice').innerHTML = `${esc(t)} ${undo?btn('undo-prompt','Deshacer'):''}`; $('#live-region').textContent = t; }
   function persistInput() { const s=current(); if(s){s.inputDraft=input.value;save();} }
   function sizeInput() { input.style.height='auto';input.style.height=Math.min(input.scrollHeight,220)+'px'; }
-  function setInput(text,keepGuide=false) { if(!keepGuide)closeExampleGuide();input.value=text; sizeInput(); renderAssist(); persistInput();input.focus({preventScroll:true}); }
+  function setInput(text,keepGuide=false) { if(!keepGuide)closeExampleGuide();input.value=text; sizeInput(); renderAssist(); persistInput();input.focus(); }
   function afterAction(scroll=true,label='') {
     if(label&&current())addNode(current(),label);
-    render({followReply:scroll});
-    if(document.activeElement===document.body || document.activeElement===$('#send-btn'))input.focus({preventScroll:true});
+    const previousIds = new Set([...$('#chat-messages').children].map(el=>el.dataset.message));
+    const viewChanged = render();
+    const firstNew = [...$('#chat-messages').children].find(el=>!previousIds.has(el.dataset.message) && !el.classList.contains('recall-hidden'));
+    if(scroll && firstNew) {
+      const transcript=$('#conversation');
+      const top=firstNew.getBoundingClientRect().top-transcript.getBoundingClientRect().top+transcript.scrollTop-16;
+      transcript.scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+    }
+    input.focus({preventScroll:true});
   }
   function startIntro(s,text) {
     if(s.task==='general') { message(s,'choice','¿Quieres aprender expresiones para un correo o comprender una palabra en contexto? Puedes elegir o contarme más; tu mensaje ya está guardado.'); return; }
@@ -556,25 +538,17 @@
       if(topic){learnEnglish(s,topic);return;}
       if(/dear\s|best regards|kind regards|i am agree|send me the/i.test(text)) { saveDraft(s,text.replace(/^.*?:\s*\n(?=Dear)/is,'')); review(s); return; }
       message(s,'text','Usaremos el correo para aprender expresiones del inglés: qué significan, cómo se construyen y cuándo usarlas. Puedes comenzar con un intento propio, comparar ejemplos o preguntar por una expresión; no hace falta completar apartados.',{start:true});
-    } else startVocabulary(s,vocabularyQuery(text));
-  }
-  function startVocabulary(s,query) {
-    s.word=query?.word || null;
-    s.context=query?.sentence || '';
-    s.stage=0;
-    s.recall=false;
-    s.pending=null;
-    if (!s.context) {
-      message(s,'text',s.word
-        ? `Comparte la oración donde encontraste “${s.word}”. También puedes elegir una palabra de la lectura de práctica.`
-        : 'Escribe la palabra que quieres comprender y su oración, o elige una de la lectura de práctica.');
-      message(s,'reading');
-      s.pending={type:'custom-context',label:s.word?'La oración donde encontraste '+s.word:'Tu palabra y su oración'};
-      return;
+    } else {
+      const word = Object.keys(D.words).find(w=>new RegExp(`\\b${w}\\b`,'i').test(text));
+      if(!word && !/vocabulario|lectura/i.test(text)) { message(s,'text','Comparte la oración y la palabra que te genera duda. La demo ofrece fichas para dedicated, productive y deadline; para otras palabras registra tu hipótesis sin inventar una definición.'); message(s,'reading'); s.pending={type:'custom-context',label:'Comparte tu palabra y su oración'}; return; }
+      s.word = word || 'dedicated';
+      const quoted = [...text.matchAll(/[“"«]([^”"»]+)[”"»]/g)].map(m=>m[1]).find(t=>t.includes(' ')&&t.toLowerCase().includes(s.word)) || text.match(/(?:en (?:esta |la )?(?:frase|oraci[oó]n)|contexto)\s*:\s*([^\n]+)/i)?.[1];
+      s.context = quoted || D.words[s.word].context;
+      if(quoted && normalize(quoted).replace(/[^\w]+/g,' ').trim()!==normalize(D.words[s.word].context).replace(/[^\w]+/g,' ').trim()) { message(s,'text',`Conservé tu oración con “${s.word}”. Para este contexto, formula una hipótesis y contrástala con un diccionario. La ficha disponible pertenece al ejemplo de la demo; no confirma la acepción de tu oración.`);message(s,'reading');s.pending={type:'custom-inference',label:'Tu hipótesis y la pista de tu oración'};return; }
+      if(!quoted)message(s,'text','Como no hay una oración completa entre comillas, propongo un ejemplo de práctica. Puedes compartir tu propia frase indicando: en esta frase: …');
+      message(s,'text','Primero podemos buscar una pista; luego contrastar tu interpretación y usar la palabra en otra situación.',{start:true});
+      clue(s);
     }
-    if (!wordContextMatches(s)) {requestContextContrast(s);message(s,'reading');return;}
-    message(s,'text',`Busca una pista para entender “${s.word}” en esta oración.`,{start:true});
-    clue(s);
   }
   function learnEnglish(s,topic) {
     if(!D.emailLessons[topic])return;
@@ -610,48 +584,13 @@
     if(!count) message(s,'text','No tengo una revisión automática fiable para este fragmento en la demo. Puedes comparar la intención y la cortesía con los ejemplos, o explicar una elección que quieras contrastar. Tu texto sigue guardado.');
     s.stage=1;
   }
-  function wordContextMatches(s) {
-    const w=preparedWord(s.word);
-    const key=t=>normalize(t).replace(/[^\w]+/g,' ').trim();
-    return w && s.context && key(s.context)===key(w.context);
-  }
-  function requestContextContrast(s) {
-    const reason = preparedWord(s.word)
-      ? 'La ficha preparada corresponde a otra oración.'
-      : 'La demo no tiene una ficha para esta palabra.';
-    message(s,'text',`Conservé tu oración. ${reason} Propón una hipótesis y contrástala con un diccionario.`);
-    s.pending={type:'custom-inference',label:'Tu hipótesis y una pista de tu oración'};
-  }
-  function clue(s) {
-    if (!s.word || !s.context) {startVocabulary(s,{word:s.word});return;}
-    if (!wordContextMatches(s)) {requestContextContrast(s);return;}
-    if(s.recall)s.helpUsed=true;
-    s.recall=false;
-    message(s,'clue',preparedWord(s.word).clue,{word:s.word,context:s.context});
-    s.pending={type:'inference',label:'Tu hipótesis de significado y una pista del contexto'};
-    s.stage=0;
-  }
-  function definition(s,hypothesis='') {
-    if (!s.word || !s.context) {startVocabulary(s,{word:s.word});return;}
-    if (!wordContextMatches(s)) {requestContextContrast(s);return;}
-    if(s.recall)s.helpUsed=true;
-    s.recall=false;s.pending=null;s.stage=1;
-    message(s,'definition','',{word:s.word,context:s.context,hypothesis});
-  }
+  function clue(s) {const w=D.words[s.word];if(s.recall)s.helpUsed=true;s.recall=false;message(s,'clue',w.clue,{word:s.word,context:s.context||w.context});s.pending={type:'inference',label:'Tu hipótesis de significado y una pista del contexto'};s.stage=0;}
+  function definition(s,hypothesis='') {const w=D.words[s.word];if(s.recall)s.helpUsed=true;s.recall=false;s.pending=null;s.stage=1;message(s,'definition','',{word:s.word,context:s.context||w.context,hypothesis});}
   function recall(s,transfer=false) {
-    if(s.task==='vocab' && !s.context){startVocabulary(s,{word:s.word});return;}
-    const wordExample=preparedWord(s.word);
     const topic=s.task==='email'&&D.emailLessons[s.emailTopic]?s.emailTopic:null;
     s.pending={type:transfer?'transfer':'recall',topic,label:transfer?'Tu intento en una situación diferente':'Tu intento sin el material anterior'};
-    s.stage=transfer?3:2;s.recall=true;s.helpUsed=false;s.recallStart=s.messages.length;
-    let text;
-    if(topic)text=D.emailLessons[topic][transfer?'transfer':'recall'];
-    else if (s.task==='email') text=transfer
-      ? 'Ahora le escribes a un compañero de confianza para pedir sus apuntes. Redacta un correo breve y explica qué cambiarías respecto al tono con una profesora.'
-      : 'Sin mirar el modelo: pide más tiempo para una entrega en una frase en inglés. Después explica por qué elegirías ese tono.';
-    else text=transfer
-      ? (wordContextMatches(s) ? wordExample.transfer : `Escribe otra oración con “${s.word}” y explica si conserva el sentido que propusiste.`)
-      : `Sin mirar el apoyo anterior, explica “${s.word}” con tus palabras y úsala en una oración propia.`;
+    s.stage=transfer?3:2;s.recall=true;s.helpUsed=false;s.recallStart=s.messages.at(-1)?.source==='suggestion' ? s.messages.length-1 : s.messages.length;
+    const text=topic?D.emailLessons[topic][transfer?'transfer':'recall']:transfer ? s.task==='email'?'Ahora le escribes a un compañero de confianza para pedir sus apuntes. Redacta un correo breve y explica qué cambiarías respecto al tono con una profesora.':D.words[s.word].transfer : s.task==='email'?'Sin mirar el modelo: pide más tiempo para una entrega en una frase en inglés. Después explica por qué elegirías ese tono.':`Sin mirar la definición: explica “${s.word}” con tus palabras y úsala en una oración propia.`;
     message(s,'recall',text);
   }
   function pendingAnswer(s,text) {
@@ -663,15 +602,7 @@
     }
     if(pending.type==='draft'){saveDraft(s,text);return;}
     if(pending.type==='inference'){evidence(s,'Hipótesis y pista contextual',text);definition(s,text);return;}
-    if(pending.type==='custom-context'){
-      if(s.word && text.trim().split(/\s+/).length>=3 && containsVocabularyWord(text,s.word)){
-        startVocabulary(s,{word:s.word,sentence:text});
-      }else{
-        message(s,'text','Para ubicar la palabra, escribe por ejemplo «¿Qué significa palabra en esta frase: …?» y añade tu oración.');
-        s.pending=pending;
-      }
-      return;
-    }
+    if(pending.type==='custom-context'){message(s,'text','Tu contexto quedó registrado. Propón un significado y señala una pista; puedes usar un diccionario para contrastarlo. No asignaré la acepción de un ejemplo diferente.');evidence(s,'Contexto propio por contrastar',text);s.pending={type:'custom-inference',label:'Tu hipótesis y una pista de la oración'};return;}
     if(pending.type==='custom-inference'){evidence(s,'Hipótesis propia por contrastar',text);message(s,'text','Guardé tu interpretación como hipótesis, pendiente de contraste. Para explorar una ficha preparada puedes tocar una palabra de la lectura de práctica.');message(s,'reading');return;}
     if(pending.type==='recall'||pending.type==='transfer'){
       evidence(s,pending.type==='transfer'?'Producción en otra situación':'Intento de recuperación',text);
@@ -683,20 +614,9 @@
   }
   function send() {
     const text=input.value.trim();if(!text)return;
-    const inferred=detect(text);
-    const task=chosenTask || (inferred==='ambiguous'?'general':inferred);
-    const vocabulary=task==='vocab' && vocabularyQuery(text);
-    if(vocabulary && current()?.task==='email'){
-      persistInput();
-      $('#live-region').textContent='Tu consulta sigue en la caja. Usa «Cambiar tarea» para pasar a Vocabulario en contexto.';
-      cue($('#interpretation'),[{backgroundColor:'var(--wash)'},{backgroundColor:'transparent'}],200);
-      input.focus({preventScroll:true});
-      return;
-    }
-    setPromptPanel(false);
     closeExampleGuide();
     if(liveMode){liveSend(text);return;}
-    let s=current();
+    let s=current();const inferred=detect(text), task=chosenTask || (inferred==='ambiguous'?'general':inferred);
     if(s){s.inputDraft='';rememberNode(s);}
     if(!s) {s=session(task,text);message(s,'user',text);startIntro(s,text);}
     else {
@@ -708,16 +628,16 @@
         if(s.task!=='email')s.stageEvidence=[];
         s.task='email';s.emailTopic=null;saveDraft(s,pasted);review(s);
       }
-      else if(vocabulary && s.task==='vocab')startVocabulary(s,vocabulary);
       else if(topic && (s.task==='email'||task==='email'))learnEnglish(s,topic);
       else if(s.pending)pendingAnswer(s,text);
       else if(s.task==='general' && task!=='general'){s.task=task;startIntro(s,text);}
       else if(s.task==='email' && /dear\s|best regards|kind regards|i am agree|i want you to|^send me\b/i.test(text)){saveDraft(s,text);review(s);}
+      else if(s.task==='vocab' && Object.keys(D.words).some(w=>new RegExp(`\\b${w}\\b`,'i').test(text))){startIntro(s,text);}
       else {evidence(s,'Nota o pregunta por revisar',text);message(s,'text','Guardé tu aporte para retomarlo. Puedes elegir el apoyo que necesitas; las respuestas de esta demo están preparadas para ejemplos concretos.',{start:s.task!=='general'});if(s.task==='general')message(s,'choice','¿Con qué actividad se relaciona tu idea?');}
     }
     chosenTask=null;dismissed='';promptUndo=null;s.inputDraft='';input.value='';sizeInput();notice('');s.closed=false;afterAction(true,text);
   }
-  function newChat() { closeExampleGuide();persistInput();state.active=null;chosenTask=null;dismissed='';promptUndo=null;input.value='';setTaskChoice(false);setPromptPanel(false);$('#learning-plan').open=false;notice('');render();input.focus({preventScroll:true});window.scrollTo(0,0); }
+  function newChat() { closeExampleGuide();persistInput();state.active=null;chosenTask=null;dismissed='';promptUndo=null;input.value='';$('#task-choice').hidden=true;$('#learning-plan').open=false;notice('');render();sizeInput();input.focus({preventScroll:true});window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'}); }
   function openDialog(title,html,type) {
     const dialog=$('#workspace-dialog');if(!dialog.open)returnFocus=document.activeElement;
     dialog.classList.toggle('conversation-drawer', type === 'history');
@@ -757,18 +677,43 @@
   }
   function closeDialog() {$('#workspace-dialog').close();panel='';$('[data-action="history"]').setAttribute('aria-expanded','false');if(returnFocus?.isConnected)returnFocus.focus();}
   function exportNotes() {const s=current();if(!s)return;const text=`Lingua IA · ${D.tasks[s.task]}\n${s.title}\nActividad registrada; no acredita dominio. Respuestas de ejemplo.\n\n`+s.evidence.map(e=>`${e.kind}${e.topic&&D.emailLessons[e.topic]?' · '+D.emailLessons[e.topic].label:''} · ${e.date}\n${e.text}`).join('\n\n')+`\n\nPalabras guardadas: ${s.words.join(', ')||'ninguna'}\n\nVersiones\n`+s.versions.map(v=>`${v.label}\n${v.text}`).join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='lingua-mis-notas.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function suggestionPrompt(action, el, s) {
+    const prompts = {
+      compare:'Compara dos formas de pedir lo mismo y explícame cómo cambia el tono.',
+      model:'Muéstrame un modelo de correo en inglés y explícame sus expresiones.',
+      write:'Quiero escribir mi propia frase o correo en inglés. Ayúdame a empezar.',
+      review:'Revisa mi correo y explícame qué cambios propones.',
+      justify:'Ayúdame a explicar cómo cambia el significado o el tono de esta expresión.',
+      'vocab-explain':'Quiero explicar con mis palabras el significado y las pistas de esta oración.',
+      reading:'Muéstrame otra lectura para practicar vocabulario en contexto.',
+      clue:`Dame una pista para comprender “${s.word}” en su oración.`,
+      definition:`Muéstrame el significado de “${s.word}” en esta oración.`,
+      'pick-word':`Quiero comprender “${el.dataset.word}” en su oración. Dame una pista.`,
+      'email-lesson':`Quiero aprender ${D.emailLessons[el.dataset.topic]?.label || 'esta expresión'} en inglés.`,
+      'email-practice':`Quiero practicar ${D.emailLessons[el.dataset.topic]?.label || 'esta expresión'} con mis propias palabras.`,
+      assign:el.dataset.task==='email'?'Quiero continuar aprendiendo inglés con un correo.':'Quiero comprender una palabra en su contexto.',
+      stage:`Ayúdame con esta etapa: ${D.stages[s.task]?.[Number(el.dataset.stage)] || ''}.`,
+      recall:s.task==='email'?'Quiero intentar escribir sin mirar el modelo.':'Quiero intentar recordar el significado sin mirar la definición.',
+      transfer:'Quiero usar lo aprendido en otra situación. Propón un nuevo contexto.',
+      repaso:'Quiero repasar una palabra guardada sin mirar su definición.',
+      'reveal-support':'Muéstrame el apoyo anterior para contrastar mi intento.',
+      reflection:'Quiero dejar una duda o una idea para mi próxima práctica.',
+      finish:'Quiero cerrar esta práctica y ver qué puedo retomar después.'
+    };
+    if(['email-lesson','email-practice'].includes(action) && !D.emailLessons[el.dataset.topic])return null;
+    if(action==='pick-word' && !D.words[el.dataset.word])return null;
+    if(action==='assign' && !['email','vocab'].includes(el.dataset.task))return null;
+    if(action==='stage' && !D.stages[s.task]?.[Number(el.dataset.stage)])return null;
+    return prompts[action] || null;
+  }
   function handle(action,el) {
-    if(action==='latest-reply'){if(unreadReply?.isConnected)showReply(unreadReply,true);return;}
-    if(action==='toggle-prompt'){
-      setTaskChoice(false);
-      if(exampleStep!==null)closeExampleGuide();
-      const open=$('#prompt-assist').hidden;
-      setPromptPanel(open);
-      if(open)$('#prompt-assist [data-action="use-prompt"]').focus({preventScroll:true});
-      return;
-    }
     let s=current();
     if(s)rememberNode(s);
+    const suggested = s && suggestionPrompt(action,el,s);
+    if(suggested) {
+      if(!input.value.trim())notice('');
+      message(s,'user',suggested,{source:'suggestion',action});
+    }
     switch(action){
       case 'expand-map':expandMap();return;
       case 'visit-node':if(panel==='idea-map')closeDialog();visitNode(el.dataset.node);return;
@@ -785,37 +730,16 @@
       case 'insert-example':startExampleGuide();return;
       case 'example-next':nextExamplePart();return;
       case 'example-close':closeExampleGuide();input.focus();return;
-      case 'starter':
-        if(input.value.trim()){
-          notice('Tu mensaje sigue en la caja. Para preparar otra idea, deja primero el campo vacío.');
-          input.focus({preventScroll:true});
-          return;
-        }
-        chosenTask=el.dataset.task;setInput(D.starters[chosenTask]);notice('Puedes editar o enviar esta idea.');return;
+      case 'starter':chosenTask=el.dataset.task;setInput(D.starters[chosenTask]);notice('Puedes editar o enviar esta idea.');return;
       case 'load-demo':closeDialog();newChat();if(el.dataset.example==='review')startExampleGuide();else setInput(D.examples[el.dataset.example]);return;
-      case 'resume':
-        closeExampleGuide();persistInput();state.active=el.dataset.id;s=current();chosenTask=null;dismissed='';promptUndo=null;closeDialog();
-        input.value=s.inputDraft||'';setTaskChoice(false);setPromptPanel(false);setNewReply(null);
-        notice('Retomaste tu práctica. El contexto y las notas siguen aquí.');render({followReply:false});
-        exchange.scrollTop=exchange.scrollHeight;
-        input.focus({preventScroll:true});return;
+      case 'resume':closeExampleGuide();persistInput();state.active=el.dataset.id;s=current();chosenTask=null;dismissed='';promptUndo=null;closeDialog();input.value=s.inputDraft||'';notice('Retomaste tu práctica. El contexto y las notas siguen aquí.');afterAction();sizeInput();return;
       case 'use-prompt':case 'edit-prompt':{
         const raw=detect(input.value),task=chosenTask||((raw==='general'||raw==='ambiguous')?s?.task:raw),p=suggest(input.value,task);if(!p)return;
-        promptUndo={before:input.value,after:input.value.trim()+' '+p.add};setPromptPanel(false);setInput(promptUndo.after);dismissed=`${task}:${p.key}`;renderAssist();if(s)s.promptUses++;notice(action==='edit-prompt'?'Sugerencia añadida para que la edites antes de enviar.':'Sugerencia añadida; puedes editarla o deshacer.',true);save();return;}
-      case 'dismiss-prompt':{const raw=detect(input.value),task=chosenTask||((raw==='general'||raw==='ambiguous')?s?.task:raw),p=suggest(input.value,task);dismissed=`${task}:${p?.key}`;if(s)s.promptDismisses++;renderAssist();save();input.focus({preventScroll:true});return;}
+        promptUndo={before:input.value,after:input.value.trim()+' '+p.add};setInput(promptUndo.after);dismissed=`${task}:${p.key}`;if(s)s.promptUses++;notice(action==='edit-prompt'?'Sugerencia añadida para que la edites antes de enviar.':'Sugerencia añadida; puedes editarla o deshacer.',true);save();return;}
+      case 'dismiss-prompt':{const raw=detect(input.value),task=chosenTask||((raw==='general'||raw==='ambiguous')?s?.task:raw),p=suggest(input.value,task);dismissed=`${task}:${p?.key}`;if(s)s.promptDismisses++;renderAssist();save();input.focus();return;}
       case 'undo-prompt':if(promptUndo&&input.value===promptUndo.after){setInput(promptUndo.before);promptUndo=null;notice('Sugerencia retirada. Tu mensaje anterior está intacto.');}else notice('Tu mensaje cambió después de añadir la sugerencia. Puedes editarla directamente para conservar lo que escribiste.');return;
-      case 'change-task':
-        setTaskChoice($('#task-choice').hidden);
-        if(!$('#task-choice').hidden)$('#task-choice button').focus({preventScroll:true});
-        return;
-      case 'assign':
-        if(!s)return;
-        setTaskChoice(false);
-        if(s.task===el.dataset.task){input.focus({preventScroll:true});return;}
-        s.task=el.dataset.task;
-        s.emailTopic=null;s.pending=null;s.recall=false;s.stage=0;s.stageEvidence=[];
-        if(s.task==='vocab'){s.word=null;s.context='';}
-        message(s,'text',`Continuamos en ${D.tasks[s.task].toLowerCase()}.`,{start:true});break;
+      case 'change-task':$('#task-choice').hidden=!$('#task-choice').hidden;$('#task-choice').innerHTML=`<p>¿Dónde quieres continuar este chat?</p>${actions([btn('assign','Correo en inglés','data-task="email"'),btn('assign','Vocabulario en contexto','data-task="vocab"')])}`;return;
+      case 'assign':if(!s)return;s.task=el.dataset.task;s.emailTopic=null;s.pending=null;s.recall=false;s.stage=0;s.stageEvidence=[];$('#task-choice').hidden=true;message(s,'text',`Este chat se organizó en ${D.tasks[s.task].toLowerCase()}. Conservé los mensajes y tus aportes.`,{start:true});break;
       case 'email-lesson':if(!s)return;learnEnglish(s,el.dataset.topic);break;
       case 'email-practice':if(!s||!D.emailLessons[el.dataset.topic])return;s.emailTopic=el.dataset.topic;s.recall=false;s.stage=1;s.pending={type:'language-practice',topic:s.emailTopic,label:'Tu expresión en inglés y una explicación de significado o uso'};message(s,'text',D.emailLessons[s.emailTopic].prompt);break;
       case 'compare':if(!s)return;s.emailTopic=null;s.recall=false;s.helpUsed=true;s.pending={type:'justify',label:'Explica qué cambia en el tono o prueba una comparación'};s.stage=0;message(s,'compare');break;
@@ -824,10 +748,13 @@
       case 'review':if(!s)return;review(s);break;
       case 'accept':case 'reject':{
         if(!s)return;const m=s.messages.find(m=>m.id===el.dataset.id);if(!m||m.status!=='pending')return;
+        const decisionPrompt=action==='accept' ? `Aplica esta sugerencia: “${m.after}”.` : `Quiero conservar mi frase: “${m.before}”.`;
         if(action==='accept'){
           if(!s.draft.includes(m.before)){notice('Tu borrador cambió. Revisa la versión actual antes de aplicar esta propuesta.');return;}
           m.previous=s.draft;s.draft=s.draft.replace(m.before,m.after);m.applied=s.draft;s.versions.push({id:id(),label:`Cambio de ${m.category.toLowerCase()}`,text:s.draft,date:new Date().toISOString()});m.status='accepted';
         }else m.status='rejected';
+        message(s,'user',decisionPrompt,{source:'suggestion',action});
+        message(s,'text',action==='accept'?'Apliqué la sugerencia en el fragmento elegido. El resto de tu correo se conserva.':'Conservé tu frase. Puedes explicar por qué encaja con tu intención.');
         notice(action==='accept'?'Cambio aplicado solo en el fragmento elegido. El resto se conserva.':'Conservaste tu frase. Puedes explicar por qué encaja con tu intención.');break;}
       case 'undo-correction':{
         if(!s)return;const m=s.messages.find(m=>m.id===el.dataset.id);if(!m)return;
@@ -838,15 +765,12 @@
       case 'restore':{if(!s)return;const v=s.versions.find(v=>v.id===el.dataset.id);if(!v)return;s.draft=v.text;s.versions.push({id:id(),label:'Recuperada de '+v.label,text:v.text,date:new Date().toISOString()});s.messages.filter(m=>m.kind==='correction').forEach(m=>m.status='outdated');addNode(s,'Recuperar versión del correo');renderMessages();renderMap();save();versions();notice('Versión recuperada. Las anteriores se conservan.');return;}
       case 'justify':case 'vocab-explain':if(!s)return;if(s.recall)s.helpUsed=true;s.recall=false;s.stage=action==='vocab-explain'?1:Number(el.dataset.stage??s.stage);s.pending={type:'justify',label:action==='justify'?'Tu explicación del cambio o del tono':'Tu explicación del significado y del contexto'};message(s,'text',action==='justify'?'¿Qué efecto tiene la expresión que elegiste en el significado o en el tono? Puedes mantener tu frase si encaja con tu intención.':'Explica con tus palabras qué acepción encaja y qué pista de la oración permite descartar la otra. Puedes añadir un patrón de uso que quieras recordar.');break;
       case 'reading':if(!s)return;s.task='vocab';s.stage=0;s.pending=null;s.recall=false;message(s,'reading');break;
-      case 'pick-word':
-        if(!s || !preparedWord(el.dataset.word))return;
-        s.task='vocab';s.word=el.dataset.word;s.context=preparedWord(s.word).context;
-        clue(s);break;
+      case 'pick-word':if(!s)return;s.word=el.dataset.word;s.context=D.words[s.word].context;clue(s);break;
       case 'clue':if(!s)return;clue(s);break;
       case 'definition':if(!s)return;if(s.recall)s.helpUsed=true;s.recall=false;definition(s);break;
       case 'save-word':if(!s)return;if(s.words.includes(el.dataset.word)){s.words=s.words.filter(w=>w!==el.dataset.word);notice('Palabra retirada del repaso. Tus producciones siguen guardadas.');}else{s.words.push(el.dataset.word);notice('Palabra guardada para repasar; guardarla no demuestra que ya la dominas.');}break;
       case 'recall':case 'transfer':case 'repaso':if(!s)return;if(D.emailLessons[el.dataset.topic])s.emailTopic=el.dataset.topic;if($('#workspace-dialog').open)closeDialog();if(action==='repaso'&&s.words.length){s.word=s.words[0];s.context=D.words[s.word].context;}recall(s,action==='transfer');break;
-      case 'reveal-support':if(!s)return;s.recall=false;s.helpUsed=true;notice('Apoyo visible. Se registrará que lo consultaste durante este intento.');break;
+      case 'reveal-support':if(!s)return;s.recall=false;s.helpUsed=true;message(s,'text','El apoyo anterior vuelve a estar disponible para que lo contrastes con tu intento.');notice('Apoyo visible. Se registrará que lo consultaste durante este intento.');break;
       case 'stage':if(!s)return;if(s.recall)s.helpUsed=true;s.recall=false;s.stage=Number(el.dataset.stage);if(s.stage>=2)recall(s,s.stage===3);else if(s.stage===0){if(s.task==='email'){if(D.emailLessons[s.emailTopic])learnEnglish(s,s.emailTopic);else{message(s,'compare');s.pending={type:'justify',label:'Tu comparación del tono'};}}else clue(s);}else{if(s.task==='email'){if(D.emailLessons[s.emailTopic]){s.pending={type:'language-practice',topic:s.emailTopic,label:'Tu expresión en inglés y una explicación de significado o uso'};message(s,'text',D.emailLessons[s.emailTopic].prompt);}else{s.pending={type:'draft',label:'Tu propia frase o correo'};message(s,'text','Prueba tu propia petición. Después puedes contrastar una expresión.');}}else definition(s);}break;
       case 'finish':if(!s)return;if($('#workspace-dialog').open)closeDialog();s.closed=true;s.recall=false;s.pending=null;message(s,'finish',s.evidence.length?'Para la próxima práctica: intenta recuperar una expresión antes de volver a los ejemplos.':'Aún no hay producciones propias guardadas. Puedes retomar más adelante o dejar una duda pendiente.');break;
       case 'reflection':if(!s)return;s.pending={type:'reflection',label:'Una duda o una idea para tu próxima práctica'};message(s,'text','¿Qué quieres comprobar o intentar la próxima vez? Lo guardaremos junto a esta práctica.');break;
@@ -855,21 +779,6 @@
     afterAction(true,el.textContent.trim());
   }
   document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(el&&!el.disabled)handle(el.dataset.action,el);});
-  document.addEventListener('click',e=>{
-    if(!e.target.closest('#task-choice,#change-task-button'))setTaskChoice(false);
-    if(!e.target.closest('#prompt-assist,#prompt-assist-toggle,#chat-input'))setPromptPanel(false);
-  });
-  document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape' || $('#workspace-dialog').open)return;
-    if(!$('#task-choice').hidden){setTaskChoice(false);$('#change-task-button').focus({preventScroll:true});}
-    else if(!$('#prompt-assist').hidden){setPromptPanel(false);$('#prompt-assist-toggle').focus({preventScroll:true});}
-  });
-  exchange.addEventListener('scroll',()=>{
-    if(unreadReply && replyStartsInView(unreadReply))setNewReply(null);
-  },{passive:true});
-  reducedMotion.addEventListener('change',()=>{
-    if(reducedMotion.matches)document.getAnimations().filter(animation=>animation.id==='context-cue').forEach(animation=>animation.cancel());
-  });
   document.addEventListener('click', e => {
     const retry = e.target.closest('[data-action="retry-llm"]');
     if (!retry) return;
@@ -882,11 +791,9 @@
   $('#workspace-dialog').addEventListener('click',e=>{if(e.target===$('#workspace-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
   document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=Icons[el.dataset.icon]();});
   $('#map-panel').addEventListener('toggle',()=>{if($('#map-panel').open)scrollMapActive();});
-  $('#work-panel').open=false;
-  $('#map-panel').open=window.matchMedia('(min-width:1100px)').matches;
-  // Keep the original tracker control and its handlers, outside the writing area.
-  $('.studio-links').append($('#mirada-hide-result'));
-  new ResizeObserver(entries=>{document.documentElement.style.setProperty('--exchange-height',`${entries[0].target.clientHeight}px`);}).observe($('#conversation'));
+  $('#work-panel').open=true;
+  $('#practice-context').open=matchMedia('(min-width:1100px)').matches;
+  $('#map-panel').open=matchMedia('(min-width:1100px)').matches;
   load();
   for(const s of state.sessions) {
     const histories=[s.messages,...(s.journey?.nodes||[]).map(n=>n.snapshot?.messages||[])];
@@ -895,6 +802,17 @@
       if(m.kind==='llm' && m.status==='pending') {m.status='error';m.text='La consulta se interrumpió al cerrar la página. Puedes volver a intentar.';}
     }
   }
+  const measureFooter=()=>{
+    const style=document.documentElement.style;
+    style.setProperty('--footer-height',`${$('.app-footer').getBoundingClientRect().height}px`);
+    const room=$('#composer-area').getBoundingClientRect().top-$('#practice-context').getBoundingClientRect().bottom-8;
+    style.setProperty('--context-room',`${Math.max(100,room)}px`);
+    const mapRoom=$('#composer-area').getBoundingClientRect().top-$('.studio-nav').getBoundingClientRect().bottom-8;
+    style.setProperty('--map-room',`${Math.max(100,mapRoom)}px`);
+  };
+  new ResizeObserver(measureFooter).observe($('.app-footer'));
+  new ResizeObserver(measureFooter).observe($('#composer-area'));
+  measureFooter();
   state.active=null;render();checkModel();
   // API de inspección del prototipo usada por las pruebas del navegador.
   window.Lingua={getState:()=>clone(state),getViewKey:()=>{const s=current();return s?`${s.id}:${s.journey?.active}:${s.messages.length}:${s.messages.at(-1)?.text?.length||0}`:'inicio';},detect,suggest,reset(){state={version:1,sessions:[],active:null};try{localStorage.removeItem(KEY);}catch(_){}newChat();},send,openDemo:demo};

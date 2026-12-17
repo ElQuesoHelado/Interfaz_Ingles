@@ -19,20 +19,18 @@ try{
   check(Lingua.detect('¿Qué significa deadline en un correo?')==='vocab','Prioriza la duda de significado');
   check(Lingua.detect('Revisa el tono de este correo con deadline')==='email','Prioriza la revisión del correo');
   type('Quiero escribir un correo');
-  click('#prompt-assist-toggle');
   check(!document.querySelector('#prompt-assist').hidden,'Sugerencia mientras escribe');
   check(document.querySelector('#prompt-assist').textContent.includes('destinatario'),'Sugerencia deriva de la relación');
   const before=document.querySelector('#chat-input').value;
   click('[data-action="dismiss-prompt"]');
   check(document.querySelector('#chat-input').value===before,'Descartar conserva la consulta');
   type('Quiero aprender a escribir un correo a mi profesora');
-  click('#prompt-assist-toggle');
   click('[data-action="use-prompt"]');
   check(document.querySelector('#chat-input').value.includes('Compara dos formas'),'Acepta sugerencia sin enviar');
   check(Lingua.getState().sessions.length===0,'Añadir sugerencia no envía mensajes');
   click('[data-action="undo-prompt"]');
   check(document.querySelector('#chat-input').value==='Quiero aprender a escribir un correo a mi profesora','Sugerencia reversible');
-  click('#prompt-assist-toggle');click('[data-action="edit-prompt"]');type(document.querySelector('#chat-input').value+' Quiero una explicación breve.');
+  click('[data-action="edit-prompt"]');type(document.querySelector('#chat-input').value+' Quiero una explicación breve.');
   check(document.querySelector('#chat-input').value.endsWith('breve.'),'Sugerencia editable');
   click('#send-btn');
   check(active().task==='email','Clasifica y guarda en correo');
@@ -127,7 +125,6 @@ try{
     ['closing',TutorData.examples.closing,'Thanks, expresa agradecimiento y encaja con mi petición a Sam.']
   ]){
     click('[data-action="new"]');type(query);
-    click('#prompt-assist-toggle');
     check(!document.querySelector('#prompt-assist').hidden,'Sugerencia de inglés para '+topic);
     const suggestion=document.querySelector('.assist-suggestion').textContent;
     check(suggestion.includes('Compara'),'Propone contraste lingüístico para '+topic);

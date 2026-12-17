@@ -228,7 +228,7 @@
       "status": "Parcial",
       "reason": "El cuerpo es legible a tamaño normal, pero el compositor usa 15 px y algunas etiquetas y botones son más pequeños.",
       "crop": "movil",
-      "selector": ".composer-heading"
+      "selector": "#chat-input"
     },
     "C6.2": {
       "status": "Aplicado",

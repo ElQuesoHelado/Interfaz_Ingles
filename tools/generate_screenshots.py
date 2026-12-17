@@ -39,7 +39,7 @@ if __name__=='__main__':
   if crop:
    height=3400
    script+='window.scrollTo({top:0,behavior:"instant"});const boxes=[...document.querySelectorAll('+json.dumps(crop)+')].map(e=>e.getBoundingClientRect());const left=Math.min(...boxes.map(b=>b.left)),top=Math.min(...boxes.map(b=>b.top)),right=Math.max(...boxes.map(b=>b.right)),bottom=Math.max(...boxes.map(b=>b.bottom));if(top<0 || bottom>innerHeight || left<0 || right>innerWidth)throw Error("Captura fuera del área visible");dump("LINGUA_BOX "+JSON.stringify([Math.floor(left),Math.floor(top),Math.ceil(right-left),Math.ceil(bottom-top)])+"\\n");'
-  log=capture(SETUP+script,OUT/name,width,height)
+  log=capture(SETUP+script,OUT/name,width,height,reduced_motion=True)
   if crop:
    line=next(l for l in log.splitlines() if l.startswith('LINGUA_BOX '))
    x,y,w,h=json.loads(line.split('LINGUA_BOX ')[1])
